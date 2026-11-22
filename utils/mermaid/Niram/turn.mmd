@@ -1,0 +1,55 @@
+---
+config:
+  layout: elk
+  theme: base
+  htmlLabels: false
+  themeVariables:
+    fontFamily: Arial
+    fontSize: 14px
+    lineColor: '#64748b'
+    primaryTextColor: '#172033'
+  flowchart:
+    htmlLabels: false
+    curve: linear
+    wrappingWidth: 320
+    nodeSpacing: 24
+    rankSpacing: 45
+    padding: 10
+---
+flowchart TD
+    Go["main.rs: go command"] --> Think["Search::think()"]
+    Think --> Check["Search::one_move_failures(): which moves lose material to one reply or pass up a free capture"]
+    Think --> Plan["Search::update_plan(): keep the plan in hand or draw another"]
+    Plan --> Weight["plan_weight(): how well each plan suits the position"]
+    Check --> Rank["Each depth: rank the best move and up to four lesser candidates with alpha_beta()"]
+    Plan --> Rank
+    Rank --> Slots["Ranks 4 and 5: only moves with a plan_score() above 0"]
+    Slots --> Kind{"Depth 6: Search::draw_kind()"}
+    Kind -->|"one candidate"| Obvious["Obvious: the best move within 1.5 seconds"]
+    Kind -->|"about 2 turns in 3"| Sound["Sound: 10% to 50% of the planned time"]
+    Kind -->|"about 1 turn in 3"| Lesser["Lesser: 80% to 110% of the planned time"]
+    Obvious --> Limit["SearchControl::shorten(): the hard limit of this turn"]
+    Sound --> Limit
+    Lesser --> Limit
+    Limit --> Choose["Search::choose(): the candidate the kind and the plan select"]
+    Choose --> Fit["plan_score(): how well each candidate serves the plan"]
+    Choose --> Best["main.rs: bestmove"]
+    class Best module_uci;
+    class Check module_search;
+    class Choose module_search;
+    class Fit module_plans;
+    class Go module_uci;
+    class Kind module_search;
+    class Lesser module_search;
+    class Limit module_search_control;
+    class Obvious module_search;
+    class Plan module_search;
+    class Rank module_search;
+    class Slots module_search;
+    class Sound module_search;
+    class Think module_search;
+    class Weight module_plans;
+    classDef module_plans fill:#e4efb5,stroke:#475569,stroke-width:1px,color:#172033;
+    classDef module_search fill:#fde2cf,stroke:#475569,stroke-width:1px,color:#172033;
+    classDef module_search_control fill:#dce8d4,stroke:#475569,stroke-width:1px,color:#172033;
+    classDef module_uci fill:#dbe8fb,stroke:#475569,stroke-width:1px,color:#172033;

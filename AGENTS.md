@@ -327,6 +327,15 @@ also play without internet access or a successful tablebase response.
   are optional instructor extensions, not additional student typing periods.
   Preserve authored introductions when regenerating line-by-line references;
   admin/make_rust_details.py retains the prefix before the reference heading.
+- `rust_engines/Niram` holds Niram, an optional sparring engine: Remus6
+  with ten plans, the third best move or a lower candidate on about a third of its
+  turns, and thinking time that varies with the kind of turn. Its files are
+  niram.exe, niram.md, and Niram_details.md. It has no opening
+  book, no tablebase, and no external crate, and the Lucas installer does not
+  register it. Nine of its source files stay byte-for-byte identical to Remus6;
+  a change to one of those goes into both folders. `ChoiceDiagnostics` is opt-in
+  like the other diagnostics. Check it with `admin/verify_niram.py`, and
+  regenerate its reference with `admin/make_rust_details.py --engine Niram`.
 - `docs` is flat and contains only Markdown and PDF files, including
   `docs/workshop_syllabus.md`, shared guides, and briefs. Day and period
   syllabuses remain in their Day folders.
@@ -600,6 +609,7 @@ Rust counterpart of `uci.py` and shares its color.
 | `search_metrics.rs` | Blue teal | `#d0e7ed` |
 | `table_metrics.rs` | Mauve | `#ead8e5` |
 | `diagnostics.rs` | Apricot | `#f5d5b8` |
+| `plans.rs` | Lime | `#e4efb5` |
 | Lucas Chess, launchers, external programs, output files | Gray | `#f1f5f9` |
 | Opponent participant in sequence diagrams | Muted green | `#e0edd7` |
 | Explanatory notes | Cream | `#fff6dd` |
