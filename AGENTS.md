@@ -194,22 +194,26 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
 
 - Speak to the student pair directly. Preview bullets use the future tense:
   "you will give the engine a way to score positions", and "we will" for work
-  the instructor does alongside them, such as the Day 5 science.
+  the instructor does alongside them, such as the Day 5 science. Contractions
+  such as "you'll" and "we'll" are fine and often read more naturally.
 - Say when a weakness is deliberate, so students expect it: Remus1 "will pick a
   legal move at *random*, so it is not yet a very good opponent".
-- Name the payoff of a preview: new ideas "greatly strengthen the play of
-  **Remus2** to **Remus4**", not merely "change its play".
-- Tie the chess back to the Brookhaven science where a slide previews Day 5,
-  such as using the *chess search methods* to position a sample in an NSLS-II
-  X-ray beamline.
+- Name the payoff of a preview in the words a programmer or chess player
+  uses: "each upgrade makes Remus play noticeably stronger, from **Remus2** up
+  to **Remus4**", not the stiff "greatly strengthen the play of".
+- Tie the chess back to the Brookhaven science where a slide previews Day 5:
+  "we'll apply these same *search algorithms* to an NSLS-II X-ray beamline:
+  deciding where to measure, positioning the sample, and identifying **which
+  crystals are in a powder**".
 - Use the correct preposition and wording for time: "On Day 5" for a single day,
   "In Days 2 to 4" for a span.
-- Write software steps click by click, as on Day 1 Period 1 slide 4 as David
-  revised it. Name the exact control in bold, say what kind of control it is
-  (underline "ribbon" icon or "menu" option), give the specific item rather
-  than a group ("the **Day 1** folder", not "the Day folders"), and say where
-  the result appears ("listed in the Identifier column"). The destination of a
-  sequence, such as **External engines**, may take a color of its own.
+- Write software steps click by click, with the articles a person would say:
+  "In Lucas Chess, click the **Engines** icon on the toolbar, then select
+  **External engines**." Name what to click rather than its widget type
+  ("menu option"), give the specific item rather than a group ("the **Day 1**
+  folder", not "the Day folders"), and say where the result appears ("listed
+  in the Identifier column"). The destination of a sequence, such as
+  **External engines**, may take a color of its own.
 - Ask student pairs to watch, find, or check only what they can actually see
   on screen (David, 2026-12-21). Lucas Chess shows the board, the move list,
   the clocks, and the engine's scores, but no UCI spy window: the UCI commands
@@ -1097,6 +1101,69 @@ These apply to the workshop text and plan, README, docstrings, comments, and cha
     finishes, Remus1 appears under your engines in Lucas Chess"). Read each
     rewrite against rules 8 to 10 before keeping it: fixing one of these
     habits must not introduce another.
+
+11. **Choose the words a practitioner would say, and say them precisely**
+    (David, 2026-12-21). Day 1 Period 1 is the model; each pair below shows the
+    stiff or invented phrase and the plain one:
+    - **No stiff, translated, or marketing phrasing.** "Greatly strengthen the
+      play" becomes "makes Remus play noticeably stronger".
+    - **No "and ... and" run-ons.** Split a sentence that strings separate steps
+      together, or list them in parallel after a colon: "deciding where to
+      measure, positioning the sample, and identifying which crystals are in a
+      powder".
+    - **Use the field's own terms.** Scientists generate "candidate measurement
+      points", not "places you could measure". Chess programmers say "piece
+      types", even when the code variable is `kind`.
+    - **Define, don't narrate.** "The two programs communicate over the
+      Universal Chess Interface (UCI) using plain-text commands", not "UCI is
+      how the programs exchange text commands and replies".
+    - **Don't tell students how to watch a screen.** "Notice how Remus2
+      responds in real time and updates the move list", not "Watch each move
+      appear while its clock runs". A demonstration bullet may also be left
+      out and covered aloud.
+    - **Don't give a script a voice.** "Once `verify_remus1.py` passes", not
+      "once it says it passes".
+    - **Be exact about counts.** "The board list holds 64 integers: one piece
+      code for each square", not "64 unique piece codes", since most squares
+      repeat 0.
+    - **Don't clip the noun.** "Neither side has lost a castling right", not
+      "all four rights" after the full term has dropped away.
+    - **No robotic imperatives or invented jargon.** "It should run cleanly
+      with no errors or output", not "Expect no error and no printed output";
+      "the code shown on the slide" and "View the complete `board.py`
+      screenshot", not "lesson screenshot" or "typing screenshot".
+    - **Write a checkpoint as a step to carry out.** "Confirm `board.py` runs
+      without errors", not the assertion "Your board.py loads without an error".
+
+    - **Don't make code think.** A function does not "ask" a question or
+      "consider" a capture; it checks a condition. "Trace how the engine checks
+      whether a king is under attack", not "how the engine asks, 'Is this king
+      safe?'". Name the parameter plainly: "the given side's king", not "the
+      side you ask about".
+    - **Keep line counts off topics slides.** The Type slide gives the line
+      range of the screenshot; a topics bullet says what the file does: "Write
+      `attacks.py` to detect checks and attacked squares". Two different counts
+      on two slides (code lines and screenshot lines) read as a contradiction.
+    - **Write the Type slide plainly.** "Type the complete `make_move.py` code
+      (lines 1 to 26) into your file", then "Save and click Run Python File. It
+      should run cleanly with no errors or output", then the linked "View the
+      complete `make_move.py` screenshot". Students type the code, so the slide
+      says "type", not "copy". Leave the reminder about blank lines to the
+      syllabus and speaker notes.
+    - **Say a forward reference once.** Name the next period's work on one
+      slide, and leave it off the slides that follow. Three bullets in a row
+      that open with "In Period 4" are over-signposting.
+    - **Name the thing exactly.** "UCI names both the start and target squares
+      (`e2e4`)", not "uses both squares". "Append that capture to `moves`",
+      not "add that square". A captured rook loses nothing: "Capturing a rook
+      on its home square also removes that side's castling right".
+    - **Prefer plain verbs to formal ones.** "Happen", not "occur"; "change",
+      not "modify"; "Any later updates change only the copied board", not
+      "Assignments after the copy change the new board".
+
+    Keep the punctuation rules while borrowing a suggested wording: replace an
+    em dash with a colon, comma, or parentheses, and drop the final period on
+    slide text.
 
 Do not vouch for the text either: words such as `honestly`, `frankly`, `to be fair`,
 `plainly stated`, or `it is worth stating that` spend a sentence announcing a sentence.
