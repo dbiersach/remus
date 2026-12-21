@@ -556,7 +556,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
 
 Every engine except Remus1 answers a pending `go` before an error stops it, because
 Lucas Chess waits for `bestmove` and never notices an engine that has exited. Python
-wraps `main()` in a guard at the end of `uci.py`; Rust and Niram install a panic hook in
+wraps `main()` in a guard at the end of `uci.py`; Rust installs a panic hook in
 `main()`. Both print `info string error ...` and `bestmove 0000`.
 
 Diagnostic output is opt-in. `SearchDiagnostics` and `PonderDiagnostics` default
@@ -586,8 +586,8 @@ concurrent processes never append to a shared diagnostic file. Preserve old logs
   boundary. They hold no SAN. Lucas Chess sends `position startpos moves ...` for a
   game from the normal start and `position fen <six fields> moves ...` for a set-up
   position. Remus2 to Remus4 read FEN only in `parse_fen()` in `board.py` (Day 2);
-  Remus1 reads only `startpos`. Native Python code uses the position tuple. Rust and
-  Niram read `position fen` too; `tablebase.rs` serializes
+  Remus1 reads only `startpos`. Native Python code uses the position tuple. Rust
+  reads `position fen` too; `tablebase.rs` serializes
   outbound API FEN. The API fullmove number is 1 because it does not affect a probe.
 
 ### Architecture boundaries
@@ -675,18 +675,6 @@ also play without internet access or a successful tablebase response.
   are optional instructor extensions, not additional student typing periods.
   Preserve authored introductions when regenerating line-by-line references;
   admin/make_rust_details.py retains the prefix before the reference heading.
-- `rust_engines/Niram` holds Niram, an optional sparring engine: Remus6
-  with ten plans, the third best move or a lower candidate on about a third of its
-  turns, and thinking time that varies with the kind of turn. Its files are
-  niram.exe, niram.md, Niram_details.md, and a copy of the Remus6
-  opening_book.txt. Its `OpeningBook` option defaults to false, because a book
-  move is a best move. It has no tablebase and no external crate, and the Lucas
-  installer does not register it. `LesserRank`, `LesserMargin`, `OneMoveCheck`,
-  and `UsePlans` select the other choice rules its guide measures; keep their
-  defaults. Ten of its source files stay byte-for-byte identical to Remus6;
-  a change to one of those goes into both folders. `ChoiceDiagnostics` is opt-in
-  like the other diagnostics. Check it with `admin/verify_niram.py`, and
-  regenerate its reference with `admin/make_rust_details.py --engine Niram`.
 - `docs` is flat and contains only Markdown and PDF files, including
   `docs/workshop_syllabus.md`, shared guides, and briefs. Day and period
   syllabuses remain in their Day folders.
@@ -960,7 +948,6 @@ Rust counterpart of `uci.py` and shares its color.
 | `search_metrics.rs` | Blue teal | `#d0e7ed` |
 | `table_metrics.rs` | Mauve | `#ead8e5` |
 | `diagnostics.rs` | Apricot | `#f5d5b8` |
-| `plans.rs` | Lime | `#e4efb5` |
 | Lucas Chess, launchers, external programs, output files | Gray | `#f1f5f9` |
 | Opponent participant in sequence diagrams | Muted green | `#e0edd7` |
 | Explanatory notes | Cream | `#fff6dd` |

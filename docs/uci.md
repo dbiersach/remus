@@ -97,7 +97,7 @@ Remus prints only UCI lines, and the last line of each answer passes `flush=True
 buffer.
 
 Lucas Chess waits for `bestmove` after every `go`, and it does not notice an engine
-that has stopped. If an error stops Remus2 to Remus8 or Niram, such as an unreadable
+that has stopped. If an error stops Remus2 to Remus8, such as an unreadable
 FEN, the engine first prints `info string error ...` and `bestmove 0000`. Lucas Chess
 then stops waiting instead of freezing with Cancel grayed out. Remus1 has no such
 guard.

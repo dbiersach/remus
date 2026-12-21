@@ -228,7 +228,7 @@ playing strength.
 
 ## Start Remus from a set-up position
 
-Remus2 to Remus8 and Niram can play on from any position, not only the normal start.
+Remus2 to Remus8 can play on from any position, not only the normal start.
 Load a PGN in Lucas Chess, or set up a position in its position editor, then start a
 game against the engine from that position. A PGN that begins from the normal start
 reaches Remus as `position startpos moves ...`. A PGN with a `[FEN]` tag, or a
@@ -237,7 +237,7 @@ fields, which Remus reads with `parse_fen()`. Remus3 and Remus4 skip their openi
 book after a set-up position, because the book's lines begin at the normal start.
 Remus1 plays only from the normal start.
 
-If an error stops Remus2 to Remus8 or Niram, the engine still answers Lucas Chess
+If an error stops Remus2 to Remus8, the engine still answers Lucas Chess
 with `bestmove 0000` before it ends, so Lucas does not freeze waiting for a move.
 
 ## Lucas Chess at home
