@@ -1051,10 +1051,52 @@ These apply to the workshop text and plan, README, docstrings, comments, and cha
      engine, so "registration" reads like a translation. Use the word the
      reader's own program and experience use.
 
-   Write instead: "If you see Remus1 in the Lucas Chess engine list, the setup
-   added it." Watch for the same pattern in nouns made from verbs, such as
+   Write instead: "Remus1 should already appear in your Lucas Chess engine
+   list." Watch for the same pattern in nouns made from verbs, such as
    "the engines become playable after typing and verification". Write "you can
    play Remus1 only after you type its code and `verify_remus1.py` says it passes".
+
+9. **Build importance through structure, never by announcing it** (David,
+   2026-12-21). Never write fake foreshadowing such as "Remember that, because
+   it will become important later", or retention hooks such as "Hold onto that
+   thought, we'll need it in a minute". These phrases make four mistakes:
+   - **A fake narrator voice.** They sound like a dramatic tour guide or a
+     teacher straining to wake a class, not a peer explaining how something works.
+   - **A patronizing tone.** Telling readers what to remember assumes they are
+     not paying attention or cannot judge what matters.
+   - **An interrupted pace.** The text stops explaining to talk about the
+     explanation. This meta-commentary adds words and no information.
+   - **A video-script habit.** Retention hooks from tutorials and video scripts
+     fall flat in plain text.
+
+   Instead, connect the detail to its use in the same sentence: "Keep the
+   engine's file path handy, since you paste it into the setup menu in the next
+   step." Or leave the warning out and refer back when the moment arrives:
+   "Paste the file path you copied earlier." Also leave out the related tics:
+   "Note that", "It turns out", "Here's the key idea", "Let's", "Don't worry",
+   "As you'll see", and "More on this later". A preview bullet in the
+   [Slide voice](#slide-voice) is different: it names the concrete work ahead
+   and its payoff, not a reason to pay attention.
+
+10. **Tell events in the order they happen, and say what the reader needs**
+    (David, 2026-12-21). "If you see Remus1 in the Lucas Chess engine list, the
+    setup added it" is the model of what to avoid, for four reasons:
+    - **It states the obvious.** An engine in the list was obviously added;
+      saying that seeing the result proves the result happened is a tautology.
+    - **It runs cause and effect backward.** The installer adds the engine
+      first, and the reader sees it second. A sentence that puts the check
+      first and the earlier action last makes the reader rebuild the timeline.
+    - **It uses a vague noun.** "The setup" sounds clunky and translated. Name
+      the actor: "the installer", "the instructor", or "Lucas Chess".
+    - **It ends on a weak pronoun.** A sentence that ends on "it" loses its
+      force. End on the word that carries the meaning.
+
+    Write what the reader needs: a direct observation ("Remus1 should already
+    appear in your Lucas Chess engine list"), an action ("Check the Lucas Chess
+    engine list for Remus1"), or the event in order ("Once the installation
+    finishes, Remus1 appears under your engines in Lucas Chess"). Read each
+    rewrite against rules 8 to 10 before keeping it: fixing one of these
+    habits must not introduce another.
 
 Do not vouch for the text either: words such as `honestly`, `frankly`, `to be fair`,
 `plainly stated`, or `it is worth stating that` spend a sentence announcing a sentence.

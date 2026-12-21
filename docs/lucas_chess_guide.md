@@ -44,16 +44,16 @@ of Remus1 through Remus8. Students use the prepared workspace and engine entries
 they do not download tools or run setup in class.
 
 For home use with the completed engines, follow the [README setup steps](../README.md#setup).
-Setup tells Lucas Chess where each engine program is and saves its settings. It
-does not start the engines or test how they play. Open `Remus.code-workspace`, then open Lucas Chess to check the list.
+The engine installer saves each engine's program path and settings in Lucas Chess.
+It does not start the engines or test how they play. Open `Remus.code-workspace`, then open Lucas Chess to check the list.
 
 **Step 1.** Click **Engines**, then **External engines**.
 
 ![The Engines menu](../utils/images/lucas_chess/02_engines_menu.jpg)
 
 **Step 2.** The window lists Remus1 through Remus8. Click
-**Close**. If you see a name, Lucas Chess knows where that engine is. You find out
-whether the engine plays only when you start a game with it.
+**Close**. To find out whether a listed engine plays, start a game with that
+engine.
 If a name is missing after setup succeeds, close Lucas Chess. In VS Code, open
 `utils/install_lucas_engines.py` and press Run Python File. Expect registration
 messages, then reopen Lucas Chess and check the list again. This repairs saved
@@ -146,7 +146,7 @@ then **Remus1**.
 **Step 4.** The tab shows two engines. Click a name to see its settings on the right.
 For each Remus entry, use **Modify** and set **Opening book** to **`<None>`**,
 not **`<By default>`**, so Lucas does not choose its moves from a GUI book. Saving
-these settings does not test the engine; you find out how it plays when a game runs.
+these settings does not test the engine. You see how the engine plays when a game runs.
 
 ![Both engines in the tournament](../utils/images/lucas_chess/11_two_engines.jpg)
 
