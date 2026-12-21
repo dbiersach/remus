@@ -1038,6 +1038,24 @@ These apply to the workshop text and plan, README, docstrings, comments, and cha
 7. **Avoid weak endings and redundancy.** Give a sentence a concrete ending. Remove a
    relative clause that repeats what the main verb already says.
 
+8. **Name the person who acts, and keep cause and effect apart** (David,
+   2026-12-21). This applies to every slide and Markdown file. "Saved engine
+   names in Lucas Chess confirm registration" is the model of what to avoid,
+   for three reasons:
+   - **A false actor.** A list of names cannot "confirm" anything. A person
+     checks, and software adds or saves.
+   - **Compressed logic.** The sentence joins two ideas: setup saved the
+     engines, and seeing their names shows that it worked. Write the action and
+     its result as separate parts of the sentence.
+   - **An off-target formal word.** Lucas Chess users "add" or "install" an
+     engine, so "registration" reads like a translation. Use the word the
+     reader's own program and experience use.
+
+   Write instead: "If you see Remus1 in the Lucas Chess engine list, the setup
+   added it." Watch for the same pattern in nouns made from verbs, such as
+   "the engines become playable after typing and verification". Write "you can
+   play Remus1 only after you type its code and `verify_remus1.py` says it passes".
+
 Do not vouch for the text either: words such as `honestly`, `frankly`, `to be fair`,
 `plainly stated`, or `it is worth stating that` spend a sentence announcing a sentence.
 Give the reason to believe a claim, such as the perft count that confirms it, instead.

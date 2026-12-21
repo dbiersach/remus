@@ -53,7 +53,7 @@ absent from that version. Supporting files and external checks are excluded.
 
 Type the engine modules from the period screenshots into this day's `Remus3` folder. The supplied `remus3.bat` launcher runs `uv run uci.py` using the workspace environment; Lucas Chess starts it with the engine folder as its working directory. The UCI identity is `Remus3`.
 
-Run `verify_remus3.py` beside this guide in VS Code at the scheduled checkpoint. After it passes, select Remus3 in Lucas Chess to play the code you wrote. Registration alone does not test the engine.
+Run `verify_remus3.py` beside this guide in VS Code at the scheduled checkpoint. After it passes, select Remus3 in Lucas Chess to play the code you wrote. Seeing Remus3 in the Lucas Chess engine list does not mean your code works; only the verifier tests it.
 
 Opening `uci.py` with Run Python File starts a silent UCI command loop, not a board window. Close that run's terminal when finished. A helper module normally exits without output; that checks syntax and imports, not whether its functions work. The supplied verifier performs the reference checks, and Lucas Chess displays moves and clocks during a game.
 

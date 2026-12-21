@@ -44,15 +44,16 @@ of Remus1 through Remus8. Students use the prepared workspace and engine entries
 they do not download tools or run setup in class.
 
 For home use with the completed engines, follow the [README setup steps](../README.md#setup).
-Registration saves program paths and settings; it does not launch or test chess
-behavior. Open `Remus.code-workspace`, then open Lucas Chess to check the list.
+Setup tells Lucas Chess where each engine program is and saves its settings. It
+does not start the engines or test how they play. Open `Remus.code-workspace`, then open Lucas Chess to check the list.
 
 **Step 1.** Click **Engines**, then **External engines**.
 
 ![The Engines menu](../utils/images/lucas_chess/02_engines_menu.jpg)
 
 **Step 2.** The window lists Remus1 through Remus8. Click
-**Close**. Seeing a name confirms a saved entry, not that its program can play.
+**Close**. If you see a name, Lucas Chess knows where that engine is. You find out
+whether the engine plays only when you start a game with it.
 If a name is missing after setup succeeds, close Lucas Chess. In VS Code, open
 `utils/install_lucas_engines.py` and press Run Python File. Expect registration
 messages, then reopen Lucas Chess and check the list again. This repairs saved
@@ -144,8 +145,8 @@ then **Remus1**.
 
 **Step 4.** The tab shows two engines. Click a name to see its settings on the right.
 For each Remus entry, use **Modify** and set **Opening book** to **`<None>`**,
-not **`<By default>`**, so Lucas does not choose its moves from a GUI book. Saved
-settings confirm configuration only; the engine is exercised when a game runs.
+not **`<By default>`**, so Lucas does not choose its moves from a GUI book. Saving
+these settings does not test the engine; you find out how it plays when a game runs.
 
 ![Both engines in the tournament](../utils/images/lucas_chess/11_two_engines.jpg)
 
@@ -255,7 +256,7 @@ paste the full path of your `remusN.bat` into the **File name** box and click **
 Choose the file in the student pair's own folder, for example
 `Remus/Day 4 - Remus4 adds everything else/Remus4/remus4.bat`. Give the entry
 a distinct name such as **My Remus4**, then click **Accept**. Expect that entry in
-**External engines**; registration alone does not test its chess behavior. First
+**External engines**. Adding the entry does not test how the engine plays. First
 run `verify_remusN.py` (with your version number in place of N) in the same student engine folder and check its success line.
 Then select **My Remus4** in Part 3: the moves should appear on the board, exercising
 your own copy through Lucas Chess for that game.
