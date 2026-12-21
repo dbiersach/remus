@@ -60,48 +60,116 @@ and historical archives.
 
 ### Workshop PowerPoint slides
 
-Use the QIS101 Presentation Standard as the formatting reference for new and
-revised Remus decks. Session 20, *Symplectic Methods*, slide 20 models
-explanations and slide 18 models plots and program output.
+Use the QIS101 Presentation Standard
+(`E:\DaveB\SciComp\Courses\qis101\QIS101 Presentation Standard.md`) and the
+finalized QIS101 class decks in `E:\DaveB\SciComp\Courses\qis101-admin\slides`
+as the formatting references for new and revised Remus decks. Session 20,
+*Symplectic Methods*, slide 20 models explanations and slide 18 models plots
+and program output. The reference deck is the authority when a detail below is
+ambiguous. Read the QIS101 decks for reference only and never edit them.
 
 - Keep planned start times, time ranges, and per-topic timestamps out of
   student-facing slides on every workshop day. Show the order of activities.
   Keep rough scheduling guidance in the syllabus or speaker notes. Keep
   clock settings and measured times when they are part of the lesson.
+- Save a recoverable pre-edit copy before revising a deck, and keep captures,
+  renders, and verification files beside that working copy. Preserve the
+  instructor's own edits, and leave the original slides intact when adding
+  a section.
+
+#### Teaching structure
+
+- Open a deck's teaching sequence with a topics slide. Begin each topics
+  bullet with an active verb such as compare, review, learn, type, run, or
+  create, and name what student pairs will actually do, in teaching order.
+- Close the teaching sequence with a recap slide just before any tasks.
+  Summarize what student pairs learned in concrete bullets that revisit the
+  topics in teaching order, stated in the language of the lesson.
+- Start from an idea students already know, introduce the new rule or
+  operation, explain what each part does, and show the reasoning in small
+  causal steps. A typical explanatory slide has about three substantive
+  sentence bullets and, where useful, one centered displayed equation. Avoid
+  terse labels or summary bullets that leave the mechanism for the student
+  to guess.
+- Refer to code sections in Python scripts. Cross-check every line number,
+  screenshot, and output description against the current source before
+  putting it on a slide. Figures and printed values come from actual runs.
 
 #### Layout and typography
 
 - Keep the 4:3 PowerPoint canvas (10 × 7.5 in), reference master, theme,
   margins, and native slide-number placeholders. Continue the number sequence.
-  Reserve the bottom-right footer and check that screenshots, equations,
-  captions, and callouts leave the entire number visible at every build step.
+- Keep the entire slide number visible at every build step. Reserve the
+  bottom-right footer when placing screenshots, equations, captions, and
+  callouts, and never cover or clip even part of the number to make content fit.
 - Use the centered 32 pt title placeholder and preserve its theme font, baseline,
   and formatting. Keep each title to one line at that size. Name the topic or
   teaching point clearly enough to prepare students for what they will see.
   Use the shortest wording that provides that context. Keep supporting details
   in the body or speaker notes and check the rendered title for wrapping.
-- Use 24 pt dark body text, native PowerPoint bullets with hanging indents, and
-  12 pt spacing after paragraphs for explanatory slides. Let multiline bullets
-  wrap naturally. Use the paragraph's real bullet marker instead of typing a
-  bullet glyph into the text.
-- Use bold black, red, green, blue, and purple selectively within bullet text.
-  Prefer bold blue for a standalone Python variable, bold purple (`#7030A0`)
-  for a function call or selected key concept, bold red for a value that needs
-  attention, and bold black for names when emphasis helps. Use bold green for
-  **Run** in plot and output titles, as in the QIS101 reference.
+- Use black text for ordinary titles, including function names. QIS101
+  Session 05 slide 52, "The perfect_numbers_fast() function", is the reference
+  for a black function title over 24 pt bullets with selective emphasis.
+- Set top-level body bullets in **Calibri (Body), 24 pt**, dark text, using the
+  paragraph's real PowerPoint bullet marker. Never type a bullet glyph into the
+  text. Use **Left** alignment, **0.25 in** before text, a **0.25 in hanging
+  indent**, **0 pt before**, **12 pt after**, and **Multiple 0.9** line spacing.
+  Let multiline bullets wrap naturally, with wrapped lines aligned under the
+  first word of the bullet.
+- Put a supporting detail or follow-up question in a native second-level round
+  bullet in **Calibri (Body), 20 pt**. Measured from the text area's left margin,
+  the bullet sits at **0.5 in** and the text at **0.75 in**, with a **0.25 in
+  hanging indent**, left alignment, **0 pt before**, **12 pt after**, and
+  **Multiple 0.9** line spacing (QIS101 Session 05 slides 58 and 59).
 - Center displayed equations between the bullets they explain. Use native,
   editable PowerPoint equations in 24 pt Cambria Math. Use typeset structures
-  for fractions, powers, and subscripts, and check how they render. When
-  providing equation source for pasting, use Microsoft 365 Equation Editor
-  LaTeX with explicit delimiters and standard commands.
+  for fractions, powers, and subscripts, and check how they render.
+- When providing equation source for pasting, use Microsoft 365 Equation Editor
+  LaTeX in a fenced `latex` block. Balance every delimiter by count, use
+  `\left ... \right` for any bracket whose two sides differ, and use no
+  package macros such as `\ket` or `\braket`. Do not convert to UnicodeMath
+  unless asked.
 - For a plot or output slide, use the reference's title position, chart or
   output region, short purple labels underneath, and bottom-right number.
   Update every inherited label. Use figures from the actual calculation, with
   readable axis labels and complete legends where needed.
-- Render the reference and the revised slide at the same size. Compare title
-  baseline, body size, bullet indents, spacing, equation placement, emphasis,
-  figures, captions, and the footer. Check for clipped or inherited text.
-  Preserve the instructor's edits and save a recoverable copy before revising.
+
+#### Code slide titles
+
+- A code-slide title tells students what to do and which file to find in VS
+  Code. Write the action verb, a space, and the exact filename including its
+  extension, such as **Run** `uci.py`. Check that the whole title fits on one
+  line at 32 pt in the rendered slide.
+- Color and bold only the action verb: **Open** and **View** in bold blue
+  (`#0070C0`), **Edit** in bold red (`#FF0000`), **Run** in bold green
+  (`#00B050`), and **Check** in bold purple (`#7030A0`). Keep the filename and
+  extension regular black. In a combined action such as **Edit** then **Run**,
+  color each verb individually.
+- When a slide needs a "type this code" or "do not edit" callout, copy the native
+  PowerPoint object and its animation from the QIS101 reference slide that
+  matches the student action: Session 03 slide 61 for "You must type in this
+  code", Session 06 slide 104 for "You must EDIT this code", and Session 05
+  slide 9 for "DO NOT edit this code". Preserve its wording, capitalization,
+  wrapping, font, color, fill, outline, size, position, entrance, direction,
+  trigger, delay, and duration.
+
+#### Bullet colors and emphasis
+
+- Keep most bullet prose regular black. Emphasize the short word or phrase a
+  student should notice when the bullet appears. Use bold black for a key term
+  or name that needs weight alone. Black italics or a single black underline
+  give a qualifier quieter emphasis.
+- Use bold red (`#FF0000`), green (`#00B050`), blue (`#0070C0`), and purple
+  (`#7030A0`) selectively for chosen terms or contrasts. Prefer bold blue for a
+  standalone Python variable, echoing its VS Code syntax highlighting; bold
+  purple for a function call or selected key concept; and bold red for a value
+  that needs attention. In QIS101 Session 05 slide 24 the full call
+  `np.random.randint(pos, 52)` is bold purple, standalone `pos` is bold blue,
+  the index `51` is bold red, and the statisticians' names are bold black.
+- Let related slides share a consistent comparison, such as green for a gain
+  and red for a loss. Read adjacent slides together to catch long stretches of
+  plain text or overuse of one color. Choose emphasis by meaning, and never
+  color every bullet or rotate colors by paragraph.
 
 #### Spelling and punctuation
 
@@ -109,10 +177,11 @@ explanations and slide 18 models plots and program output.
   labels, and speaker notes. Follow [American spelling](#american-spelling)
   and preserve spelling in exact quotations, proper names, and identifiers.
 - Use a plain ASCII hyphen (`-`) for compounds, chess results such as `1-0`,
-  and negatives such as `-1`. Use “to” for ranges when it reads more clearly.
+  and negatives such as `-1`. Use "to" for ranges when it reads more clearly.
   Use a comma, parentheses, or a separate sentence for a prose break. Follow
   [Dashes](#dashes) and omit em dashes, en dashes, and Unicode minus signs
-  from authored slide text.
+  from authored slide text, including titles where the QIS101 decks use a
+  spaced en dash.
 - **Omit the final period from every block of visible slide prose**, including
   bullets, captions, callouts, table text, and standalone text boxes. A
   single-sentence block ends without a period. In a multi-sentence block,
@@ -120,51 +189,140 @@ explanations and slide 18 models plots and program output.
   Keep meaningful punctuation such as question marks and closing parentheses,
   and preserve punctuation in code captures, exact quotations, abbreviations,
   filenames, and numerical values.
+- Use exactly one space after a sentence-ending period when the next sentence
+  continues in the same paragraph. Check across changes in text formatting as
+  well as within a single text run.
 - Introduce unfamiliar acronyms before students need them. Give each one at
   least one dedicated slide that spells it out, explains what it means, and
   shows why it matters in the workshop. Put that slide at or before first use.
   Occasionally a preview may name the acronym if the very next slide explains
   it. Repeat the explanation when a later period puts the idea to work.
 
-#### Code captures and callouts
+#### Code captures
 
 - Capture Remus code for PowerPoint from `Remus.code-workspace` in the normal
   VS Code profile, with the workspace's `.venv` interpreter. Use **Dark Modern**
   for the capture and restore the workspace theme after any temporary switch.
-  Verify the theme, source, fonts, zoom, and interpreter.
-  Capture output from the actual run. Crop without retouching code or changing
-  its aspect ratio. Prefer lossless PNG, verify the saved signature and extension,
-  and check legibility in the slide. The screen-access rule applies to all
-  capture work and live PowerPoint checks.
-- Read the enclosing function and the adjacent slides before choosing an
-  excerpt. Check both ends of each excerpt and retain repeated code only when
-  it serves a teaching purpose. Preserve deliberate questions and withheld
-  answers. Refer to executable cells for notebooks and code sections for
-  Python scripts.
+  Do not substitute Dark 2026, VS Code Dark, or another theme. Verify the
+  theme, source, editor and terminal fonts, zoom, and interpreter.
+- Capture code directly in the editor and output directly in the integrated
+  terminal from an actual run. Never generate lookalike code images, recreate
+  editor text with a renderer or syntax highlighter, or recolor an older
+  screenshot to imitate the theme; retake it in VS Code.
+- Every capture must be free of VS Code diagnostics: blue cSpell squiggles, red
+  errors, yellow warnings, and inline diagnostic text. Before opening a source
+  file for capture, spell-check its code, comments, and displayed filenames.
+  Fix genuine misspellings and add legitimate chess terms and identifiers to the
+  repository's cSpell dictionary. Fix the cause of a diagnostic; disabling
+  cSpell or Pylance, dismissing a warning, or covering an underline does not
+  qualify a capture.
+- Crop without retouching code or changing its aspect ratio. Prefer lossless
+  PNG, verify the saved signature and extension, and inspect each saved crop
+  and the rendered slide for legibility and stray marks.
+- The screen-access rule applies to all capture work and live PowerPoint
+  checks. With David's permission, say which application will be used before
+  taking control, avoid selecting or editing source text merely to capture it,
+  close the windows opened for the capture, and say when mouse and keyboard
+  work is finished. Preserve windows David already had open.
+
+#### Code callouts: arrows and highlight rectangles
+
 - Use the matching compound arrow in QIS101 `Session 00 - Template.pptx`
-  and Session 05 slide 15 as construction and build references. Move each
-  arrow and its number as one group. Preserve its child geometry, stroke,
-  arrowhead, font, and spacing. Put the tip just beyond the last visible
-  character, aligned to the character itself. Fit highlight rectangles to the
-  visible code glyphs. Leave a small equal gap before the first character and
-  after the last character, and center the rectangle vertically around the
-  glyphs. Keep indentation guides and unused editor space outside the box.
-  Preserve the rectangle's appearance and meaning.
+  and Session 05 slide 15 as construction and build references. Treat each
+  numbered red arrow and its number as one compound object. Move the whole group
+  as a unit; never move, resize, shorten, stretch, regroup, or rebuild its
+  children unless David asks for a repair of the object itself. Preserve the
+  arrow length, stroke, arrowhead, number font and size, internal spacing,
+  justification, margins, and anchors.
+- Put the arrowhead tip just to the right of the last visible character on the
+  target line, with a small, consistent gap, aligned with the character it
+  points to. For a closing parenthesis use the vertical center of its bulge.
+  Check the alignment on the rendered code and correct it by moving the whole
+  group. Report collisions instead of distorting the callout.
+- When an arrow approaches the right edge of a dark code capture, move the whole
+  group horizontally until the full circled number sits on one background with a
+  visible gap to the edge. The shaft may cross the border; the circle may not.
+- Frame a code snippet or an output value with an unfilled rectangle. Prefer a
+  1 pt outline; up to 1.5 pt is acceptable, and report any thicker outline.
+  Use white or yellow most often; red, green, or purple can identify a
+  comparison or match a related callout.
+- Size a highlight from the **entire rendered source line**: find the top of its
+  highest character and the bottom of its lowest, including parentheses,
+  brackets, descenders, and docstring quotes outside the snippet. Center the
+  rectangle between those marks with clearance above and below the ink, and fit
+  its width to the snippet with visible space before the first character and
+  after the last. Keep indentation guides and unused editor space outside.
+- Give every rectangle on one code line the same height and vertical midpoint,
+  enlarging them together about that midpoint when one needs more room. Align
+  the arrow's shaft and tip with that shared midpoint by moving the whole group.
+  Verify heights and centers numerically and check the render for clearance.
+- Keep group bounds and child coordinates consistent. Report an inconsistency
+  rather than silently repairing it during another edit. Verify both the
+  rendered appearance and the native group properties; a correct-looking render
+  alone does not verify a compound object.
+
+#### Builds and animation
+
 - Preserve shape IDs, group membership, stacking, equations, transitions,
-  animation targets, click order, triggers, delays, and durations for retained
-  objects. Replace captures in place where possible and preserve any automatic
-  image entrance. Give each independently taught numbered arrow its own
-  **On Click** entrance. For a paired red highlight, the usual build is
-  **Wipe Right** on the arrow group, then **Wipe Right** on the rectangle
-  **After Previous**, with zero delay and the same duration. Keep deliberate
-  variations.
-- When revised code moves an annotation's target, follow the same expression or
-  teaching point. Remove an obsolete annotation only when its teaching purpose
-  no longer applies, and remove the effects that target it. Verify that the
-  remaining order is intact and that no click steps or references are empty.
-  Check static appearance and native object properties, then replay affected
-  builds in PowerPoint when screen access is authorized. Report any live checks
-  that remain open.
+  animation targets, click order, triggers, delays, durations, entrance and exit
+  effects, and motion paths for retained objects. Never recreate or flatten
+  animated objects or reset their timing while replacing screenshots.
+- Give each independently taught numbered arrow its own **On Click** entrance.
+  For a paired highlight, the usual build is **Wipe Right** on the arrow group,
+  then **Wipe Right** on the rectangle, placed right after the arrow in the
+  Animation Pane and set to **After Previous** with zero delay and the same
+  duration (0.50 s on QIS101 Session 05 slide 15). Keep deliberate variations,
+  such as an opening arrow that follows the code image automatically.
+- On a **Run** slide, use one click for each independent point in the output.
+  When a highlight or bullet explains that point, set it to After Previous so it
+  appears while its arrow is in view.
+- Preserve an automatic first-image entrance. Replace a captured image in place
+  where possible so its identity and animation target survive; a replacement
+  keeps the original position in the sequence, effect, trigger, delay, and
+  duration. Inspect the original trigger rather than assuming With Previous and
+  After Previous are interchangeable.
+- Replay every numbered callout through the final arrow and into the next slide.
+  Check that each highlight finishes automatically and each independent arrow
+  waits for its click.
+
+#### Replacing screenshots and annotations
+
+- Read the enclosing function and the adjacent slides before choosing an
+  excerpt. State what the current slide teaches and where the next step begins,
+  and choose the excerpt for that flow rather than to keep existing callouts.
+  Check both ends of each excerpt: a section comment belongs with the statements
+  it introduces. Retain repeated code only when it serves a teaching purpose.
+- Before editing, record what each numbered arrow and highlight identifies.
+  After updating a capture, follow the same expression or teaching point to its
+  current location, including renamed variables and moved statements. Never
+  attach an annotation to unrelated code to keep a number or a build count.
+- Remove an annotation only when reading the code and neighboring slides shows
+  that its teaching point is obsolete, redundant, or belongs on another slide.
+  Remove its whole arrow group and only the effects that target it, leaving no
+  dangling references or empty click steps, and record the reason. If the
+  purpose stays ambiguous, ask David rather than inventing a new meaning.
+- An overlay of a new capture must not hide callouts or other content, or show
+  revised code at a different build step from the image it replaces.
+- Treat a code-and-slide synchronization task as permission to fix mismatches,
+  not to rewrite the lesson. Recommend broader pedagogical or layout changes
+  instead of making them.
+- Preserve deliberate questions, surprising examples, withheld answers, and the
+  chance for student pairs to guess and discover. An unanswered prompt is not
+  missing documentation; add no answer, hint, or reveal unless asked.
+- Combine adjacent slides only when they explain one coherent operation and the
+  combined code stays readable at the existing scale. Move complete callout
+  groups with their code, renumber labels without changing their geometry, plan
+  the merged build explicitly, and report the old-to-new slide numbering.
+
+#### Visual check
+
+- Render the reference and the revised slide at the same size. Compare title
+  baseline, body size, bullet indents, spacing, equation placement, emphasis,
+  figures, captions, and the footer. Check for clipped or inherited text and
+  inherited chart labels.
+- Check static appearance and native object properties, then replay affected
+  builds in PowerPoint when screen access is authorized. Report the exact
+  slides changed and any live checks that remain open.
 
 ### Audience and workshop format
 
