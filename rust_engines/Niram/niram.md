@@ -92,8 +92,8 @@ excluded.
 | `src/table_metrics.rs` | 34 | 34 | 0 | Transposition-table probes, hits, cutoffs, stores, and replacements |
 | `src/diagnostics.rs` | 61 | 61 | 0 | Independent persistent search and ponder log writers |
 | `src/tablebase.rs` | 0 | 253 | -253 | FEN, HTTPS, JSON validation, cache, cooldown, and bounded wait |
-| `src/main.rs` | 425 | 350 | +75 | UCI options, legal predictions, pondering before the reply, the `planscores` command, and search control |
-| **Total** | **3,526** | **2,916** | **+610** | |
+| `src/main.rs` | 428 | 353 | +75 | UCI options, legal predictions, pondering before the reply, the `planscores` command, and search control |
+| **Total** | **3,529** | **2,919** | **+610** | |
 
 ### Supporting files
 

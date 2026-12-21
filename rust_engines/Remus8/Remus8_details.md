@@ -1757,20 +1757,25 @@ Read UCI commands, maintain game state, choose legal root moves, and report resu
 | 414 | <code></code> | Blank line separating related declarations or steps. |
 | 415 | <code>fn main() {</code> | Declare main(); its parameters and return type define the interface. |
 | 416 | <code>    // A panic must not leave the GUI waiting for a move forever: report the</code> | Source explanation: A panic must not leave the GUI waiting for a move forever: report the |
-| 417 | <code>    // error, answer the pending &quot;go&quot;, and end the process</code> | Source explanation: error, answer the pending &quot;go&quot;, and end the process |
-| 418 | <code>    std::panic::set&#95;hook(Box::new(&#124;info&#124; {</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 419 | <code>        println!(&quot;info string error {info}&quot;);</code> | Format and send text to the output destination shown. |
-| 420 | <code>        println!(&quot;bestmove 0000&quot;);</code> | Format and send text to the output destination shown. |
-| 421 | <code>        std::process::exit(1);</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 422 | <code>    }));</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 423 | <code>    // The search calls itself once per ply, so it runs on a thread with a large stack</code> | Source explanation: The search calls itself once per ply, so it runs on a thread with a large stack |
-| 424 | <code>    let worker = std::thread::Builder::new()</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 425 | <code>        .stack&#95;size(STACK&#95;BYTES)</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 426 | <code>        .spawn(run);</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 427 | <code>    if let Ok(handle) = worker {</code> | Test the condition and execute this branch only when it matches. |
-| 428 | <code>        let &#95; = handle.join();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 429 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 430 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 417 | <code>    // error, answer the pending &quot;go&quot;, and end the process. Only the first</code> | Source explanation: error, answer the pending &quot;go&quot;, and end the process. Only the first |
+| 418 | <code>    // panicking thread answers; any other waits in call&#95;once until the process</code> | Source explanation: panicking thread answers; any other waits in call&#95;once until the process |
+| 419 | <code>    // ends, so the GUI sees one bestmove</code> | Source explanation: ends, so the GUI sees one bestmove |
+| 420 | <code>    std::panic::set&#95;hook(Box::new(&#124;info&#124; {</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 421 | <code>        static ANSWER: std::sync::Once = std::sync::Once::new();</code> | Define ANSWER, including its explicit type and initial value. |
+| 422 | <code>        ANSWER.call&#95;once(&#124;&#124; {</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 423 | <code>            println!(&quot;info string error {info}&quot;);</code> | Format and send text to the output destination shown. |
+| 424 | <code>            println!(&quot;bestmove 0000&quot;);</code> | Format and send text to the output destination shown. |
+| 425 | <code>            std::process::exit(1);</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 426 | <code>        });</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 427 | <code>    }));</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 428 | <code>    // The search calls itself once per ply, so it runs on a thread with a large stack</code> | Source explanation: The search calls itself once per ply, so it runs on a thread with a large stack |
+| 429 | <code>    let worker = std::thread::Builder::new()</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 430 | <code>        .stack&#95;size(STACK&#95;BYTES)</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 431 | <code>        .spawn(run);</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 432 | <code>    if let Ok(handle) = worker {</code> | Test the condition and execute this branch only when it matches. |
+| 433 | <code>        let &#95; = handle.join();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 434 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 435 | <code>}</code> | Close the preceding block, expression, call, or collection. |
 
 ### make_move.rs
 
@@ -4896,7 +4901,7 @@ Store and retrieve bounded search results using position keys.
 
 ## Source coverage and identity
 
-The reference covers all 15 runtime Rust modules and all 4,546 physical source lines. These are source-reference line numbers, not student typing totals. The overview's Lines of code count excludes blank and comment lines. SHA-256 identifies exact source bytes, including line endings.
+The reference covers all 15 runtime Rust modules and all 4,551 physical source lines. These are source-reference line numbers, not student typing totals. The overview's Lines of code count excludes blank and comment lines. SHA-256 identifies exact source bytes, including line endings.
 
 | Source | SHA-256 |
 | --- | --- |
@@ -4904,7 +4909,7 @@ The reference covers all 15 runtime Rust modules and all 4,546 physical source l
 | [src/board.rs](src/board.rs) | `f270d32c8b7f79bc95d1487a35d6996936ee6f461f375036a5cbdcee0751f537` |
 | [src/evaluation.rs](src/evaluation.rs) | `f17631363f0026923bf69659a0d722c3a1d2accda5f30a0894cbd5406ac5905a` |
 | [src/exchange.rs](src/exchange.rs) | `c1b1fe90c897dccafcf28744abb1b2d127397f0c073ea0051bf75cf76b50e892` |
-| [src/main.rs](src/main.rs) | `f85a7849807c4765ae748e731587f38128b5e69d7913de3b5bd341144cb77f85` |
+| [src/main.rs](src/main.rs) | `7101d0d1e518792d358a3593f4e318954f097597d1dae0b71d31dfca69a2dcfc` |
 | [src/make_move.rs](src/make_move.rs) | `4938de91a0a73b973c936fe698821881b85f50b11e0475eecff0668379bf9957` |
 | [src/move_generation.rs](src/move_generation.rs) | `f66d5bf0e3e2ad3bd248df7c47aad3f6f4c9d84f7cc569dc5a8376f5f33e7db3` |
 | [src/opening_book.rs](src/opening_book.rs) | `37dbe9750c830b6a4132d199555ffe06fd63d834303ceb874866dd821e69f865` |

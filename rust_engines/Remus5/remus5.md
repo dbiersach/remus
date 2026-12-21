@@ -55,8 +55,8 @@ excluded.
 | `src/search.rs` | 387 | Not applicable | Not applicable | Move selection, search, ordering, and evaluation integration |
 | `src/table_metrics.rs` | 34 | Not applicable | Not applicable | Transposition-table probes, hits, cutoffs, stores, and replacements |
 | `src/diagnostics.rs` | 72 | Not applicable | Not applicable | Persistent search diagnostics and timing |
-| `src/main.rs` | 196 | Not applicable | Not applicable | UCI commands, configuration, root selection, and engine orchestration |
-| **Total** | **1,854** | Not applicable | Not applicable | |
+| `src/main.rs` | 199 | Not applicable | Not applicable | UCI commands, configuration, root selection, and engine orchestration |
+| **Total** | **1,857** | Not applicable | Not applicable | |
 
 ### Supporting files
 
@@ -69,11 +69,11 @@ excluded.
 
 ## Python Remus4 versus Rust Remus5 code size
 
-Remus5 has 1,854 Total Lines of Code (TLOC), compared with 654 for
+Remus5 has 1,857 Total Lines of Code (TLOC), compared with 654 for
 [Python Remus4](../../Day%204%20-%20Remus4%20adds%20everything%20else/Remus4/Remus4.md).
 It is nearly three times as long because it makes performance-related machinery
 explicit, adds diagnostic features, and uses more verbose syntax. It preserves
-Remus4's core search and evaluation design; the additional 1,200 lines do not
+Remus4's core search and evaluation design; the additional 1,203 lines do not
 represent three times as much chess knowledge.
 
 The module comparison shows where those lines go. These totals exclude supplied
@@ -87,9 +87,9 @@ verifiers and external checking tools.
 | Search | 212 | 387 | 175 |
 | Transposition table | 22 | 130 | 108 |
 | Exchange evaluation and opening book | 57 | 143 | 86 |
-| UCI interface | 72 | 196 | 124 |
+| UCI interface | 72 | 199 | 127 |
 | Diagnostic logging and table metrics | 0 | 106 | 106 |
-| **Total** | **654** | **1,854** | **1,200** |
+| **Total** | **654** | **1,857** | **1,203** |
 
 ### Python supplies machinery in very little code
 
@@ -118,7 +118,7 @@ make frequent search operations cheaper, at the cost of more source code.
 
 Python's piece-square values live in the supplied `piece_square_tables.json`,
 outside its 654-line count. Rust declares the corresponding values inside
-`evaluation.rs`, so those source lines count toward 1,854. Students type neither
+`evaluation.rs`, so those source lines count toward 1,857. Students type neither
 set of values. This difference makes the totals an imperfect measure of the
 relative amount of engine logic.
 

@@ -58,8 +58,8 @@ excluded.
 | `src/search_metrics.rs` | 72 | 57 | +15 | Per-worker timing, nodes, re-search costs, and scheduling counters |
 | `src/table_metrics.rs` | 39 | 39 | 0 | Transposition-table probes, hits, cutoffs, stores, and replacements |
 | `src/tablebase.rs` | 253 | 253 | 0 | Bounded root advice, native legality validation, response cache, and network fallback |
-| `src/main.rs` | 387 | 377 | +10 | UCI commands, configuration, root selection, and engine orchestration |
-| **Total** | **3,946** | **3,335** | **+611** | |
+| `src/main.rs` | 390 | 380 | +10 | UCI commands, configuration, root selection, and engine orchestration |
+| **Total** | **3,949** | **3,338** | **+611** | |
 
 ### Supporting files
 

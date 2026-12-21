@@ -375,11 +375,16 @@ fn run() {
 
 fn main() {
     // A panic must not leave the GUI waiting for a move forever: report the
-    // error, answer the pending "go", and end the process
+    // error, answer the pending "go", and end the process. Only the first
+    // panicking thread answers; any other waits in call_once until the process
+    // ends, so the GUI sees one bestmove
     std::panic::set_hook(Box::new(|info| {
-        println!("info string error {info}");
-        println!("bestmove 0000");
-        std::process::exit(1);
+        static ANSWER: std::sync::Once = std::sync::Once::new();
+        ANSWER.call_once(|| {
+            println!("info string error {info}");
+            println!("bestmove 0000");
+            std::process::exit(1);
+        });
     }));
     // The search calls itself once per ply, so it runs on a thread with a large stack
     let worker = std::thread::Builder::new()

@@ -5,7 +5,7 @@
     "diagnostics.rs": "1c1c203a573f936dedce94ec291c8fc964d544297e2a8fd2676f7f6a7fe073a1",
     "evaluation.rs": "429f953bedc038e97bc660bfc1a45b9f859d88a9f48a401ae5003a24630f381e",
     "exchange.rs": "0d17d128305c95edd191a4265a2d429cd76bd9477e96ec3de30a26922fa450a4",
-    "main.rs": "2e9bf96c403dd3d2144b301e1f6dc54955ba28b7666ef1acd23a3381b9605e24",
+    "main.rs": "b9b0eb43d71883de92363407427ada402574efc7d370caaa80118fb29e621927",
     "make_move.rs": "4f701e4f884f7b92116f8e8aa2a036f5a35717d09d730fedf3231f01d2c56524",
     "move_generation.rs": "ca3fcac09183facdb48dd7048c6b69ff004aacf298eecfa8b2bea997ae3541c4",
     "opening_book.rs": "37dbe9750c830b6a4132d199555ffe06fd63d834303ceb874866dd821e69f865",
