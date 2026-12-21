@@ -227,6 +227,13 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
 
 #### Code callouts: arrows and highlight rectangles
 
+- Never leave a source-code screenshot bare (David, 2026-12-21). Every slide
+  that shows code carries at least one or two numbered red arrows, each paired
+  with a red highlight rectangle and its own build. Choose the targets from the
+  period syllabus, the code's purpose, and the audience: the trickiest lines
+  that need explanation, or a useful idiom worth noticing, such as
+  `"87654321".index(text[1])` turning a rank digit into a row on Day 1 Period 1
+  slide 13. Explain each callout in the speaker notes.
 - Use the matching compound arrow in QIS101 `Session 00 - Template.pptx`
   and Session 05 slide 15 as construction and build references. Treat each
   numbered red arrow and its number as one compound object. Move the whole group
