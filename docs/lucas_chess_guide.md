@@ -190,8 +190,8 @@ proof that a particular move came from the book.
 The list of tournaments keeps each one, so you can open it later to read its results.
 Compare recorded wins, draws, and losses, keeping unfinished games separate. One
 round illustrates play; it does not establish an Elo rating, prove one version is
-stronger, or isolate an enhancement's effect. Reported depths in different game
-positions are not a controlled speed comparison.
+stronger, or isolate an enhancement's effect. The worker windows show scores and predicted
+lines but no search depth.
 
 ![The three tournaments in the list](../utils/images/lucas_chess/17_three_tournaments.jpg)
 
@@ -212,7 +212,7 @@ minutes for each side, and two workers.
 On Day 4 the second tournament of Period 4 plays Remus4 against Remus5, right after
 Remus4 against Remus3. Remus5 implements the Remus4 algorithms in Rust, with the
 same core evaluation and search, a different implementation, and a larger table.
-Observe reported depths and game results; this short round does not isolate the
+Compare the game results; this short round does not isolate the
 contribution of speed from that of the table or establish a strength difference. Click **Import** in Step 3, choose **External engines**, then
 **Remus5**. The rest of the tournament goes the same way: one round, with 10
 minutes for each side, and two workers.
