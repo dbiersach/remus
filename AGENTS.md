@@ -210,6 +210,11 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   than a group ("the **Day 1** folder", not "the Day folders"), and say where
   the result appears ("listed in the Identifier column"). The destination of a
   sequence, such as **External engines**, may take a color of its own.
+- Ask student pairs to watch, find, or check only what they can actually see
+  on screen (David, 2026-12-21). Lucas Chess shows the board, the move list,
+  the clocks, and the engine's scores, but no UCI spy window: the UCI commands
+  and replies between Lucas Chess and Remus stay hidden. A slide may explain
+  those messages, but never asks students to watch them.
 - Give every step a purpose the student pair can act on. Leave out a step that
   names no specific file or result, such as "preview a screenshot".
 
