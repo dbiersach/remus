@@ -204,6 +204,14 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   X-ray beamline.
 - Use the correct preposition and wording for time: "On Day 5" for a single day,
   "In Days 2 to 4" for a span.
+- Write software steps click by click, as on Day 1 Period 1 slide 4 as David
+  revised it. Name the exact control in bold, say what kind of control it is
+  (underline "ribbon" icon or "menu" option), give the specific item rather
+  than a group ("the **Day 1** folder", not "the Day folders"), and say where
+  the result appears ("listed in the Identifier column"). The destination of a
+  sequence, such as **External engines**, may take a color of its own.
+- Give every step a purpose the student pair can act on. Leave out a step that
+  names no specific file or result, such as "preview a screenshot".
 
 #### Spelling and punctuation
 
