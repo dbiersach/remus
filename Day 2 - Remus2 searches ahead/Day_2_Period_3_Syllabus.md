@@ -4,7 +4,7 @@
 
 ## Goal
 
-Remus2 looks ahead with alpha-beta, one move deeper at a time.
+Remus2 looks ahead with alpha-beta, one move deeper at a time, and can start from any position written in FEN.
 
 ## The big picture
 
@@ -14,16 +14,38 @@ The student pair keeps working in `Day 2 - Remus2 searches ahead/Remus2`. This p
 
 `think()` replaces the random `think()` deleted in Period 2. It searches to depth 1, then depth 2, then depth 3, and so on, a method called iterative deepening, and stops when time runs short. Each finished depth prints an `info` line, and each new depth tries the last depth's best move first.
 
-`parse_fen()` lets Remus2 start from any position, not only the normal start. Lucas Chess describes a position set up by hand, or loaded from a PGN that starts mid-game, in FEN (Forsyth-Edwards Notation), such as `8/8/8/4k3/8/8/4P3/4K3 w - - 0 1` for a king and pawn ending. It sends `position fen` followed by the six FEN fields, and `uci.py` passes those fields to `parse_fen()`.
+`parse_fen()` lets Remus2 start from any position, not only the normal start. Remus1 knows only one position, the start, and reaches any other by playing moves from it. A chess problem, an endgame to practice, or a game that a PGN file picks up in the middle has no such list of moves. Lucas Chess describes such a position in FEN (Forsyth-Edwards Notation), one line of text that holds everything the engine needs to know. It sends `position fen` followed by the six FEN fields, and `uci.py` passes those fields to `parse_fen()`.
+
+### Reading a FEN
+
+After 1. e4, the position is
+
+```text
+rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1
+```
+
+The six fields, separated by spaces, are:
+
+| Field | In this example | What it means |
+| --- | --- | --- |
+| Pieces | `rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR` | The ranks from 8 down to 1, each read from file a to file h, with `/` between ranks. A letter is a piece, using the same letters as Remus: `p n b r q k`, upper case for White and lower case for Black. A digit counts empty squares, so `8` is an empty rank and `4P3` is four empty squares, a White pawn on e4, and three more empty squares. |
+| Side to move | `b` | `w` for White, `b` for Black. |
+| Castling rights | `KQkq` | `K` and `Q` for White's kingside and queenside castling, `k` and `q` for Black's, or `-` when neither side can castle. |
+| En passant square | `e3` | The square a pawn just skipped over with a two-square move, or `-`. A Black pawn on d4 or f4 could capture on e3 now. |
+| Halfmove clock | `0` | Moves by both sides since the last capture or pawn move, for the 50-move rule. |
+| Move number | `1` | The full move number, which goes up by one after each Black move. |
+
+The FEN reads the board in the same order as Remus numbers its squares: a8 first, as square 0, and h1 last, as square 63. So `parse_fen()` builds the board list by appending squares one after another. A shorter FEN, `8/8/8/4k3/8/8/4P3/4K3 w - - 0 1`, describes a king and pawn ending: a Black king on e5, a White pawn on e2, and a White king on e1, with White to move and no castling.
 
 ## The period step by step
 
 | Time | Activity |
 | --- | --- |
-| 1:00 to 1:10 | Reminder of checkmate and stalemate: a side with no legal move has lost if in check, and draws if not. |
-| 1:10 to 2:00 | Type `alpha_beta()` and `think()` (about 43 code lines), which finish `search.py`. |
-| 2:00 to 2:15 | Type `parse_fen()` in `board.py` (14 code lines), then the `position fen` lines and the error guard in `uci.py`. Change the name line in `uci.py` to `id name Remus2`. |
-| 2:15 to 2:30 | Press Run Python File in `Day 2 - Remus2 searches ahead/Remus2/verify_remus2.py` and fix any file it names until the terminal prints `Remus2 passes every test`. |
+| 1:00 to 1:05 | Reminder of checkmate and stalemate: a side with no legal move has lost if in check, and draws if not. |
+| 1:05 to 1:55 | Type `alpha_beta()` and `think()` (about 43 code lines), which finish `search.py`. |
+| 1:55 to 2:05 | FEN (Forsyth-Edwards Notation) writes a whole position as one line of text. Read the position after 1. e4 field by field: the pieces rank by rank from a8, the side to move, the castling rights, the en passant square, and two move counts. |
+| 2:05 to 2:20 | Type `parse_fen()` in `board.py` (14 code lines), then the `position fen` lines and the error guard in `uci.py`. Change the name line in `uci.py` to `id name Remus2`. |
+| 2:20 to 2:30 | Press Run Python File in `Day 2 - Remus2 searches ahead/Remus2/verify_remus2.py` and fix any file it names until the terminal prints `Remus2 passes every test`. |
 
 ## What changes this period
 

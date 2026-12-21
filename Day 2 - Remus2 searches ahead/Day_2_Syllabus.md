@@ -43,10 +43,11 @@ experience, and know how to play chess. See the
 
 | Time | Activity |
 | --- | --- |
-| 1:00 to 1:10 | Reminder of checkmate and stalemate: a side with no legal move has lost if in check, and draws if not. |
-| 1:10 to 2:00 | Type `alpha_beta()` and `think()` (about 43 code lines), which finish `search.py`. |
-| 2:00 to 2:15 | Type `parse_fen()` in `board.py` (14 code lines), then the `position fen` lines and the error guard in `uci.py`. Change the name line in `uci.py` to `id name Remus2`. |
-| 2:15 to 2:30 | Press Run Python File in `Day 2 - Remus2 searches ahead/Remus2/verify_remus2.py` and fix any file it names until the terminal prints `Remus2 passes every test`. |
+| 1:00 to 1:05 | Reminder of checkmate and stalemate: a side with no legal move has lost if in check, and draws if not. |
+| 1:05 to 1:55 | Type `alpha_beta()` and `think()` (about 43 code lines), which finish `search.py`. |
+| 1:55 to 2:05 | FEN (Forsyth-Edwards Notation) writes a whole position as one line of text. Read the position after 1. e4 field by field: the pieces rank by rank from a8, the side to move, the castling rights, the en passant square, and two move counts. |
+| 2:05 to 2:20 | Type `parse_fen()` in `board.py` (14 code lines), then the `position fen` lines and the error guard in `uci.py`. Change the name line in `uci.py` to `id name Remus2`. |
+| 2:20 to 2:30 | Press Run Python File in `Day 2 - Remus2 searches ahead/Remus2/verify_remus2.py` and fix any file it names until the terminal prints `Remus2 passes every test`. |
 
 [`Day_2_Period_3_Syllabus.md`](Day_2_Period_3_Syllabus.md) gives the goal, typing instructions, file and line references, and completion checks for this period.
 
