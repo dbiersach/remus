@@ -1161,9 +1161,33 @@ These apply to the workshop text and plan, README, docstrings, comments, and cha
       not "modify"; "Any later updates change only the copied board", not
       "Assignments after the copy change the new board".
 
-    Keep the punctuation rules while borrowing a suggested wording: replace an
-    em dash with a colon, comma, or parentheses, and drop the final period on
-    slide text.
+    - **No unprompted caveats.** Don't warn against a claim nobody would
+      make, such as a verifier giving an Elo rating. Say what passing shows:
+      "Passing `verify_remus1.py` shows that your move generation and legality
+      rules give the right answers on its test positions, though Remus1 still
+      plays at *random*".
+    - **Don't tell students how to read.** Drop "Read the actual results
+      beside the expected results"; students know how to read test output.
+    - **Name the file, not its role.** "Run `verify_remus1.py` and fix any
+      bugs", not "Run the supplied verifier and resolve any errors".
+    - **Say "your own king".** Not "the mover's king" or "the king of the side
+      that just moved".
+    - **Keep a typing slide to typing.** A summary of what the module does
+      belongs on the slide that teaches it, not between the typing steps.
+    - **Say what a table can't.** Under a UCI table, drop captions that repeat
+      its column headers ("Lucas Chess sends these commands") and add the fact
+      the table hides: "Remus1 keeps no game history: Lucas Chess resends every
+      move from startpos before each turn".
+
+    Keep the punctuation rules while borrowing a suggested wording. A critique
+    or reviewer's suggestion may use an em dash or en dash; never copy one.
+    Replace it with a colon, comma, or parentheses, and drop the final period
+    on slide text. Keep the project's terms too ("the student pair", not
+    "your partner") and leave out any "remember:" aside that rule 9 bans.
+
+    These rules guide judgment rather than replace it (David, 2026-12-21).
+    When a rule and a clear, natural sentence conflict, choose the sentence
+    and say why in the report.
 
 Do not vouch for the text either: words such as `honestly`, `frankly`, `to be fair`,
 `plainly stated`, or `it is worth stating that` spend a sentence announcing a sentence.
