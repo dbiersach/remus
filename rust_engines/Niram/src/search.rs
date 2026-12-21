@@ -34,9 +34,14 @@ const EARLY_PICKS: usize = 3; // Moves chosen one at a time before the rest are 
 /// candidates.
 pub const CANDIDATES: usize = 5;
 
-/// A lesser candidate scores within this many centipawns of the best move. The
-/// engine gives up as much as a knight or bishop (300), and never a rook (500).
+/// A lesser candidate scores within this many centipawns of the best move, unless
+/// the LesserMargin option sets another margin. The engine gives up as much as a
+/// knight or bishop (300), and never a rook (500).
 const CLOSE_MARGIN: i32 = 400;
+
+/// A lesser turn looks at the move of this rank and the candidates after it, unless
+/// the LesserRank option names the second best move.
+const LESSER_RANK: usize = 3;
 
 /// On a sound turn the engine leaves the best move only for a move that fits its plan
 /// better and scores within this many centipawns of the best.
@@ -62,8 +67,8 @@ enum Kind {
     Obvious,
     /// The best move, or a move within SOUND_MARGIN that fits the plan better.
     Sound,
-    /// The third best move or a lower candidate, whichever fits the plan best,
-    /// after a long think.
+    /// The move of the lesser rank or a lower candidate, whichever fits the plan
+    /// best, after a long think.
     Lesser,
 }
 
@@ -112,6 +117,17 @@ pub struct Search {
     rng: u64,
     /// The share of turns, in percent, that play a lesser move.
     pub lesser_percent: u64,
+    /// The rank a lesser turn starts from: 3 for the third best move, 2 for the
+    /// second best.
+    pub lesser_rank: usize,
+    /// A lesser candidate scores within this many centipawns of the best move.
+    pub lesser_margin: i32,
+    /// True when a lesser candidate must pass the one-move check.
+    pub one_move_check: bool,
+    /// True when the engine holds plans, draws the kind of each turn, and varies its
+    /// thinking time. False plays the move of the lesser rank on every turn, with
+    /// the thinking time of Remus6.
+    pub use_plans: bool,
     /// A plan the designer's check holds in place, or None when the engine chooses.
     pub forced_plan: Option<usize>,
     /// The plan in hand, and the number of turns it has left.
@@ -281,6 +297,10 @@ impl Search {
             material_only: false,
             rng: (clock ^ (u64::from(std::process::id()) << 32)) | 1,
             lesser_percent: 33,
+            lesser_rank: LESSER_RANK,
+            lesser_margin: CLOSE_MARGIN,
+            one_move_check: true,
+            use_plans: true,
             forced_plan: None,
             plan: None,
             plan_turns: 0,
@@ -377,12 +397,12 @@ impl Search {
     }
 
     /// Return the index of the candidate to play. The candidates stand best first,
-    /// and each lesser one passes the one-move check and scores within CLOSE_MARGIN
+    /// and each lesser one passes the one-move check and scores within lesser_margin
     /// of the best. A sound turn looks at the best move and the candidates within
-    /// SOUND_MARGIN of it. A lesser turn looks at the third best move and the
-    /// candidates after it, or at the second best move when no third exists. The
-    /// candidate that fits the plan best is played, and of two that fit equally, the
-    /// one with the higher score.
+    /// SOUND_MARGIN of it. A lesser turn looks at the move of rank lesser_rank and
+    /// the candidates after it, or at the last candidate when the list is shorter.
+    /// The candidate that fits the plan best is played, and of two that fit equally,
+    /// the one with the higher score.
     fn choose(
         &self,
         position: &Position,
@@ -393,9 +413,8 @@ impl Search {
     ) -> usize {
         let (first, margin) = match kind {
             Kind::Obvious => return 0,
-            // Index 2 is the third best move
-            Kind::Lesser if count >= 3 => (2, CLOSE_MARGIN),
-            Kind::Lesser => (1, CLOSE_MARGIN),
+            // Index 2 is the third best move. A lesser turn has two candidates or more.
+            Kind::Lesser => ((self.lesser_rank - 1).min(count - 1), self.lesser_margin),
             _ => (0, SOUND_MARGIN),
         };
         if count <= first {
@@ -863,11 +882,15 @@ impl Search {
                 legal.push(mv);
             }
         }
-        let ranks = self.choice.min(legal.len()).max(1);
+        let mut ranks = self.choice.min(legal.len()).max(1);
+        if !self.use_plans {
+            // Without plans no rank below the lesser rank is played, so none is searched
+            ranks = ranks.min(self.lesser_rank);
+        }
         // The best move may fail the one-move check: a deep search can find a sound
         // sacrifice. Only the lesser moves must pass it.
         let mut failures = Vec::new();
-        if ranks > 1 {
+        if self.one_move_check && ranks > 1 {
             failures = self.one_move_failures(position, game_history);
             if self.report_choice {
                 // The designer's check reads this line to learn which moves failed
@@ -880,8 +903,12 @@ impl Search {
             }
         }
         // A turn with a choice holds a plan and draws its kind after a few depths.
-        // A ponder search ranks one move, so it plans nothing.
-        let planning = ranks > 1;
+        // A ponder search ranks one move, so it plans nothing. With the UsePlans
+        // option off, every turn plays the lowest rank close enough to the best move.
+        let planning = self.use_plans && ranks > 1;
+        if !self.use_plans {
+            self.forget_plan();
+        }
         let mut kind = Kind::Undecided;
         let mut choice_report = String::new();
         // The legal moves that the plan in hand has no use for
@@ -970,15 +997,15 @@ impl Search {
                     if self.retake_square == Some(move_target(self.best_move)) {
                         break;
                     }
-                } else if scores[0] - score > CLOSE_MARGIN {
+                } else if scores[0] - score > self.lesser_margin {
                     break; // Too far below the best move: this rank and the rest lose
                 } else {
                     chosen = rank;
                 }
             }
             let mut decided = false;
+            let count = chosen + 1; // The best move and the lesser candidates
             if planning {
-                let count = chosen + 1; // The best move and the lesser candidates
                 if kind == Kind::Undecided && depth >= DECIDE_DEPTH {
                     decided = true;
                     let mut near = 0;
@@ -1011,11 +1038,14 @@ impl Search {
                     }
                 }
                 chosen = self.choose(position, &picks, &scores, count, kind);
+            }
+            if ranks > 1 {
                 // The designer's check reads this line: each candidate with its
-                // search score and its plan score
+                // search score and its plan score. A turn without plans has the
+                // kind Fixed.
                 choice_report = format!(
                     "info string choice kind={} plan={} played={} candidates=",
-                    kind_name(kind),
+                    if planning { kind_name(kind) } else { "Fixed" },
                     self.plan_name(),
                     move_text(picks[chosen])
                 );

@@ -1,8 +1,9 @@
 //! Talk to a chess GUI such as Lucas Chess through the Universal Chess Interface (UCI).
 //! The GUI sends one command per line, and the engine answers each one. Besides what
 //! Lucas Chess sends, "position fen", "go depth", "go perft", "eval", and
-//! "planscores" serve the workshop designer's checks. The engine plays from no
-//! opening book and asks no tablebase: both give best moves.
+//! "planscores" serve the workshop designer's checks. The engine asks no tablebase,
+//! and it plays from its opening book only when the OpeningBook option is on: both
+//! give best moves.
 
 mod attacks;
 mod board;
@@ -11,6 +12,7 @@ mod evaluation;
 mod exchange;
 mod make_move;
 mod move_generation;
+mod opening_book;
 mod plans;
 mod search;
 mod search_control;
@@ -25,6 +27,7 @@ use board::{EMPTY, Move, NO_MOVE, Position, move_target, move_text, new_move, pa
 use evaluation::evaluate;
 use make_move::make_move;
 use move_generation::{MoveList, generate_moves};
+use opening_book::{BookLine, book_moves, load_book};
 use plans::{PLAN_COUNT, PLAN_NAMES, plan_score, plan_weight};
 use search::{CANDIDATES, Search, captured_kind};
 use search_control::{Mode, PonderCredit};
@@ -98,7 +101,25 @@ fn legal_choice(position: &Position, preferred: Move) -> Move {
     first
 }
 
+/// Return a legal move from the opening book, or NO_MOVE.
+fn legal_book_move(book: &[BookLine], position: &Position, played: &[&str]) -> Move {
+    let mut list = MoveList::new();
+    generate_moves(position, &mut list);
+    for text in book_moves(book, played, position.white) {
+        for &mut mv in list.as_mut_slice() {
+            if move_text(mv) == text && !in_check(&make_move(position, mv), position.white) {
+                return mv;
+            }
+        }
+    }
+    NO_MOVE
+}
+
 fn run() {
+    let book = load_book();
+    let mut book_enabled = false; // The OpeningBook option
+    let mut played: Vec<String> = Vec::new(); // The moves of a game from the start
+    let mut use_book = true; // True while the game started from the starting position
     let mut use_ponder = false;
     let mut ponder_diagnostics = false;
     let mut pondered: Option<Pondered> = None;
@@ -139,6 +160,17 @@ fn run() {
                 );
                 let _ = writeln!(
                     out,
+                    "option name LesserRank type spin default 3 min 2 max 3"
+                );
+                let _ = writeln!(
+                    out,
+                    "option name LesserMargin type spin default 400 min 0 max 200000"
+                );
+                let _ = writeln!(out, "option name OneMoveCheck type check default true");
+                let _ = writeln!(out, "option name UsePlans type check default true");
+                let _ = writeln!(out, "option name OpeningBook type check default false");
+                let _ = writeln!(
+                    out,
                     "option name Seed type spin default 0 min 0 max 1000000000"
                 );
                 let mut plans = String::from("option name Plan type combo default Auto var Auto");
@@ -168,6 +200,20 @@ fn run() {
                                 search.lesser_percent = percent.min(100);
                             }
                         }
+                        "lesserrank" => {
+                            if let Ok(rank) = words[4].parse::<usize>() {
+                                search.lesser_rank = rank.clamp(2, 3);
+                            }
+                        }
+                        // 200,000 covers the gap between giving mate and being mated
+                        "lessermargin" => {
+                            if let Ok(margin) = words[4].parse::<i32>() {
+                                search.lesser_margin = margin.clamp(0, 200_000);
+                            }
+                        }
+                        "onemovecheck" => search.one_move_check = enabled,
+                        "useplans" => search.use_plans = enabled,
+                        "openingbook" => book_enabled = enabled,
                         // Seed 0 keeps the random numbers the clock started
                         "seed" => {
                             if let Ok(seed) = words[4].parse::<u64>()
@@ -190,6 +236,7 @@ fn run() {
                 pondered = None;
                 position_words = vec!["position".to_string(), "startpos".to_string()];
                 position = Position::start();
+                played.clear();
                 game_history.clear();
                 search.forget_plan();
             }
@@ -200,11 +247,13 @@ fn run() {
                 position_words = words.iter().map(|word| (*word).to_string()).collect();
                 // "position startpos moves e2e4 e7e5" or "position fen ... moves e2e4"
                 let moves_at = words.iter().position(|word| *word == "moves");
-                position = if words.get(1) == Some(&"startpos") {
+                use_book = words.get(1) == Some(&"startpos");
+                position = if use_book {
                     Position::start()
                 } else {
                     Position::from_fen(&words[2..moves_at.unwrap_or(words.len())])
                 };
+                played.clear();
                 game_history.clear();
                 before_reply = None;
                 if let Some(at) = moves_at {
@@ -212,6 +261,7 @@ fn run() {
                         before_reply = Some((position, game_history.clone(), parse_move(text)));
                         game_history.push(position.key);
                         position = make_move(&position, parse_move(text));
+                        played.push((*text).to_string());
                     }
                 }
             }
@@ -283,8 +333,18 @@ fn run() {
                 }
                 let started = Instant::now();
                 let mut mv = NO_MOVE;
+                // A book move also answers a ponder request and a hit: the engine
+                // then waits for the hit or stop without searching
+                if book_enabled && use_book && depth_limit.is_none() && mode != Mode::Infinite {
+                    let texts: Vec<&str> = played.iter().map(String::as_str).collect();
+                    mv = legal_book_move(&book, &position, &texts);
+                    if mv != NO_MOVE {
+                        search.control.source = "book";
+                    }
+                }
                 let mut premove = false;
-                if mode == Mode::Ponder
+                if mv == NO_MOVE
+                    && mode == Mode::Ponder
                     && depth_limit.is_none()
                     && let Some((before, before_history, reply)) = &before_reply
                 {
@@ -345,6 +405,12 @@ fn run() {
                 if use_ponder && mv != NO_MOVE {
                     let mut reply = search.ponder_reply(&position, mv);
                     let child = make_move(&position, mv);
+                    if reply == NO_MOVE && book_enabled && use_book {
+                        let mut continuation = played.clone();
+                        continuation.push(move_text(mv));
+                        let texts: Vec<&str> = continuation.iter().map(String::as_str).collect();
+                        reply = legal_book_move(&book, &child, &texts);
+                    }
                     reply = legal_choice(&child, reply);
                     if reply != NO_MOVE {
                         text.push_str(&format!(" ponder {}", move_text(reply)));

@@ -58,6 +58,114 @@ Use "Super Intelligence" and the acronym "SI" in project prose, code comments,
 labels, diagrams, and briefs. Preserve external URLs, third-party identifiers,
 and historical archives.
 
+### Workshop PowerPoint slides
+
+Use the QIS101 Presentation Standard as the formatting reference for new and
+revised Remus decks. Session 20, *Symplectic Methods*, slide 20 models
+explanations and slide 18 models plots and program output.
+
+- Keep planned start times, time ranges, and per-topic timestamps out of
+  student-facing slides on every workshop day. Show the order of activities.
+  Keep rough scheduling guidance in the syllabus or speaker notes. Keep
+  clock settings and measured times when they are part of the lesson.
+
+#### Layout and typography
+
+- Keep the 4:3 PowerPoint canvas (10 × 7.5 in), reference master, theme,
+  margins, and native slide-number placeholders. Continue the number sequence.
+  Reserve the bottom-right footer and check that screenshots, equations,
+  captions, and callouts leave the entire number visible at every build step.
+- Use the centered 32 pt title placeholder and preserve its theme font, baseline,
+  and formatting. Keep each title to one line at that size. Name the topic or
+  teaching point clearly enough to prepare students for what they will see.
+  Use the shortest wording that provides that context. Keep supporting details
+  in the body or speaker notes and check the rendered title for wrapping.
+- Use 24 pt dark body text, native PowerPoint bullets with hanging indents, and
+  12 pt spacing after paragraphs for explanatory slides. Let multiline bullets
+  wrap naturally. Use the paragraph's real bullet marker instead of typing a
+  bullet glyph into the text.
+- Use bold black, red, green, blue, and purple selectively within bullet text.
+  Prefer bold blue for a standalone Python variable, bold purple (`#7030A0`)
+  for a function call or selected key concept, bold red for a value that needs
+  attention, and bold black for names when emphasis helps. Use bold green for
+  **Run** in plot and output titles, as in the QIS101 reference.
+- Center displayed equations between the bullets they explain. Use native,
+  editable PowerPoint equations in 24 pt Cambria Math. Use typeset structures
+  for fractions, powers, and subscripts, and check how they render. When
+  providing equation source for pasting, use Microsoft 365 Equation Editor
+  LaTeX with explicit delimiters and standard commands.
+- For a plot or output slide, use the reference's title position, chart or
+  output region, short purple labels underneath, and bottom-right number.
+  Update every inherited label. Use figures from the actual calculation, with
+  readable axis labels and complete legends where needed.
+- Render the reference and the revised slide at the same size. Compare title
+  baseline, body size, bullet indents, spacing, equation placement, emphasis,
+  figures, captions, and the footer. Check for clipped or inherited text.
+  Preserve the instructor's edits and save a recoverable copy before revising.
+
+#### Spelling and punctuation
+
+- Use American spelling in slide titles, bullets, captions, callouts, table
+  labels, and speaker notes. Follow [American spelling](#american-spelling)
+  and preserve spelling in exact quotations, proper names, and identifiers.
+- Use a plain ASCII hyphen (`-`) for compounds, chess results such as `1-0`,
+  and negatives such as `-1`. Use “to” for ranges when it reads more clearly.
+  Use a comma, parentheses, or a separate sentence for a prose break. Follow
+  [Dashes](#dashes) and omit em dashes, en dashes, and Unicode minus signs
+  from authored slide text.
+- **Omit the final period from every block of visible slide prose**, including
+  bullets, captions, callouts, table text, and standalone text boxes. A
+  single-sentence block ends without a period. In a multi-sentence block,
+  keep periods between sentences and omit the period after the final one.
+  Keep meaningful punctuation such as question marks and closing parentheses,
+  and preserve punctuation in code captures, exact quotations, abbreviations,
+  filenames, and numerical values.
+- Introduce unfamiliar acronyms before students need them. Give each one at
+  least one dedicated slide that spells it out, explains what it means, and
+  shows why it matters in the workshop. Put that slide at or before first use.
+  Occasionally a preview may name the acronym if the very next slide explains
+  it. Repeat the explanation when a later period puts the idea to work.
+
+#### Code captures and callouts
+
+- Capture Remus code for PowerPoint from `Remus.code-workspace` in the normal
+  VS Code profile, with the workspace's `.venv` interpreter. Use **Dark Modern**
+  for the capture and restore the workspace theme after any temporary switch.
+  Verify the theme, source, fonts, zoom, and interpreter.
+  Capture output from the actual run. Crop without retouching code or changing
+  its aspect ratio. Prefer lossless PNG, verify the saved signature and extension,
+  and check legibility in the slide. The screen-access rule applies to all
+  capture work and live PowerPoint checks.
+- Read the enclosing function and the adjacent slides before choosing an
+  excerpt. Check both ends of each excerpt and retain repeated code only when
+  it serves a teaching purpose. Preserve deliberate questions and withheld
+  answers. Refer to executable cells for notebooks and code sections for
+  Python scripts.
+- Use the matching compound arrow in QIS101 `Session 00 - Template.pptx`
+  and Session 05 slide 15 as construction and build references. Move each
+  arrow and its number as one group. Preserve its child geometry, stroke,
+  arrowhead, font, and spacing. Put the tip just beyond the last visible
+  character, aligned to the character itself. Fit highlight rectangles to the
+  visible code glyphs. Leave a small equal gap before the first character and
+  after the last character, and center the rectangle vertically around the
+  glyphs. Keep indentation guides and unused editor space outside the box.
+  Preserve the rectangle's appearance and meaning.
+- Preserve shape IDs, group membership, stacking, equations, transitions,
+  animation targets, click order, triggers, delays, and durations for retained
+  objects. Replace captures in place where possible and preserve any automatic
+  image entrance. Give each independently taught numbered arrow its own
+  **On Click** entrance. For a paired red highlight, the usual build is
+  **Wipe Right** on the arrow group, then **Wipe Right** on the rectangle
+  **After Previous**, with zero delay and the same duration. Keep deliberate
+  variations.
+- When revised code moves an annotation's target, follow the same expression or
+  teaching point. Remove an obsolete annotation only when its teaching purpose
+  no longer applies, and remove the effects that target it. Verify that the
+  remaining order is intact and that no click steps or references are empty.
+  Check static appearance and native object properties, then replay affected
+  builds in PowerPoint when screen access is authorized. Report any live checks
+  that remain open.
+
 ### Audience and workshop format
 
 - The workshop is for students ages 10+ who have some coding experience and know
@@ -330,9 +438,12 @@ also play without internet access or a successful tablebase response.
 - `rust_engines/Niram` holds Niram, an optional sparring engine: Remus6
   with ten plans, the third best move or a lower candidate on about a third of its
   turns, and thinking time that varies with the kind of turn. Its files are
-  niram.exe, niram.md, and Niram_details.md. It has no opening
-  book, no tablebase, and no external crate, and the Lucas installer does not
-  register it. Nine of its source files stay byte-for-byte identical to Remus6;
+  niram.exe, niram.md, Niram_details.md, and a copy of the Remus6
+  opening_book.txt. Its `OpeningBook` option defaults to false, because a book
+  move is a best move. It has no tablebase and no external crate, and the Lucas
+  installer does not register it. `LesserRank`, `LesserMargin`, `OneMoveCheck`,
+  and `UsePlans` select the other choice rules its guide measures; keep their
+  defaults. Ten of its source files stay byte-for-byte identical to Remus6;
   a change to one of those goes into both folders. `ChoiceDiagnostics` is opt-in
   like the other diagnostics. Check it with `admin/verify_niram.py`, and
   regenerate its reference with `admin/make_rust_details.py --engine Niram`.

@@ -1453,406 +1453,472 @@ Read UCI commands, maintain game state, choose legal root moves, and report resu
 | 1 | <code>//! Talk to a chess GUI such as Lucas Chess through the Universal Chess Interface (UCI).</code> | Source explanation: Talk to a chess GUI such as Lucas Chess through the Universal Chess Interface (UCI). |
 | 2 | <code>//! The GUI sends one command per line, and the engine answers each one. Besides what</code> | Source explanation: The GUI sends one command per line, and the engine answers each one. Besides what |
 | 3 | <code>//! Lucas Chess sends, &quot;position fen&quot;, &quot;go depth&quot;, &quot;go perft&quot;, &quot;eval&quot;, and</code> | Source explanation: Lucas Chess sends, &quot;position fen&quot;, &quot;go depth&quot;, &quot;go perft&quot;, &quot;eval&quot;, and |
-| 4 | <code>//! &quot;planscores&quot; serve the workshop designer&#x27;s checks. The engine plays from no</code> | Source explanation: &quot;planscores&quot; serve the workshop designer&#x27;s checks. The engine plays from no |
-| 5 | <code>//! opening book and asks no tablebase: both give best moves.</code> | Source explanation: opening book and asks no tablebase: both give best moves. |
-| 6 | <code></code> | Blank line separating related declarations or steps. |
-| 7 | <code>mod attacks;</code> | Include a sibling Rust module in this program. |
-| 8 | <code>mod board;</code> | Include a sibling Rust module in this program. |
-| 9 | <code>mod diagnostics;</code> | Include a sibling Rust module in this program. |
-| 10 | <code>mod evaluation;</code> | Include a sibling Rust module in this program. |
-| 11 | <code>mod exchange;</code> | Include a sibling Rust module in this program. |
-| 12 | <code>mod make&#95;move;</code> | Include a sibling Rust module in this program. |
-| 13 | <code>mod move&#95;generation;</code> | Include a sibling Rust module in this program. |
-| 14 | <code>mod plans;</code> | Include a sibling Rust module in this program. |
-| 15 | <code>mod search;</code> | Include a sibling Rust module in this program. |
-| 16 | <code>mod search&#95;control;</code> | Include a sibling Rust module in this program. |
-| 17 | <code>mod table&#95;metrics;</code> | Include a sibling Rust module in this program. |
-| 18 | <code>mod transposition&#95;table;</code> | Include a sibling Rust module in this program. |
-| 19 | <code></code> | Blank line separating related declarations or steps. |
-| 20 | <code>use std::io::Write;</code> | Bring the named items into scope; no chess search runs here. |
-| 21 | <code>use std::time::Instant;</code> | Bring the named items into scope; no chess search runs here. |
-| 22 | <code></code> | Blank line separating related declarations or steps. |
-| 23 | <code>use attacks::in&#95;check;</code> | Bring the named items into scope; no chess search runs here. |
-| 24 | <code>use board::{EMPTY, Move, NO&#95;MOVE, Position, move&#95;target, move&#95;text, new&#95;move, parse&#95;square};</code> | Bring the named items into scope; no chess search runs here. |
-| 25 | <code>use evaluation::evaluate;</code> | Bring the named items into scope; no chess search runs here. |
-| 26 | <code>use make&#95;move::make&#95;move;</code> | Bring the named items into scope; no chess search runs here. |
-| 27 | <code>use move&#95;generation::{MoveList, generate&#95;moves};</code> | Bring the named items into scope; no chess search runs here. |
-| 28 | <code>use plans::{PLAN&#95;COUNT, PLAN&#95;NAMES, plan&#95;score, plan&#95;weight};</code> | Bring the named items into scope; no chess search runs here. |
-| 29 | <code>use search::{CANDIDATES, Search, captured&#95;kind};</code> | Bring the named items into scope; no chess search runs here. |
-| 30 | <code>use search&#95;control::{Mode, PonderCredit};</code> | Bring the named items into scope; no chess search runs here. |
-| 31 | <code></code> | Blank line separating related declarations or steps. |
-| 32 | <code>const HIT&#95;GAP: f64 = 2.0; // Maximum seconds between a stopped ponder and its matching go</code> | Define HIT&#95;GAP, including its explicit type and initial value. |
-| 33 | <code></code> | Blank line separating related declarations or steps. |
-| 34 | <code>struct Pondered {</code> | Declare the struct Pondered used by this module. |
-| 35 | <code>    position&#95;words: Vec&lt;String&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 36 | <code>    credit: PonderCredit,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 37 | <code>    ended: Instant,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 38 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 39 | <code></code> | Blank line separating related declarations or steps. |
-| 40 | <code>const STACK&#95;BYTES: usize = 64 &#42; 1024 &#42; 1024; // Room for the deepest search</code> | Define STACK&#95;BYTES, including its explicit type and initial value. |
-| 41 | <code></code> | Blank line separating related declarations or steps. |
-| 42 | <code>/// Return the number after a word of &quot;go&quot;, such as wtime, or 0.</code> | Source explanation: Return the number after a word of &quot;go&quot;, such as wtime, or 0. |
-| 43 | <code>fn read&#95;number(words: &amp;&#91;&amp;str&#93;, name: &amp;str) -&gt; i64 {</code> | Declare read&#95;number(); its parameters and return type define the interface. |
-| 44 | <code>    for i in 0..words.len().saturating&#95;sub(1) {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 45 | <code>        if words&#91;i&#93; == name {</code> | Test the condition and execute this branch only when it matches. |
-| 46 | <code>            return words&#91;i + 1&#93;.parse().unwrap&#95;or(0);</code> | Leave the current function with the displayed result. |
-| 47 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 48 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 49 | <code>    0</code> | Evaluate or continue this expression in read&#95;number(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 50 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 51 | <code></code> | Blank line separating related declarations or steps. |
-| 52 | <code>/// Return the move that UCI text such as &quot;e7e8q&quot; names.</code> | Source explanation: Return the move that UCI text such as &quot;e7e8q&quot; names. |
-| 53 | <code>fn parse&#95;move(text: &amp;str) -&gt; Move {</code> | Declare parse&#95;move(); its parameters and return type define the interface. |
-| 54 | <code>    let promotion = text</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 55 | <code>        .chars()</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 56 | <code>        .nth(4)</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 57 | <code>        .and&#95;then(&#124;letter&#124; &quot;.pnbrqk&quot;.find(letter))</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 58 | <code>        .unwrap&#95;or(0) as u8;</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 59 | <code>    new&#95;move(</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 60 | <code>        parse&#95;square(&amp;text&#91;0..2&#93;),</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 61 | <code>        parse&#95;square(&amp;text&#91;2..4&#93;),</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 62 | <code>        promotion,</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 63 | <code>    )</code> | Close the preceding block, expression, call, or collection. |
-| 64 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 65 | <code></code> | Blank line separating related declarations or steps. |
-| 66 | <code>/// Count the leaf positions of the legal move tree.</code> | Source explanation: Count the leaf positions of the legal move tree. |
-| 67 | <code>fn perft(position: &amp;Position, depth: u32) -&gt; u64 {</code> | Declare perft(); its parameters and return type define the interface. |
-| 68 | <code>    if depth == 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 69 | <code>        return 1;</code> | Leave the current function with the displayed result. |
-| 70 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 71 | <code>    let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 72 | <code>    generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in perft(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 73 | <code>    let mut count = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 74 | <code>    for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 75 | <code>        let child = make&#95;move(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 76 | <code>        if !in&#95;check(&amp;child, position.white) {</code> | Test the condition and execute this branch only when it matches. |
-| 77 | <code>            count += perft(&amp;child, depth - 1);</code> | Update the named state using the expression and assignment operator shown. |
-| 78 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 79 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 80 | <code>    count</code> | Evaluate or continue this expression in perft(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 81 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 82 | <code></code> | Blank line separating related declarations or steps. |
-| 83 | <code>/// Return the preferred legal move, or a legal fallback after an immediate stop.</code> | Source explanation: Return the preferred legal move, or a legal fallback after an immediate stop. |
-| 84 | <code>fn legal&#95;choice(position: &amp;Position, preferred: Move) -&gt; Move {</code> | Declare legal&#95;choice(); its parameters and return type define the interface. |
-| 85 | <code>    let mut first = NO&#95;MOVE;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 86 | <code>    let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 87 | <code>    generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in legal&#95;choice(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 88 | <code>    for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 89 | <code>        if !in&#95;check(&amp;make&#95;move(position, mv), position.white) {</code> | Test the condition and execute this branch only when it matches. |
-| 90 | <code>            if mv == preferred {</code> | Test the condition and execute this branch only when it matches. |
-| 91 | <code>                return mv;</code> | Leave the current function with the displayed result. |
-| 92 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 93 | <code>            if first == NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
-| 94 | <code>                first = mv;</code> | Update the named state using the expression and assignment operator shown. |
+| 4 | <code>//! &quot;planscores&quot; serve the workshop designer&#x27;s checks. The engine asks no tablebase,</code> | Source explanation: &quot;planscores&quot; serve the workshop designer&#x27;s checks. The engine asks no tablebase, |
+| 5 | <code>//! and it plays from its opening book only when the OpeningBook option is on: both</code> | Source explanation: and it plays from its opening book only when the OpeningBook option is on: both |
+| 6 | <code>//! give best moves.</code> | Source explanation: give best moves. |
+| 7 | <code></code> | Blank line separating related declarations or steps. |
+| 8 | <code>mod attacks;</code> | Include a sibling Rust module in this program. |
+| 9 | <code>mod board;</code> | Include a sibling Rust module in this program. |
+| 10 | <code>mod diagnostics;</code> | Include a sibling Rust module in this program. |
+| 11 | <code>mod evaluation;</code> | Include a sibling Rust module in this program. |
+| 12 | <code>mod exchange;</code> | Include a sibling Rust module in this program. |
+| 13 | <code>mod make&#95;move;</code> | Include a sibling Rust module in this program. |
+| 14 | <code>mod move&#95;generation;</code> | Include a sibling Rust module in this program. |
+| 15 | <code>mod opening&#95;book;</code> | Include a sibling Rust module in this program. |
+| 16 | <code>mod plans;</code> | Include a sibling Rust module in this program. |
+| 17 | <code>mod search;</code> | Include a sibling Rust module in this program. |
+| 18 | <code>mod search&#95;control;</code> | Include a sibling Rust module in this program. |
+| 19 | <code>mod table&#95;metrics;</code> | Include a sibling Rust module in this program. |
+| 20 | <code>mod transposition&#95;table;</code> | Include a sibling Rust module in this program. |
+| 21 | <code></code> | Blank line separating related declarations or steps. |
+| 22 | <code>use std::io::Write;</code> | Bring the named items into scope; no chess search runs here. |
+| 23 | <code>use std::time::Instant;</code> | Bring the named items into scope; no chess search runs here. |
+| 24 | <code></code> | Blank line separating related declarations or steps. |
+| 25 | <code>use attacks::in&#95;check;</code> | Bring the named items into scope; no chess search runs here. |
+| 26 | <code>use board::{EMPTY, Move, NO&#95;MOVE, Position, move&#95;target, move&#95;text, new&#95;move, parse&#95;square};</code> | Bring the named items into scope; no chess search runs here. |
+| 27 | <code>use evaluation::evaluate;</code> | Bring the named items into scope; no chess search runs here. |
+| 28 | <code>use make&#95;move::make&#95;move;</code> | Bring the named items into scope; no chess search runs here. |
+| 29 | <code>use move&#95;generation::{MoveList, generate&#95;moves};</code> | Bring the named items into scope; no chess search runs here. |
+| 30 | <code>use opening&#95;book::{BookLine, book&#95;moves, load&#95;book};</code> | Bring the named items into scope; no chess search runs here. |
+| 31 | <code>use plans::{PLAN&#95;COUNT, PLAN&#95;NAMES, plan&#95;score, plan&#95;weight};</code> | Bring the named items into scope; no chess search runs here. |
+| 32 | <code>use search::{CANDIDATES, Search, captured&#95;kind};</code> | Bring the named items into scope; no chess search runs here. |
+| 33 | <code>use search&#95;control::{Mode, PonderCredit};</code> | Bring the named items into scope; no chess search runs here. |
+| 34 | <code></code> | Blank line separating related declarations or steps. |
+| 35 | <code>const HIT&#95;GAP: f64 = 2.0; // Maximum seconds between a stopped ponder and its matching go</code> | Define HIT&#95;GAP, including its explicit type and initial value. |
+| 36 | <code></code> | Blank line separating related declarations or steps. |
+| 37 | <code>struct Pondered {</code> | Declare the struct Pondered used by this module. |
+| 38 | <code>    position&#95;words: Vec&lt;String&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 39 | <code>    credit: PonderCredit,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 40 | <code>    ended: Instant,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 41 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 42 | <code></code> | Blank line separating related declarations or steps. |
+| 43 | <code>const STACK&#95;BYTES: usize = 64 &#42; 1024 &#42; 1024; // Room for the deepest search</code> | Define STACK&#95;BYTES, including its explicit type and initial value. |
+| 44 | <code></code> | Blank line separating related declarations or steps. |
+| 45 | <code>/// Return the number after a word of &quot;go&quot;, such as wtime, or 0.</code> | Source explanation: Return the number after a word of &quot;go&quot;, such as wtime, or 0. |
+| 46 | <code>fn read&#95;number(words: &amp;&#91;&amp;str&#93;, name: &amp;str) -&gt; i64 {</code> | Declare read&#95;number(); its parameters and return type define the interface. |
+| 47 | <code>    for i in 0..words.len().saturating&#95;sub(1) {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 48 | <code>        if words&#91;i&#93; == name {</code> | Test the condition and execute this branch only when it matches. |
+| 49 | <code>            return words&#91;i + 1&#93;.parse().unwrap&#95;or(0);</code> | Leave the current function with the displayed result. |
+| 50 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 51 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 52 | <code>    0</code> | Evaluate or continue this expression in read&#95;number(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 53 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 54 | <code></code> | Blank line separating related declarations or steps. |
+| 55 | <code>/// Return the move that UCI text such as &quot;e7e8q&quot; names.</code> | Source explanation: Return the move that UCI text such as &quot;e7e8q&quot; names. |
+| 56 | <code>fn parse&#95;move(text: &amp;str) -&gt; Move {</code> | Declare parse&#95;move(); its parameters and return type define the interface. |
+| 57 | <code>    let promotion = text</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 58 | <code>        .chars()</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 59 | <code>        .nth(4)</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 60 | <code>        .and&#95;then(&#124;letter&#124; &quot;.pnbrqk&quot;.find(letter))</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 61 | <code>        .unwrap&#95;or(0) as u8;</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 62 | <code>    new&#95;move(</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 63 | <code>        parse&#95;square(&amp;text&#91;0..2&#93;),</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 64 | <code>        parse&#95;square(&amp;text&#91;2..4&#93;),</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 65 | <code>        promotion,</code> | Evaluate or continue this expression in parse&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 66 | <code>    )</code> | Close the preceding block, expression, call, or collection. |
+| 67 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 68 | <code></code> | Blank line separating related declarations or steps. |
+| 69 | <code>/// Count the leaf positions of the legal move tree.</code> | Source explanation: Count the leaf positions of the legal move tree. |
+| 70 | <code>fn perft(position: &amp;Position, depth: u32) -&gt; u64 {</code> | Declare perft(); its parameters and return type define the interface. |
+| 71 | <code>    if depth == 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 72 | <code>        return 1;</code> | Leave the current function with the displayed result. |
+| 73 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 74 | <code>    let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 75 | <code>    generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in perft(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 76 | <code>    let mut count = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 77 | <code>    for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 78 | <code>        let child = make&#95;move(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 79 | <code>        if !in&#95;check(&amp;child, position.white) {</code> | Test the condition and execute this branch only when it matches. |
+| 80 | <code>            count += perft(&amp;child, depth - 1);</code> | Update the named state using the expression and assignment operator shown. |
+| 81 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 82 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 83 | <code>    count</code> | Evaluate or continue this expression in perft(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 84 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 85 | <code></code> | Blank line separating related declarations or steps. |
+| 86 | <code>/// Return the preferred legal move, or a legal fallback after an immediate stop.</code> | Source explanation: Return the preferred legal move, or a legal fallback after an immediate stop. |
+| 87 | <code>fn legal&#95;choice(position: &amp;Position, preferred: Move) -&gt; Move {</code> | Declare legal&#95;choice(); its parameters and return type define the interface. |
+| 88 | <code>    let mut first = NO&#95;MOVE;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 89 | <code>    let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 90 | <code>    generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in legal&#95;choice(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 91 | <code>    for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 92 | <code>        if !in&#95;check(&amp;make&#95;move(position, mv), position.white) {</code> | Test the condition and execute this branch only when it matches. |
+| 93 | <code>            if mv == preferred {</code> | Test the condition and execute this branch only when it matches. |
+| 94 | <code>                return mv;</code> | Leave the current function with the displayed result. |
 | 95 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 96 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 97 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 98 | <code>    first</code> | Evaluate or continue this expression in legal&#95;choice(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 99 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 100 | <code></code> | Blank line separating related declarations or steps. |
-| 101 | <code>fn run() {</code> | Declare run(); its parameters and return type define the interface. |
-| 102 | <code>    let mut use&#95;ponder = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 103 | <code>    let mut ponder&#95;diagnostics = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 104 | <code>    let mut pondered: Option&lt;Pondered&gt; = None;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 105 | <code>    let mut position&#95;words = vec!&#91;&quot;position&quot;.to&#95;string(), &quot;startpos&quot;.to&#95;string()&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 106 | <code>    let mut search = Search::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 107 | <code>    let mut position = Position::start();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 108 | <code>    let mut game&#95;history: Vec&lt;u64&gt; = Vec::new(); // The keys of the positions before this one</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 109 | <code>    // The position before the last move, its history, and the last move: a ponder</code> | Source explanation: The position before the last move, its history, and the last move: a ponder |
-| 110 | <code>    // request searches there, so every reply the opponent can choose is prepared</code> | Source explanation: request searches there, so every reply the opponent can choose is prepared |
-| 111 | <code>    let mut before&#95;reply: Option&lt;(Position, Vec&lt;u64&gt;, Move)&gt; = None;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 112 | <code>    let mut out = std::io::stdout();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 113 | <code></code> | Blank line separating related declarations or steps. |
-| 114 | <code>    loop {</code> | Repeat until an explicit break, return, or other control transfer ends the loop. |
-| 115 | <code>        let line = search.control.next&#95;command();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 116 | <code>        let words: Vec&lt;&amp;str&gt; = line.split&#95;whitespace().collect();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 117 | <code>        if words.is&#95;empty() {</code> | Test the condition and execute this branch only when it matches. |
-| 118 | <code>            continue;</code> | Skip the rest of this iteration and advance the loop. |
-| 119 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 120 | <code>        match words&#91;0&#93; {</code> | Select an arm by matching the expression against the listed patterns. |
-| 121 | <code>            &quot;uci&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 122 | <code>                let &#95; = writeln!(out, &quot;id name Niram&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 123 | <code>                let &#95; = writeln!(out, &quot;option name Ponder type check default false&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 124 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 125 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 126 | <code>                    &quot;option name SearchDiagnostics type check default false&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 127 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
-| 128 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 129 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 130 | <code>                    &quot;option name PonderDiagnostics type check default false&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 131 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
-| 132 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 133 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 134 | <code>                    &quot;option name ChoiceDiagnostics type check default false&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 135 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
-| 136 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 137 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 138 | <code>                    &quot;option name LesserPercent type spin default 33 min 0 max 100&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 139 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
-| 140 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 141 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 142 | <code>                    &quot;option name Seed type spin default 0 min 0 max 1000000000&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 143 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
-| 144 | <code>                let mut plans = String::from(&quot;option name Plan type combo default Auto var Auto&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 145 | <code>                for name in PLAN&#95;NAMES {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 146 | <code>                    plans.push&#95;str(&quot; var &quot;);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 147 | <code>                    plans.push&#95;str(name);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 148 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 149 | <code>                let &#95; = writeln!(out, &quot;{plans}&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 150 | <code>                let &#95; = writeln!(out, &quot;uciok&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 151 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 152 | <code>            &quot;setoption&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 153 | <code>                pondered = None;</code> | Update the named state using the expression and assignment operator shown. |
-| 154 | <code>                if words.len() == 5 &amp;&amp; words&#91;1&#93; == &quot;name&quot; &amp;&amp; words&#91;3&#93; == &quot;value&quot; {</code> | Test the condition and execute this branch only when it matches. |
-| 155 | <code>                    let enabled = words&#91;4&#93;.eq&#95;ignore&#95;ascii&#95;case(&quot;true&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 156 | <code>                    match words&#91;2&#93;.to&#95;ascii&#95;lowercase().as&#95;str() {</code> | Select an arm by matching the expression against the listed patterns. |
-| 157 | <code>                        &quot;ponder&quot; =&gt; use&#95;ponder = enabled,</code> | Handle this matching pattern with the expression or block on its right. |
-| 158 | <code>                        &quot;choicediagnostics&quot; =&gt; search.report&#95;choice = enabled,</code> | Handle this matching pattern with the expression or block on its right. |
-| 159 | <code>                        &quot;ponderdiagnostics&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 160 | <code>                            ponder&#95;diagnostics = enabled;</code> | Update the named state using the expression and assignment operator shown. |
-| 161 | <code>                            diagnostics::PONDER&#95;ENABLED</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 162 | <code>                                .store(enabled, std::sync::atomic::Ordering::Relaxed);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 163 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
-| 164 | <code>                        &quot;searchdiagnostics&quot; =&gt; diagnostics::SEARCH&#95;ENABLED</code> | Handle this matching pattern with the expression or block on its right. |
-| 165 | <code>                            .store(enabled, std::sync::atomic::Ordering::Relaxed),</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 166 | <code>                        &quot;lesserpercent&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 167 | <code>                            if let Ok(percent) = words&#91;4&#93;.parse::&lt;u64&gt;() {</code> | Test the condition and execute this branch only when it matches. |
-| 168 | <code>                                search.lesser&#95;percent = percent.min(100);</code> | Update the named state using the expression and assignment operator shown. |
-| 169 | <code>                            }</code> | Close the preceding block, expression, call, or collection. |
-| 170 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
-| 171 | <code>                        // Seed 0 keeps the random numbers the clock started</code> | Source explanation: Seed 0 keeps the random numbers the clock started |
-| 172 | <code>                        &quot;seed&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 173 | <code>                            if let Ok(seed) = words&#91;4&#93;.parse::&lt;u64&gt;()</code> | Test the condition and execute this branch only when it matches. |
-| 174 | <code>                                &amp;&amp; seed &gt; 0</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 175 | <code>                            {</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 176 | <code>                                search.seed(seed);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 177 | <code>                            }</code> | Close the preceding block, expression, call, or collection. |
-| 178 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
-| 179 | <code>                        // Any word that names no plan, such as Auto, frees the choice</code> | Source explanation: Any word that names no plan, such as Auto, frees the choice |
-| 180 | <code>                        &quot;plan&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 181 | <code>                            search.forced&#95;plan = PLAN&#95;NAMES</code> | Update the named state using the expression and assignment operator shown. |
-| 182 | <code>                                .iter()</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 183 | <code>                                .position(&#124;name&#124; name.eq&#95;ignore&#95;ascii&#95;case(words&#91;4&#93;));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 184 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
-| 185 | <code>                        &#95; =&gt; {}</code> | Handle this matching pattern with the expression or block on its right. |
-| 186 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 187 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 188 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 189 | <code>            &quot;ucinewgame&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 190 | <code>                pondered = None;</code> | Update the named state using the expression and assignment operator shown. |
-| 191 | <code>                position&#95;words = vec!&#91;&quot;position&quot;.to&#95;string(), &quot;startpos&quot;.to&#95;string()&#93;;</code> | Update the named state using the expression and assignment operator shown. |
-| 192 | <code>                position = Position::start();</code> | Update the named state using the expression and assignment operator shown. |
-| 193 | <code>                game&#95;history.clear();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 194 | <code>                search.forget&#95;plan();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 195 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 196 | <code>            &quot;isready&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 197 | <code>                let &#95; = writeln!(out, &quot;readyok&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 198 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 199 | <code>            &quot;position&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 200 | <code>                position&#95;words = words.iter().map(&#124;word&#124; (&#42;word).to&#95;string()).collect();</code> | Update the named state using the expression and assignment operator shown. |
-| 201 | <code>                // &quot;position startpos moves e2e4 e7e5&quot; or &quot;position fen ... moves e2e4&quot;</code> | Source explanation: &quot;position startpos moves e2e4 e7e5&quot; or &quot;position fen ... moves e2e4&quot; |
-| 202 | <code>                let moves&#95;at = words.iter().position(&#124;word&#124; &#42;word == &quot;moves&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 203 | <code>                position = if words.get(1) == Some(&amp;&quot;startpos&quot;) {</code> | Update the named state using the expression and assignment operator shown. |
-| 204 | <code>                    Position::start()</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 205 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 206 | <code>                    Position::from&#95;fen(&amp;words&#91;2..moves&#95;at.unwrap&#95;or(words.len())&#93;)</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 207 | <code>                };</code> | Close the preceding block, expression, call, or collection. |
-| 208 | <code>                game&#95;history.clear();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 209 | <code>                before&#95;reply = None;</code> | Update the named state using the expression and assignment operator shown. |
-| 210 | <code>                if let Some(at) = moves&#95;at {</code> | Test the condition and execute this branch only when it matches. |
-| 211 | <code>                    for text in &amp;words&#91;at + 1..&#93; {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 212 | <code>                        before&#95;reply = Some((position, game&#95;history.clone(), parse&#95;move(text)));</code> | Update the named state using the expression and assignment operator shown. |
-| 213 | <code>                        game&#95;history.push(position.key);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 214 | <code>                        position = make&#95;move(&amp;position, parse&#95;move(text));</code> | Update the named state using the expression and assignment operator shown. |
-| 215 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 216 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 217 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 218 | <code>            &quot;go&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 219 | <code>                let previous&#95;ponder = pondered.take();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 220 | <code>                if words.contains(&amp;&quot;perft&quot;) {</code> | Test the condition and execute this branch only when it matches. |
-| 221 | <code>                    let count = perft(&amp;position, read&#95;number(&amp;words, &quot;perft&quot;) as u32);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 222 | <code>                    let &#95; = writeln!(out, &quot;perft {count}&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 223 | <code>                    continue;</code> | Skip the rest of this iteration and advance the loop. |
-| 224 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 225 | <code>                let depth&#95;limit = if words.contains(&amp;&quot;depth&quot;) {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 226 | <code>                    Some(read&#95;number(&amp;words, &quot;depth&quot;) as i32)</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 227 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 228 | <code>                    None</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 229 | <code>                };</code> | Close the preceding block, expression, call, or collection. |
-| 230 | <code>                let white = position.white;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 231 | <code>                let clock&#95;left = read&#95;number(&amp;words, if white { &quot;wtime&quot; } else { &quot;btime&quot; }) as f64;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 232 | <code>                let increment = read&#95;number(&amp;words, if white { &quot;winc&quot; } else { &quot;binc&quot; }) as f64;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 233 | <code>                // Plan a thirtieth of the clock plus half the increment, and never more</code> | Source explanation: Plan a thirtieth of the clock plus half the increment, and never more |
-| 234 | <code>                // than three times that or a fifth of the clock</code> | Source explanation: than three times that or a fifth of the clock |
-| 235 | <code>                let mut seconds = 2.0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 236 | <code>                let mut longest = 2.0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 237 | <code>                if clock&#95;left &gt; 0.0 {</code> | Test the condition and execute this branch only when it matches. |
-| 238 | <code>                    seconds = (clock&#95;left / 30.0 + increment / 2.0) / 1000.0;</code> | Update the named state using the expression and assignment operator shown. |
-| 239 | <code>                    longest = (3.0 &#42; seconds).min(clock&#95;left / 5000.0);</code> | Update the named state using the expression and assignment operator shown. |
-| 240 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 241 | <code>                if words.contains(&amp;&quot;movetime&quot;) {</code> | Test the condition and execute this branch only when it matches. |
-| 242 | <code>                    seconds = read&#95;number(&amp;words, &quot;movetime&quot;) as f64 / 1000.0;</code> | Update the named state using the expression and assignment operator shown. |
-| 243 | <code>                    longest = seconds;</code> | Update the named state using the expression and assignment operator shown. |
-| 244 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 245 | <code>                let mode = if words.contains(&amp;&quot;ponder&quot;) {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 246 | <code>                    Mode::Ponder</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 247 | <code>                } else if words.contains(&amp;&quot;infinite&quot;) {</code> | Test the condition and execute this branch only when it matches. |
-| 248 | <code>                    Mode::Infinite</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 249 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 250 | <code>                    Mode::Normal</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 251 | <code>                };</code> | Close the preceding block, expression, call, or collection. |
-| 252 | <code>                search.control.begin(</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 253 | <code>                    mode,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 254 | <code>                    if depth&#95;limit.is&#95;some() {</code> | Test the condition and execute this branch only when it matches. |
-| 255 | <code>                        f64::INFINITY</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 256 | <code>                    } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 257 | <code>                        longest</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 258 | <code>                    },</code> | Close the preceding block, expression, call, or collection. |
-| 259 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
-| 260 | <code>                // A hit may spend extra time only from a clock with a minute in hand</code> | Source explanation: A hit may spend extra time only from a clock with a minute in hand |
-| 261 | <code>                search.control.can&#95;reinvest =</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 262 | <code>                    clock&#95;left &gt;= 60&#95;000.0 &amp;&amp; !words.contains(&amp;&quot;movetime&quot;);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 263 | <code>                if let Some(last) = previous&#95;ponder</code> | Test the condition and execute this branch only when it matches. |
-| 264 | <code>                    &amp;&amp; mode == Mode::Normal</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 265 | <code>                    &amp;&amp; depth&#95;limit.is&#95;none()</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 266 | <code>                    &amp;&amp; last.position&#95;words == position&#95;words</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 267 | <code>                    &amp;&amp; last.ended.elapsed().as&#95;secs&#95;f64() &lt; HIT&#95;GAP</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 268 | <code>                {</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 269 | <code>                    search.control.credit&#95;ponder(last.credit);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 270 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 271 | <code>                search.control.log&#95;search(&amp;format!(</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 272 | <code>                    &quot;begin key={:016x} side={} history&#95;len={} planned&#95;ms={:.1} hard&#95;ms={:.1} command={line}&quot;,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 273 | <code>                    position.key, if white { &quot;white&quot; } else { &quot;black&quot; },</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 274 | <code>                    game&#95;history.len(), seconds &#42; 1000.0, longest &#42; 1000.0</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 275 | <code>                ));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 276 | <code>                // Remember where the opponent captured on its last move, so the search</code> | Source explanation: Remember where the opponent captured on its last move, so the search |
-| 277 | <code>                // can take back there with its best move</code> | Source explanation: can take back there with its best move |
-| 278 | <code>                search.retake&#95;square = None;</code> | Update the named state using the expression and assignment operator shown. |
-| 279 | <code>                if let Some((before, &#95;, reply)) = &amp;before&#95;reply</code> | Test the condition and execute this branch only when it matches. |
-| 280 | <code>                    &amp;&amp; captured&#95;kind(before, &#42;reply) != EMPTY</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 281 | <code>                {</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 282 | <code>                    search.retake&#95;square = Some(move&#95;target(&#42;reply));</code> | Update the named state using the expression and assignment operator shown. |
-| 283 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 284 | <code>                let started = Instant::now();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 285 | <code>                let mut mv = NO&#95;MOVE;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 286 | <code>                let mut premove = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 287 | <code>                if mode == Mode::Ponder</code> | Test the condition and execute this branch only when it matches. |
-| 288 | <code>                    &amp;&amp; depth&#95;limit.is&#95;none()</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 289 | <code>                    &amp;&amp; let Some((before, before&#95;history, reply)) = &amp;before&#95;reply</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 290 | <code>                {</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 291 | <code>                    // Ponder on the position before the predicted reply. The table</code> | Source explanation: Ponder on the position before the predicted reply. The table |
-| 292 | <code>                    // then holds a search of every reply, not just the predicted one.</code> | Source explanation: then holds a search of every reply, not just the predicted one. |
-| 293 | <code>                    premove = true;</code> | Update the named state using the expression and assignment operator shown. |
-| 294 | <code>                    search.control.stop&#95;on&#95;hit = true;</code> | Update the named state using the expression and assignment operator shown. |
-| 295 | <code>                    // The opponent&#x27;s position gets an ordinary search for its best move</code> | Source explanation: The opponent&#x27;s position gets an ordinary search for its best move |
-| 296 | <code>                    search.choice = 1;</code> | Update the named state using the expression and assignment operator shown. |
-| 297 | <code>                    search.think(before, before&#95;history, seconds, longest, None);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 298 | <code>                    search.choice = CANDIDATES;</code> | Update the named state using the expression and assignment operator shown. |
-| 299 | <code>                    search.control.wait();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 300 | <code>                    if search.control.mode == Mode::Normal {</code> | Test the condition and execute this branch only when it matches. |
-| 301 | <code>                        // A hit: search the position the reply reached on our own</code> | Source explanation: A hit: search the position the reply reached on our own |
-| 302 | <code>                        // clock, starting from the prepared table</code> | Source explanation: clock, starting from the prepared table |
-| 303 | <code>                        search.control.continue&#95;after&#95;hit();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 304 | <code>                        mv = search.think(&amp;position, &amp;game&#95;history, seconds, longest, None);</code> | Update the named state using the expression and assignment operator shown. |
-| 305 | <code>                    } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 306 | <code>                        mv = search.ponder&#95;reply(before, &#42;reply);</code> | Update the named state using the expression and assignment operator shown. |
-| 307 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 308 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 309 | <code>                if mv == NO&#95;MOVE &amp;&amp; !premove {</code> | Test the condition and execute this branch only when it matches. |
-| 310 | <code>                    let elapsed = started.elapsed().as&#95;secs&#95;f64();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 311 | <code>                    mv = search.think(</code> | Update the named state using the expression and assignment operator shown. |
-| 312 | <code>                        &amp;position,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 313 | <code>                        &amp;game&#95;history,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 314 | <code>                        (seconds - elapsed).max(0.0),</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 315 | <code>                        (longest - elapsed).max(0.0),</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 316 | <code>                        depth&#95;limit,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 317 | <code>                    );</code> | Close the preceding block, expression, call, or collection. |
-| 318 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 319 | <code>                mv = legal&#95;choice(&amp;position, mv);</code> | Update the named state using the expression and assignment operator shown. |
-| 320 | <code>                search.control.wait();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 321 | <code>                if let Some(mut credit) = search.control.ponder&#95;credit() {</code> | Test the condition and execute this branch only when it matches. |
-| 322 | <code>                    // The position before the reply searched one ply more than its</code> | Source explanation: The position before the reply searched one ply more than its |
-| 323 | <code>                    // children, so a matching go recovers one depth less</code> | Source explanation: children, so a matching go recovers one depth less |
-| 324 | <code>                    if premove {</code> | Test the condition and execute this branch only when it matches. |
-| 325 | <code>                        credit.depth = (credit.depth - 1).max(1);</code> | Update the named state using the expression and assignment operator shown. |
-| 326 | <code>                        credit.score = None;</code> | Update the named state using the expression and assignment operator shown. |
-| 327 | <code>                        credit.deteriorating = false;</code> | Update the named state using the expression and assignment operator shown. |
-| 328 | <code>                        credit.unstable = false;</code> | Update the named state using the expression and assignment operator shown. |
-| 329 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 330 | <code>                    pondered = Some(Pondered {</code> | Update the named state using the expression and assignment operator shown. |
-| 331 | <code>                        position&#95;words: position&#95;words.clone(),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 332 | <code>                        credit,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 333 | <code>                        ended: Instant::now(),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 334 | <code>                    });</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 335 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 336 | <code>                if ponder&#95;diagnostics {</code> | Test the condition and execute this branch only when it matches. |
-| 337 | <code>                    search.control.report();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 338 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 339 | <code>                // With no legal move (checkmate or stalemate) UCI says &quot;0000&quot;</code> | Source explanation: With no legal move (checkmate or stalemate) UCI says &quot;0000&quot; |
-| 340 | <code>                let mut text = if mv == NO&#95;MOVE {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 341 | <code>                    &quot;0000&quot;.to&#95;string()</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 342 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 343 | <code>                    move&#95;text(mv)</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 344 | <code>                };</code> | Close the preceding block, expression, call, or collection. |
-| 345 | <code>                if use&#95;ponder &amp;&amp; mv != NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
-| 346 | <code>                    let mut reply = search.ponder&#95;reply(&amp;position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 347 | <code>                    let child = make&#95;move(&amp;position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 348 | <code>                    reply = legal&#95;choice(&amp;child, reply);</code> | Update the named state using the expression and assignment operator shown. |
-| 349 | <code>                    if reply != NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
-| 350 | <code>                        text.push&#95;str(&amp;format!(&quot; ponder {}&quot;, move&#95;text(reply)));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 351 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 352 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 353 | <code>                search.control.log&#95;search(&amp;format!(</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 354 | <code>                    &quot;&gt; bestmove {text} source={}&quot;,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 355 | <code>                    search.control.source</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 356 | <code>                ));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 357 | <code>                diagnostics::ponder&#95;log(&amp;format!(</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 358 | <code>                    &quot;&gt; bestmove {text} source={}&quot;,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 359 | <code>                    search.control.source</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 360 | <code>                ));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 361 | <code>                let &#95; = writeln!(out, &quot;bestmove {text}&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 362 | <code>                let &#95; = out.flush();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 363 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 364 | <code>            // The designer&#x27;s check of the plans: each plan&#x27;s weight in this position</code> | Source explanation: The designer&#x27;s check of the plans: each plan&#x27;s weight in this position |
-| 365 | <code>            // and its score for every legal move that it favors</code> | Source explanation: and its score for every legal move that it favors |
-| 366 | <code>            &quot;planscores&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 367 | <code>                let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 368 | <code>                generate&#95;moves(&amp;position, &amp;mut list);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 369 | <code>                for plan in 0..PLAN&#95;COUNT {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 370 | <code>                    let weight = plan&#95;weight(plan, &amp;position);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 371 | <code>                    let mut text = format!(&quot;planscores {} weight {weight}&quot;, PLAN&#95;NAMES&#91;plan&#93;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 372 | <code>                    for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 373 | <code>                        if in&#95;check(&amp;make&#95;move(&amp;position, mv), position.white) {</code> | Test the condition and execute this branch only when it matches. |
-| 374 | <code>                            continue;</code> | Skip the rest of this iteration and advance the loop. |
-| 375 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
-| 376 | <code>                        let fit = plan&#95;score(plan, &amp;position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 377 | <code>                        if fit != 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 378 | <code>                            text.push&#95;str(&amp;format!(&quot; {}={fit}&quot;, move&#95;text(mv)));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 379 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
-| 380 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 381 | <code>                    let &#95; = writeln!(out, &quot;{text}&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 382 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 383 | <code>                let &#95; = writeln!(out, &quot;planscores done&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 384 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 385 | <code>            &quot;eval&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
-| 386 | <code>                let &#95; = writeln!(out, &quot;eval {}&quot;, evaluate(&amp;position));</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 387 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 388 | <code>            &quot;quit&quot; =&gt; break,</code> | Handle this matching pattern with the expression or block on its right. |
-| 389 | <code>            &#95; =&gt; {}</code> | Handle this matching pattern with the expression or block on its right. |
-| 390 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 391 | <code>        let &#95; = out.flush();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 392 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 393 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 394 | <code></code> | Blank line separating related declarations or steps. |
-| 395 | <code>fn main() {</code> | Declare main(); its parameters and return type define the interface. |
-| 396 | <code>    // The search calls itself once per ply, so it runs on a thread with a large stack</code> | Source explanation: The search calls itself once per ply, so it runs on a thread with a large stack |
-| 397 | <code>    let worker = std::thread::Builder::new()</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 398 | <code>        .stack&#95;size(STACK&#95;BYTES)</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 399 | <code>        .spawn(run);</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 400 | <code>    if let Ok(handle) = worker {</code> | Test the condition and execute this branch only when it matches. |
-| 401 | <code>        let &#95; = handle.join();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 402 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 403 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 96 | <code>            if first == NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
+| 97 | <code>                first = mv;</code> | Update the named state using the expression and assignment operator shown. |
+| 98 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 99 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 100 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 101 | <code>    first</code> | Evaluate or continue this expression in legal&#95;choice(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 102 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 103 | <code></code> | Blank line separating related declarations or steps. |
+| 104 | <code>/// Return a legal move from the opening book, or NO&#95;MOVE.</code> | Source explanation: Return a legal move from the opening book, or NO&#95;MOVE. |
+| 105 | <code>fn legal&#95;book&#95;move(book: &amp;&#91;BookLine&#93;, position: &amp;Position, played: &amp;&#91;&amp;str&#93;) -&gt; Move {</code> | Declare legal&#95;book&#95;move(); its parameters and return type define the interface. |
+| 106 | <code>    let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 107 | <code>    generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in legal&#95;book&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 108 | <code>    for text in book&#95;moves(book, played, position.white) {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 109 | <code>        for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 110 | <code>            if move&#95;text(mv) == text &amp;&amp; !in&#95;check(&amp;make&#95;move(position, mv), position.white) {</code> | Test the condition and execute this branch only when it matches. |
+| 111 | <code>                return mv;</code> | Leave the current function with the displayed result. |
+| 112 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 113 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 114 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 115 | <code>    NO&#95;MOVE</code> | Evaluate or continue this expression in legal&#95;book&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 116 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 117 | <code></code> | Blank line separating related declarations or steps. |
+| 118 | <code>fn run() {</code> | Declare run(); its parameters and return type define the interface. |
+| 119 | <code>    let book = load&#95;book();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 120 | <code>    let mut book&#95;enabled = false; // The OpeningBook option</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 121 | <code>    let mut played: Vec&lt;String&gt; = Vec::new(); // The moves of a game from the start</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 122 | <code>    let mut use&#95;book = true; // True while the game started from the starting position</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 123 | <code>    let mut use&#95;ponder = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 124 | <code>    let mut ponder&#95;diagnostics = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 125 | <code>    let mut pondered: Option&lt;Pondered&gt; = None;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 126 | <code>    let mut position&#95;words = vec!&#91;&quot;position&quot;.to&#95;string(), &quot;startpos&quot;.to&#95;string()&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 127 | <code>    let mut search = Search::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 128 | <code>    let mut position = Position::start();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 129 | <code>    let mut game&#95;history: Vec&lt;u64&gt; = Vec::new(); // The keys of the positions before this one</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 130 | <code>    // The position before the last move, its history, and the last move: a ponder</code> | Source explanation: The position before the last move, its history, and the last move: a ponder |
+| 131 | <code>    // request searches there, so every reply the opponent can choose is prepared</code> | Source explanation: request searches there, so every reply the opponent can choose is prepared |
+| 132 | <code>    let mut before&#95;reply: Option&lt;(Position, Vec&lt;u64&gt;, Move)&gt; = None;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 133 | <code>    let mut out = std::io::stdout();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 134 | <code></code> | Blank line separating related declarations or steps. |
+| 135 | <code>    loop {</code> | Repeat until an explicit break, return, or other control transfer ends the loop. |
+| 136 | <code>        let line = search.control.next&#95;command();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 137 | <code>        let words: Vec&lt;&amp;str&gt; = line.split&#95;whitespace().collect();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 138 | <code>        if words.is&#95;empty() {</code> | Test the condition and execute this branch only when it matches. |
+| 139 | <code>            continue;</code> | Skip the rest of this iteration and advance the loop. |
+| 140 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 141 | <code>        match words&#91;0&#93; {</code> | Select an arm by matching the expression against the listed patterns. |
+| 142 | <code>            &quot;uci&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 143 | <code>                let &#95; = writeln!(out, &quot;id name Niram&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 144 | <code>                let &#95; = writeln!(out, &quot;option name Ponder type check default false&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 145 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 146 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 147 | <code>                    &quot;option name SearchDiagnostics type check default false&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 148 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
+| 149 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 150 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 151 | <code>                    &quot;option name PonderDiagnostics type check default false&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 152 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
+| 153 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 154 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 155 | <code>                    &quot;option name ChoiceDiagnostics type check default false&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 156 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
+| 157 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 158 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 159 | <code>                    &quot;option name LesserPercent type spin default 33 min 0 max 100&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 160 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
+| 161 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 162 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 163 | <code>                    &quot;option name LesserRank type spin default 3 min 2 max 3&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 164 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
+| 165 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 166 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 167 | <code>                    &quot;option name LesserMargin type spin default 400 min 0 max 200000&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 168 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
+| 169 | <code>                let &#95; = writeln!(out, &quot;option name OneMoveCheck type check default true&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 170 | <code>                let &#95; = writeln!(out, &quot;option name UsePlans type check default true&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 171 | <code>                let &#95; = writeln!(out, &quot;option name OpeningBook type check default false&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 172 | <code>                let &#95; = writeln!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 173 | <code>                    out,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 174 | <code>                    &quot;option name Seed type spin default 0 min 0 max 1000000000&quot;</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 175 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
+| 176 | <code>                let mut plans = String::from(&quot;option name Plan type combo default Auto var Auto&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 177 | <code>                for name in PLAN&#95;NAMES {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 178 | <code>                    plans.push&#95;str(&quot; var &quot;);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 179 | <code>                    plans.push&#95;str(name);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 180 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 181 | <code>                let &#95; = writeln!(out, &quot;{plans}&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 182 | <code>                let &#95; = writeln!(out, &quot;uciok&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 183 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 184 | <code>            &quot;setoption&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 185 | <code>                pondered = None;</code> | Update the named state using the expression and assignment operator shown. |
+| 186 | <code>                if words.len() == 5 &amp;&amp; words&#91;1&#93; == &quot;name&quot; &amp;&amp; words&#91;3&#93; == &quot;value&quot; {</code> | Test the condition and execute this branch only when it matches. |
+| 187 | <code>                    let enabled = words&#91;4&#93;.eq&#95;ignore&#95;ascii&#95;case(&quot;true&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 188 | <code>                    match words&#91;2&#93;.to&#95;ascii&#95;lowercase().as&#95;str() {</code> | Select an arm by matching the expression against the listed patterns. |
+| 189 | <code>                        &quot;ponder&quot; =&gt; use&#95;ponder = enabled,</code> | Handle this matching pattern with the expression or block on its right. |
+| 190 | <code>                        &quot;choicediagnostics&quot; =&gt; search.report&#95;choice = enabled,</code> | Handle this matching pattern with the expression or block on its right. |
+| 191 | <code>                        &quot;ponderdiagnostics&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 192 | <code>                            ponder&#95;diagnostics = enabled;</code> | Update the named state using the expression and assignment operator shown. |
+| 193 | <code>                            diagnostics::PONDER&#95;ENABLED</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 194 | <code>                                .store(enabled, std::sync::atomic::Ordering::Relaxed);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 195 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
+| 196 | <code>                        &quot;searchdiagnostics&quot; =&gt; diagnostics::SEARCH&#95;ENABLED</code> | Handle this matching pattern with the expression or block on its right. |
+| 197 | <code>                            .store(enabled, std::sync::atomic::Ordering::Relaxed),</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 198 | <code>                        &quot;lesserpercent&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 199 | <code>                            if let Ok(percent) = words&#91;4&#93;.parse::&lt;u64&gt;() {</code> | Test the condition and execute this branch only when it matches. |
+| 200 | <code>                                search.lesser&#95;percent = percent.min(100);</code> | Update the named state using the expression and assignment operator shown. |
+| 201 | <code>                            }</code> | Close the preceding block, expression, call, or collection. |
+| 202 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
+| 203 | <code>                        &quot;lesserrank&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 204 | <code>                            if let Ok(rank) = words&#91;4&#93;.parse::&lt;usize&gt;() {</code> | Test the condition and execute this branch only when it matches. |
+| 205 | <code>                                search.lesser&#95;rank = rank.clamp(2, 3);</code> | Update the named state using the expression and assignment operator shown. |
+| 206 | <code>                            }</code> | Close the preceding block, expression, call, or collection. |
+| 207 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
+| 208 | <code>                        // 200,000 covers the gap between giving mate and being mated</code> | Source explanation: 200,000 covers the gap between giving mate and being mated |
+| 209 | <code>                        &quot;lessermargin&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 210 | <code>                            if let Ok(margin) = words&#91;4&#93;.parse::&lt;i32&gt;() {</code> | Test the condition and execute this branch only when it matches. |
+| 211 | <code>                                search.lesser&#95;margin = margin.clamp(0, 200&#95;000);</code> | Update the named state using the expression and assignment operator shown. |
+| 212 | <code>                            }</code> | Close the preceding block, expression, call, or collection. |
+| 213 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
+| 214 | <code>                        &quot;onemovecheck&quot; =&gt; search.one&#95;move&#95;check = enabled,</code> | Handle this matching pattern with the expression or block on its right. |
+| 215 | <code>                        &quot;useplans&quot; =&gt; search.use&#95;plans = enabled,</code> | Handle this matching pattern with the expression or block on its right. |
+| 216 | <code>                        &quot;openingbook&quot; =&gt; book&#95;enabled = enabled,</code> | Handle this matching pattern with the expression or block on its right. |
+| 217 | <code>                        // Seed 0 keeps the random numbers the clock started</code> | Source explanation: Seed 0 keeps the random numbers the clock started |
+| 218 | <code>                        &quot;seed&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 219 | <code>                            if let Ok(seed) = words&#91;4&#93;.parse::&lt;u64&gt;()</code> | Test the condition and execute this branch only when it matches. |
+| 220 | <code>                                &amp;&amp; seed &gt; 0</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 221 | <code>                            {</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 222 | <code>                                search.seed(seed);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 223 | <code>                            }</code> | Close the preceding block, expression, call, or collection. |
+| 224 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
+| 225 | <code>                        // Any word that names no plan, such as Auto, frees the choice</code> | Source explanation: Any word that names no plan, such as Auto, frees the choice |
+| 226 | <code>                        &quot;plan&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 227 | <code>                            search.forced&#95;plan = PLAN&#95;NAMES</code> | Update the named state using the expression and assignment operator shown. |
+| 228 | <code>                                .iter()</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 229 | <code>                                .position(&#124;name&#124; name.eq&#95;ignore&#95;ascii&#95;case(words&#91;4&#93;));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 230 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
+| 231 | <code>                        &#95; =&gt; {}</code> | Handle this matching pattern with the expression or block on its right. |
+| 232 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 233 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 234 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 235 | <code>            &quot;ucinewgame&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 236 | <code>                pondered = None;</code> | Update the named state using the expression and assignment operator shown. |
+| 237 | <code>                position&#95;words = vec!&#91;&quot;position&quot;.to&#95;string(), &quot;startpos&quot;.to&#95;string()&#93;;</code> | Update the named state using the expression and assignment operator shown. |
+| 238 | <code>                position = Position::start();</code> | Update the named state using the expression and assignment operator shown. |
+| 239 | <code>                played.clear();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 240 | <code>                game&#95;history.clear();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 241 | <code>                search.forget&#95;plan();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 242 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 243 | <code>            &quot;isready&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 244 | <code>                let &#95; = writeln!(out, &quot;readyok&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 245 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 246 | <code>            &quot;position&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 247 | <code>                position&#95;words = words.iter().map(&#124;word&#124; (&#42;word).to&#95;string()).collect();</code> | Update the named state using the expression and assignment operator shown. |
+| 248 | <code>                // &quot;position startpos moves e2e4 e7e5&quot; or &quot;position fen ... moves e2e4&quot;</code> | Source explanation: &quot;position startpos moves e2e4 e7e5&quot; or &quot;position fen ... moves e2e4&quot; |
+| 249 | <code>                let moves&#95;at = words.iter().position(&#124;word&#124; &#42;word == &quot;moves&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 250 | <code>                use&#95;book = words.get(1) == Some(&amp;&quot;startpos&quot;);</code> | Update the named state using the expression and assignment operator shown. |
+| 251 | <code>                position = if use&#95;book {</code> | Update the named state using the expression and assignment operator shown. |
+| 252 | <code>                    Position::start()</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 253 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 254 | <code>                    Position::from&#95;fen(&amp;words&#91;2..moves&#95;at.unwrap&#95;or(words.len())&#93;)</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 255 | <code>                };</code> | Close the preceding block, expression, call, or collection. |
+| 256 | <code>                played.clear();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 257 | <code>                game&#95;history.clear();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 258 | <code>                before&#95;reply = None;</code> | Update the named state using the expression and assignment operator shown. |
+| 259 | <code>                if let Some(at) = moves&#95;at {</code> | Test the condition and execute this branch only when it matches. |
+| 260 | <code>                    for text in &amp;words&#91;at + 1..&#93; {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 261 | <code>                        before&#95;reply = Some((position, game&#95;history.clone(), parse&#95;move(text)));</code> | Update the named state using the expression and assignment operator shown. |
+| 262 | <code>                        game&#95;history.push(position.key);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 263 | <code>                        position = make&#95;move(&amp;position, parse&#95;move(text));</code> | Update the named state using the expression and assignment operator shown. |
+| 264 | <code>                        played.push((&#42;text).to&#95;string());</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 265 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 266 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 267 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 268 | <code>            &quot;go&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 269 | <code>                let previous&#95;ponder = pondered.take();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 270 | <code>                if words.contains(&amp;&quot;perft&quot;) {</code> | Test the condition and execute this branch only when it matches. |
+| 271 | <code>                    let count = perft(&amp;position, read&#95;number(&amp;words, &quot;perft&quot;) as u32);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 272 | <code>                    let &#95; = writeln!(out, &quot;perft {count}&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 273 | <code>                    continue;</code> | Skip the rest of this iteration and advance the loop. |
+| 274 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 275 | <code>                let depth&#95;limit = if words.contains(&amp;&quot;depth&quot;) {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 276 | <code>                    Some(read&#95;number(&amp;words, &quot;depth&quot;) as i32)</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 277 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 278 | <code>                    None</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 279 | <code>                };</code> | Close the preceding block, expression, call, or collection. |
+| 280 | <code>                let white = position.white;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 281 | <code>                let clock&#95;left = read&#95;number(&amp;words, if white { &quot;wtime&quot; } else { &quot;btime&quot; }) as f64;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 282 | <code>                let increment = read&#95;number(&amp;words, if white { &quot;winc&quot; } else { &quot;binc&quot; }) as f64;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 283 | <code>                // Plan a thirtieth of the clock plus half the increment, and never more</code> | Source explanation: Plan a thirtieth of the clock plus half the increment, and never more |
+| 284 | <code>                // than three times that or a fifth of the clock</code> | Source explanation: than three times that or a fifth of the clock |
+| 285 | <code>                let mut seconds = 2.0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 286 | <code>                let mut longest = 2.0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 287 | <code>                if clock&#95;left &gt; 0.0 {</code> | Test the condition and execute this branch only when it matches. |
+| 288 | <code>                    seconds = (clock&#95;left / 30.0 + increment / 2.0) / 1000.0;</code> | Update the named state using the expression and assignment operator shown. |
+| 289 | <code>                    longest = (3.0 &#42; seconds).min(clock&#95;left / 5000.0);</code> | Update the named state using the expression and assignment operator shown. |
+| 290 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 291 | <code>                if words.contains(&amp;&quot;movetime&quot;) {</code> | Test the condition and execute this branch only when it matches. |
+| 292 | <code>                    seconds = read&#95;number(&amp;words, &quot;movetime&quot;) as f64 / 1000.0;</code> | Update the named state using the expression and assignment operator shown. |
+| 293 | <code>                    longest = seconds;</code> | Update the named state using the expression and assignment operator shown. |
+| 294 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 295 | <code>                let mode = if words.contains(&amp;&quot;ponder&quot;) {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 296 | <code>                    Mode::Ponder</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 297 | <code>                } else if words.contains(&amp;&quot;infinite&quot;) {</code> | Test the condition and execute this branch only when it matches. |
+| 298 | <code>                    Mode::Infinite</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 299 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 300 | <code>                    Mode::Normal</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 301 | <code>                };</code> | Close the preceding block, expression, call, or collection. |
+| 302 | <code>                search.control.begin(</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 303 | <code>                    mode,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 304 | <code>                    if depth&#95;limit.is&#95;some() {</code> | Test the condition and execute this branch only when it matches. |
+| 305 | <code>                        f64::INFINITY</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 306 | <code>                    } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 307 | <code>                        longest</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 308 | <code>                    },</code> | Close the preceding block, expression, call, or collection. |
+| 309 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
+| 310 | <code>                // A hit may spend extra time only from a clock with a minute in hand</code> | Source explanation: A hit may spend extra time only from a clock with a minute in hand |
+| 311 | <code>                search.control.can&#95;reinvest =</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 312 | <code>                    clock&#95;left &gt;= 60&#95;000.0 &amp;&amp; !words.contains(&amp;&quot;movetime&quot;);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 313 | <code>                if let Some(last) = previous&#95;ponder</code> | Test the condition and execute this branch only when it matches. |
+| 314 | <code>                    &amp;&amp; mode == Mode::Normal</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 315 | <code>                    &amp;&amp; depth&#95;limit.is&#95;none()</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 316 | <code>                    &amp;&amp; last.position&#95;words == position&#95;words</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 317 | <code>                    &amp;&amp; last.ended.elapsed().as&#95;secs&#95;f64() &lt; HIT&#95;GAP</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 318 | <code>                {</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 319 | <code>                    search.control.credit&#95;ponder(last.credit);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 320 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 321 | <code>                search.control.log&#95;search(&amp;format!(</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 322 | <code>                    &quot;begin key={:016x} side={} history&#95;len={} planned&#95;ms={:.1} hard&#95;ms={:.1} command={line}&quot;,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 323 | <code>                    position.key, if white { &quot;white&quot; } else { &quot;black&quot; },</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 324 | <code>                    game&#95;history.len(), seconds &#42; 1000.0, longest &#42; 1000.0</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 325 | <code>                ));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 326 | <code>                // Remember where the opponent captured on its last move, so the search</code> | Source explanation: Remember where the opponent captured on its last move, so the search |
+| 327 | <code>                // can take back there with its best move</code> | Source explanation: can take back there with its best move |
+| 328 | <code>                search.retake&#95;square = None;</code> | Update the named state using the expression and assignment operator shown. |
+| 329 | <code>                if let Some((before, &#95;, reply)) = &amp;before&#95;reply</code> | Test the condition and execute this branch only when it matches. |
+| 330 | <code>                    &amp;&amp; captured&#95;kind(before, &#42;reply) != EMPTY</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 331 | <code>                {</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 332 | <code>                    search.retake&#95;square = Some(move&#95;target(&#42;reply));</code> | Update the named state using the expression and assignment operator shown. |
+| 333 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 334 | <code>                let started = Instant::now();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 335 | <code>                let mut mv = NO&#95;MOVE;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 336 | <code>                // A book move also answers a ponder request and a hit: the engine</code> | Source explanation: A book move also answers a ponder request and a hit: the engine |
+| 337 | <code>                // then waits for the hit or stop without searching</code> | Source explanation: then waits for the hit or stop without searching |
+| 338 | <code>                if book&#95;enabled &amp;&amp; use&#95;book &amp;&amp; depth&#95;limit.is&#95;none() &amp;&amp; mode != Mode::Infinite {</code> | Test the condition and execute this branch only when it matches. |
+| 339 | <code>                    let texts: Vec&lt;&amp;str&gt; = played.iter().map(String::as&#95;str).collect();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 340 | <code>                    mv = legal&#95;book&#95;move(&amp;book, &amp;position, &amp;texts);</code> | Update the named state using the expression and assignment operator shown. |
+| 341 | <code>                    if mv != NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
+| 342 | <code>                        search.control.source = &quot;book&quot;;</code> | Update the named state using the expression and assignment operator shown. |
+| 343 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 344 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 345 | <code>                let mut premove = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 346 | <code>                if mv == NO&#95;MOVE</code> | Test the condition and execute this branch only when it matches. |
+| 347 | <code>                    &amp;&amp; mode == Mode::Ponder</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 348 | <code>                    &amp;&amp; depth&#95;limit.is&#95;none()</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 349 | <code>                    &amp;&amp; let Some((before, before&#95;history, reply)) = &amp;before&#95;reply</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 350 | <code>                {</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 351 | <code>                    // Ponder on the position before the predicted reply. The table</code> | Source explanation: Ponder on the position before the predicted reply. The table |
+| 352 | <code>                    // then holds a search of every reply, not just the predicted one.</code> | Source explanation: then holds a search of every reply, not just the predicted one. |
+| 353 | <code>                    premove = true;</code> | Update the named state using the expression and assignment operator shown. |
+| 354 | <code>                    search.control.stop&#95;on&#95;hit = true;</code> | Update the named state using the expression and assignment operator shown. |
+| 355 | <code>                    // The opponent&#x27;s position gets an ordinary search for its best move</code> | Source explanation: The opponent&#x27;s position gets an ordinary search for its best move |
+| 356 | <code>                    search.choice = 1;</code> | Update the named state using the expression and assignment operator shown. |
+| 357 | <code>                    search.think(before, before&#95;history, seconds, longest, None);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 358 | <code>                    search.choice = CANDIDATES;</code> | Update the named state using the expression and assignment operator shown. |
+| 359 | <code>                    search.control.wait();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 360 | <code>                    if search.control.mode == Mode::Normal {</code> | Test the condition and execute this branch only when it matches. |
+| 361 | <code>                        // A hit: search the position the reply reached on our own</code> | Source explanation: A hit: search the position the reply reached on our own |
+| 362 | <code>                        // clock, starting from the prepared table</code> | Source explanation: clock, starting from the prepared table |
+| 363 | <code>                        search.control.continue&#95;after&#95;hit();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 364 | <code>                        mv = search.think(&amp;position, &amp;game&#95;history, seconds, longest, None);</code> | Update the named state using the expression and assignment operator shown. |
+| 365 | <code>                    } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 366 | <code>                        mv = search.ponder&#95;reply(before, &#42;reply);</code> | Update the named state using the expression and assignment operator shown. |
+| 367 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 368 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 369 | <code>                if mv == NO&#95;MOVE &amp;&amp; !premove {</code> | Test the condition and execute this branch only when it matches. |
+| 370 | <code>                    let elapsed = started.elapsed().as&#95;secs&#95;f64();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 371 | <code>                    mv = search.think(</code> | Update the named state using the expression and assignment operator shown. |
+| 372 | <code>                        &amp;position,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 373 | <code>                        &amp;game&#95;history,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 374 | <code>                        (seconds - elapsed).max(0.0),</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 375 | <code>                        (longest - elapsed).max(0.0),</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 376 | <code>                        depth&#95;limit,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 377 | <code>                    );</code> | Close the preceding block, expression, call, or collection. |
+| 378 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 379 | <code>                mv = legal&#95;choice(&amp;position, mv);</code> | Update the named state using the expression and assignment operator shown. |
+| 380 | <code>                search.control.wait();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 381 | <code>                if let Some(mut credit) = search.control.ponder&#95;credit() {</code> | Test the condition and execute this branch only when it matches. |
+| 382 | <code>                    // The position before the reply searched one ply more than its</code> | Source explanation: The position before the reply searched one ply more than its |
+| 383 | <code>                    // children, so a matching go recovers one depth less</code> | Source explanation: children, so a matching go recovers one depth less |
+| 384 | <code>                    if premove {</code> | Test the condition and execute this branch only when it matches. |
+| 385 | <code>                        credit.depth = (credit.depth - 1).max(1);</code> | Update the named state using the expression and assignment operator shown. |
+| 386 | <code>                        credit.score = None;</code> | Update the named state using the expression and assignment operator shown. |
+| 387 | <code>                        credit.deteriorating = false;</code> | Update the named state using the expression and assignment operator shown. |
+| 388 | <code>                        credit.unstable = false;</code> | Update the named state using the expression and assignment operator shown. |
+| 389 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 390 | <code>                    pondered = Some(Pondered {</code> | Update the named state using the expression and assignment operator shown. |
+| 391 | <code>                        position&#95;words: position&#95;words.clone(),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 392 | <code>                        credit,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 393 | <code>                        ended: Instant::now(),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 394 | <code>                    });</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 395 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 396 | <code>                if ponder&#95;diagnostics {</code> | Test the condition and execute this branch only when it matches. |
+| 397 | <code>                    search.control.report();</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 398 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 399 | <code>                // With no legal move (checkmate or stalemate) UCI says &quot;0000&quot;</code> | Source explanation: With no legal move (checkmate or stalemate) UCI says &quot;0000&quot; |
+| 400 | <code>                let mut text = if mv == NO&#95;MOVE {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 401 | <code>                    &quot;0000&quot;.to&#95;string()</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 402 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 403 | <code>                    move&#95;text(mv)</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 404 | <code>                };</code> | Close the preceding block, expression, call, or collection. |
+| 405 | <code>                if use&#95;ponder &amp;&amp; mv != NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
+| 406 | <code>                    let mut reply = search.ponder&#95;reply(&amp;position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 407 | <code>                    let child = make&#95;move(&amp;position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 408 | <code>                    if reply == NO&#95;MOVE &amp;&amp; book&#95;enabled &amp;&amp; use&#95;book {</code> | Test the condition and execute this branch only when it matches. |
+| 409 | <code>                        let mut continuation = played.clone();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 410 | <code>                        continuation.push(move&#95;text(mv));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 411 | <code>                        let texts: Vec&lt;&amp;str&gt; = continuation.iter().map(String::as&#95;str).collect();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 412 | <code>                        reply = legal&#95;book&#95;move(&amp;book, &amp;child, &amp;texts);</code> | Update the named state using the expression and assignment operator shown. |
+| 413 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 414 | <code>                    reply = legal&#95;choice(&amp;child, reply);</code> | Update the named state using the expression and assignment operator shown. |
+| 415 | <code>                    if reply != NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
+| 416 | <code>                        text.push&#95;str(&amp;format!(&quot; ponder {}&quot;, move&#95;text(reply)));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 417 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 418 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 419 | <code>                search.control.log&#95;search(&amp;format!(</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 420 | <code>                    &quot;&gt; bestmove {text} source={}&quot;,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 421 | <code>                    search.control.source</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 422 | <code>                ));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 423 | <code>                diagnostics::ponder&#95;log(&amp;format!(</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 424 | <code>                    &quot;&gt; bestmove {text} source={}&quot;,</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 425 | <code>                    search.control.source</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 426 | <code>                ));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 427 | <code>                let &#95; = writeln!(out, &quot;bestmove {text}&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 428 | <code>                let &#95; = out.flush();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 429 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 430 | <code>            // The designer&#x27;s check of the plans: each plan&#x27;s weight in this position</code> | Source explanation: The designer&#x27;s check of the plans: each plan&#x27;s weight in this position |
+| 431 | <code>            // and its score for every legal move that it favors</code> | Source explanation: and its score for every legal move that it favors |
+| 432 | <code>            &quot;planscores&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 433 | <code>                let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 434 | <code>                generate&#95;moves(&amp;position, &amp;mut list);</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 435 | <code>                for plan in 0..PLAN&#95;COUNT {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 436 | <code>                    let weight = plan&#95;weight(plan, &amp;position);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 437 | <code>                    let mut text = format!(&quot;planscores {} weight {weight}&quot;, PLAN&#95;NAMES&#91;plan&#93;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 438 | <code>                    for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 439 | <code>                        if in&#95;check(&amp;make&#95;move(&amp;position, mv), position.white) {</code> | Test the condition and execute this branch only when it matches. |
+| 440 | <code>                            continue;</code> | Skip the rest of this iteration and advance the loop. |
+| 441 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
+| 442 | <code>                        let fit = plan&#95;score(plan, &amp;position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 443 | <code>                        if fit != 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 444 | <code>                            text.push&#95;str(&amp;format!(&quot; {}={fit}&quot;, move&#95;text(mv)));</code> | Evaluate or continue this expression in run(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 445 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
+| 446 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 447 | <code>                    let &#95; = writeln!(out, &quot;{text}&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 448 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 449 | <code>                let &#95; = writeln!(out, &quot;planscores done&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 450 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 451 | <code>            &quot;eval&quot; =&gt; {</code> | Handle this matching pattern with the expression or block on its right. |
+| 452 | <code>                let &#95; = writeln!(out, &quot;eval {}&quot;, evaluate(&amp;position));</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 453 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 454 | <code>            &quot;quit&quot; =&gt; break,</code> | Handle this matching pattern with the expression or block on its right. |
+| 455 | <code>            &#95; =&gt; {}</code> | Handle this matching pattern with the expression or block on its right. |
+| 456 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 457 | <code>        let &#95; = out.flush();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 458 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 459 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 460 | <code></code> | Blank line separating related declarations or steps. |
+| 461 | <code>fn main() {</code> | Declare main(); its parameters and return type define the interface. |
+| 462 | <code>    // The search calls itself once per ply, so it runs on a thread with a large stack</code> | Source explanation: The search calls itself once per ply, so it runs on a thread with a large stack |
+| 463 | <code>    let worker = std::thread::Builder::new()</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 464 | <code>        .stack&#95;size(STACK&#95;BYTES)</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 465 | <code>        .spawn(run);</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 466 | <code>    if let Ok(handle) = worker {</code> | Test the condition and execute this branch only when it matches. |
+| 467 | <code>        let &#95; = handle.join();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 468 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 469 | <code>}</code> | Close the preceding block, expression, call, or collection. |
 
 ### make_move.rs
 
@@ -2168,6 +2234,76 @@ Generate candidate moves before the native king-safety filter.
 | 196 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
 | 197 | <code>    add&#95;piece&#95;moves(position, own, occupied, enemy, list);</code> | Evaluate or continue this expression in generate&#95;captures(); a final expression without a semicolon supplies its block&#x27;s value. |
 | 198 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+
+### opening_book.rs
+
+Load embedded opening continuations for validation at the UCI boundary.
+
+[Open source](src/opening_book.rs)
+
+| Line | Exact source | Explanation |
+| ---: | --- | --- |
+| 1 | <code>//! Play a stored opening line while the game follows one. The compiler copies</code> | Source explanation: Play a stored opening line while the game follows one. The compiler copies |
+| 2 | <code>//! opening&#95;book.txt into the program, so the book cannot go missing.</code> | Source explanation: opening&#95;book.txt into the program, so the book cannot go missing. |
+| 3 | <code></code> | Blank line separating related declarations or steps. |
+| 4 | <code>use std::time::{SystemTime, UNIX&#95;EPOCH};</code> | Bring the named items into scope; no chess search runs here. |
+| 5 | <code></code> | Blank line separating related declarations or steps. |
+| 6 | <code>const BOOK&#95;TEXT: &amp;str = include&#95;str!(&quot;../opening&#95;book.txt&quot;);</code> | Define BOOK&#95;TEXT, including its explicit type and initial value. |
+| 7 | <code></code> | Blank line separating related declarations or steps. |
+| 8 | <code>/// One line of the book: the side it defends (&quot;&quot; for both) and its moves.</code> | Source explanation: One line of the book: the side it defends (&quot;&quot; for both) and its moves. |
+| 9 | <code>pub struct BookLine {</code> | Declare the struct BookLine used by this module. |
+| 10 | <code>    side: &amp;&#x27;static str,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 11 | <code>    moves: Vec&lt;&amp;&#x27;static str&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 12 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 13 | <code></code> | Blank line separating related declarations or steps. |
+| 14 | <code>/// Read the book.</code> | Source explanation: Read the book. |
+| 15 | <code>pub fn load&#95;book() -&gt; Vec&lt;BookLine&gt; {</code> | Declare load&#95;book(); its parameters and return type define the interface. |
+| 16 | <code>    let mut book = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 17 | <code>    for text in BOOK&#95;TEXT.lines() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 18 | <code>        let mut side = &quot;&quot;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 19 | <code>        let mut line = text;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 20 | <code>        if let Some(rest) = text.strip&#95;prefix(&quot;White:&quot;) {</code> | Test the condition and execute this branch only when it matches. |
+| 21 | <code>            side = &quot;White&quot;;</code> | Update the named state using the expression and assignment operator shown. |
+| 22 | <code>            line = rest;</code> | Update the named state using the expression and assignment operator shown. |
+| 23 | <code>        } else if let Some(rest) = text.strip&#95;prefix(&quot;Black:&quot;) {</code> | Test the condition and execute this branch only when it matches. |
+| 24 | <code>            side = &quot;Black&quot;;</code> | Update the named state using the expression and assignment operator shown. |
+| 25 | <code>            line = rest;</code> | Update the named state using the expression and assignment operator shown. |
+| 26 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 27 | <code>        if !line.trim().is&#95;empty() &amp;&amp; !line.starts&#95;with(&#x27;#&#x27;) {</code> | Test the condition and execute this branch only when it matches. |
+| 28 | <code>            book.push(BookLine {</code> | Evaluate or continue this expression in load&#95;book(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 29 | <code>                side,</code> | Evaluate or continue this expression in load&#95;book(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 30 | <code>                moves: line.split&#95;whitespace().collect(),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 31 | <code>            });</code> | Evaluate or continue this expression in load&#95;book(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 32 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 33 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 34 | <code>    book</code> | Evaluate or continue this expression in load&#95;book(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 35 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 36 | <code></code> | Blank line separating related declarations or steps. |
+| 37 | <code>/// Return a number that differs from one call to the next.</code> | Source explanation: Return a number that differs from one call to the next. |
+| 38 | <code>fn clock&#95;seed() -&gt; u64 {</code> | Declare clock&#95;seed(); its parameters and return type define the interface. |
+| 39 | <code>    let since = SystemTime::now().duration&#95;since(UNIX&#95;EPOCH);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 40 | <code>    since.map&#95;or(2016, &#124;time&#124; time.as&#95;nanos() as u64) &#124; 1</code> | Evaluate or continue this expression in clock&#95;seed(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 41 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 42 | <code></code> | Blank line separating related declarations or steps. |
+| 43 | <code>/// Return the book&#x27;s next moves after the moves played, in random order.</code> | Source explanation: Return the book&#x27;s next moves after the moves played, in random order. |
+| 44 | <code>pub fn book&#95;moves(book: &amp;&#91;BookLine&#93;, played: &amp;&#91;&amp;str&#93;, white: bool) -&gt; Vec&lt;&amp;&#x27;static str&gt; {</code> | Declare book&#95;moves(); its parameters and return type define the interface. |
+| 45 | <code>    let mut moves = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 46 | <code>    for line in book {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 47 | <code>        let defends = line.side.is&#95;empty() &#124;&#124; (line.side == &quot;White&quot;) == white;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 48 | <code>        if defends &amp;&amp; line.moves.len() &gt; played.len() &amp;&amp; line.moves&#91;..played.len()&#93; == &#42;played {</code> | Test the condition and execute this branch only when it matches. |
+| 49 | <code>            moves.push(line.moves&#91;played.len()&#93;);</code> | Evaluate or continue this expression in book&#95;moves(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 50 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 51 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 52 | <code>    // Shuffle with a small xorshift generator seeded from the clock</code> | Source explanation: Shuffle with a small xorshift generator seeded from the clock |
+| 53 | <code>    let mut state = clock&#95;seed();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 54 | <code>    for i in (1..moves.len()).rev() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 55 | <code>        state ^= state &lt;&lt; 13;</code> | Update the named state using the expression and assignment operator shown. |
+| 56 | <code>        state ^= state &gt;&gt; 7;</code> | Update the named state using the expression and assignment operator shown. |
+| 57 | <code>        state ^= state &lt;&lt; 17;</code> | Update the named state using the expression and assignment operator shown. |
+| 58 | <code>        moves.swap(i, (state % (i as u64 + 1)) as usize);</code> | Evaluate or continue this expression in book&#95;moves(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 59 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 60 | <code>    moves</code> | Evaluate or continue this expression in book&#95;moves(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 61 | <code>}</code> | Close the preceding block, expression, call, or collection. |
 
 ### plans.rs
 
@@ -2681,1061 +2817,1091 @@ Native move selection, iterative deepening, alpha-beta, quiescence, and ordering
 | 34 | <code>/// candidates.</code> | Source explanation: candidates. |
 | 35 | <code>pub const CANDIDATES: usize = 5;</code> | Define CANDIDATES, including its explicit type and initial value. |
 | 36 | <code></code> | Blank line separating related declarations or steps. |
-| 37 | <code>/// A lesser candidate scores within this many centipawns of the best move. The</code> | Source explanation: A lesser candidate scores within this many centipawns of the best move. The |
-| 38 | <code>/// engine gives up as much as a knight or bishop (300), and never a rook (500).</code> | Source explanation: engine gives up as much as a knight or bishop (300), and never a rook (500). |
-| 39 | <code>const CLOSE&#95;MARGIN: i32 = 400;</code> | Define CLOSE&#95;MARGIN, including its explicit type and initial value. |
-| 40 | <code></code> | Blank line separating related declarations or steps. |
-| 41 | <code>/// On a sound turn the engine leaves the best move only for a move that fits its plan</code> | Source explanation: On a sound turn the engine leaves the best move only for a move that fits its plan |
-| 42 | <code>/// better and scores within this many centipawns of the best.</code> | Source explanation: better and scores within this many centipawns of the best. |
-| 43 | <code>const SOUND&#95;MARGIN: i32 = 30;</code> | Define SOUND&#95;MARGIN, including its explicit type and initial value. |
-| 44 | <code></code> | Blank line separating related declarations or steps. |
-| 45 | <code>/// Three candidates within this many centipawns of the best make a position hard.</code> | Source explanation: Three candidates within this many centipawns of the best make a position hard. |
-| 46 | <code>const NEAR&#95;MARGIN: i32 = 50;</code> | Define NEAR&#95;MARGIN, including its explicit type and initial value. |
-| 47 | <code></code> | Blank line separating related declarations or steps. |
-| 48 | <code>/// The engine draws the kind of its turn at this depth, which takes a few</code> | Source explanation: The engine draws the kind of its turn at this depth, which takes a few |
-| 49 | <code>/// milliseconds.</code> | Source explanation: milliseconds. |
-| 50 | <code>const DECIDE&#95;DEPTH: i32 = 6;</code> | Define DECIDE&#95;DEPTH, including its explicit type and initial value. |
-| 51 | <code></code> | Blank line separating related declarations or steps. |
-| 52 | <code>/// The last candidates are kept for moves that serve the plan in hand: the</code> | Source explanation: The last candidates are kept for moves that serve the plan in hand: the |
-| 53 | <code>/// search of those ranks looks only at moves with a plan score above 0.</code> | Source explanation: search of those ranks looks only at moves with a plan score above 0. |
-| 54 | <code>const PLAN&#95;SLOTS: usize = 2;</code> | Define PLAN&#95;SLOTS, including its explicit type and initial value. |
-| 55 | <code></code> | Blank line separating related declarations or steps. |
-| 56 | <code>/// The kind of a turn.</code> | Source explanation: The kind of a turn. |
-| 57 | <code>#&#91;derive(Clone, Copy, PartialEq)&#93;</code> | Compiler attribute controlling the following declaration. |
-| 58 | <code>enum Kind {</code> | Declare the enum Kind used by this module. |
-| 59 | <code>    /// The search has yet to reach DECIDE&#95;DEPTH.</code> | Source explanation: The search has yet to reach DECIDE&#95;DEPTH. |
-| 60 | <code>    Undecided,</code> | Continue the enclosing declaration or initialization expression. |
-| 61 | <code>    /// No lesser candidate exists: the best move is played after a second or two.</code> | Source explanation: No lesser candidate exists: the best move is played after a second or two. |
-| 62 | <code>    Obvious,</code> | Continue the enclosing declaration or initialization expression. |
-| 63 | <code>    /// The best move, or a move within SOUND&#95;MARGIN that fits the plan better.</code> | Source explanation: The best move, or a move within SOUND&#95;MARGIN that fits the plan better. |
-| 64 | <code>    Sound,</code> | Continue the enclosing declaration or initialization expression. |
-| 65 | <code>    /// The third best move or a lower candidate, whichever fits the plan best,</code> | Source explanation: The third best move or a lower candidate, whichever fits the plan best, |
-| 66 | <code>    /// after a long think.</code> | Source explanation: after a long think. |
-| 67 | <code>    Lesser,</code> | Continue the enclosing declaration or initialization expression. |
-| 68 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 69 | <code></code> | Blank line separating related declarations or steps. |
-| 70 | <code>fn kind&#95;name(kind: Kind) -&gt; &amp;&#x27;static str {</code> | Declare kind&#95;name(); its parameters and return type define the interface. |
-| 71 | <code>    match kind {</code> | Select an arm by matching the expression against the listed patterns. |
-| 72 | <code>        Kind::Undecided =&gt; &quot;Undecided&quot;,</code> | Handle this matching pattern with the expression or block on its right. |
-| 73 | <code>        Kind::Obvious =&gt; &quot;Obvious&quot;,</code> | Handle this matching pattern with the expression or block on its right. |
-| 74 | <code>        Kind::Sound =&gt; &quot;Sound&quot;,</code> | Handle this matching pattern with the expression or block on its right. |
-| 75 | <code>        Kind::Lesser =&gt; &quot;Lesser&quot;,</code> | Handle this matching pattern with the expression or block on its right. |
-| 76 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 77 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 78 | <code></code> | Blank line separating related declarations or steps. |
-| 79 | <code>/// The one-move check rejects a move that scores this far below the best one-move</code> | Source explanation: The one-move check rejects a move that scores this far below the best one-move |
-| 80 | <code>/// score. The check counts material alone, where every score is a whole number of</code> | Source explanation: score. The check counts material alone, where every score is a whole number of |
-| 81 | <code>/// pawns (100), so a pawn left to be taken fails and no positional point does.</code> | Source explanation: pawns (100), so a pawn left to be taken fails and no positional point does. |
-| 82 | <code>const ONE&#95;MOVE&#95;MARGIN: i32 = 75;</code> | Define ONE&#95;MOVE&#95;MARGIN, including its explicit type and initial value. |
+| 37 | <code>/// A lesser candidate scores within this many centipawns of the best move, unless</code> | Source explanation: A lesser candidate scores within this many centipawns of the best move, unless |
+| 38 | <code>/// the LesserMargin option sets another margin. The engine gives up as much as a</code> | Source explanation: the LesserMargin option sets another margin. The engine gives up as much as a |
+| 39 | <code>/// knight or bishop (300), and never a rook (500).</code> | Source explanation: knight or bishop (300), and never a rook (500). |
+| 40 | <code>const CLOSE&#95;MARGIN: i32 = 400;</code> | Define CLOSE&#95;MARGIN, including its explicit type and initial value. |
+| 41 | <code></code> | Blank line separating related declarations or steps. |
+| 42 | <code>/// A lesser turn looks at the move of this rank and the candidates after it, unless</code> | Source explanation: A lesser turn looks at the move of this rank and the candidates after it, unless |
+| 43 | <code>/// the LesserRank option names the second best move.</code> | Source explanation: the LesserRank option names the second best move. |
+| 44 | <code>const LESSER&#95;RANK: usize = 3;</code> | Define LESSER&#95;RANK, including its explicit type and initial value. |
+| 45 | <code></code> | Blank line separating related declarations or steps. |
+| 46 | <code>/// On a sound turn the engine leaves the best move only for a move that fits its plan</code> | Source explanation: On a sound turn the engine leaves the best move only for a move that fits its plan |
+| 47 | <code>/// better and scores within this many centipawns of the best.</code> | Source explanation: better and scores within this many centipawns of the best. |
+| 48 | <code>const SOUND&#95;MARGIN: i32 = 30;</code> | Define SOUND&#95;MARGIN, including its explicit type and initial value. |
+| 49 | <code></code> | Blank line separating related declarations or steps. |
+| 50 | <code>/// Three candidates within this many centipawns of the best make a position hard.</code> | Source explanation: Three candidates within this many centipawns of the best make a position hard. |
+| 51 | <code>const NEAR&#95;MARGIN: i32 = 50;</code> | Define NEAR&#95;MARGIN, including its explicit type and initial value. |
+| 52 | <code></code> | Blank line separating related declarations or steps. |
+| 53 | <code>/// The engine draws the kind of its turn at this depth, which takes a few</code> | Source explanation: The engine draws the kind of its turn at this depth, which takes a few |
+| 54 | <code>/// milliseconds.</code> | Source explanation: milliseconds. |
+| 55 | <code>const DECIDE&#95;DEPTH: i32 = 6;</code> | Define DECIDE&#95;DEPTH, including its explicit type and initial value. |
+| 56 | <code></code> | Blank line separating related declarations or steps. |
+| 57 | <code>/// The last candidates are kept for moves that serve the plan in hand: the</code> | Source explanation: The last candidates are kept for moves that serve the plan in hand: the |
+| 58 | <code>/// search of those ranks looks only at moves with a plan score above 0.</code> | Source explanation: search of those ranks looks only at moves with a plan score above 0. |
+| 59 | <code>const PLAN&#95;SLOTS: usize = 2;</code> | Define PLAN&#95;SLOTS, including its explicit type and initial value. |
+| 60 | <code></code> | Blank line separating related declarations or steps. |
+| 61 | <code>/// The kind of a turn.</code> | Source explanation: The kind of a turn. |
+| 62 | <code>#&#91;derive(Clone, Copy, PartialEq)&#93;</code> | Compiler attribute controlling the following declaration. |
+| 63 | <code>enum Kind {</code> | Declare the enum Kind used by this module. |
+| 64 | <code>    /// The search has yet to reach DECIDE&#95;DEPTH.</code> | Source explanation: The search has yet to reach DECIDE&#95;DEPTH. |
+| 65 | <code>    Undecided,</code> | Continue the enclosing declaration or initialization expression. |
+| 66 | <code>    /// No lesser candidate exists: the best move is played after a second or two.</code> | Source explanation: No lesser candidate exists: the best move is played after a second or two. |
+| 67 | <code>    Obvious,</code> | Continue the enclosing declaration or initialization expression. |
+| 68 | <code>    /// The best move, or a move within SOUND&#95;MARGIN that fits the plan better.</code> | Source explanation: The best move, or a move within SOUND&#95;MARGIN that fits the plan better. |
+| 69 | <code>    Sound,</code> | Continue the enclosing declaration or initialization expression. |
+| 70 | <code>    /// The move of the lesser rank or a lower candidate, whichever fits the plan</code> | Source explanation: The move of the lesser rank or a lower candidate, whichever fits the plan |
+| 71 | <code>    /// best, after a long think.</code> | Source explanation: best, after a long think. |
+| 72 | <code>    Lesser,</code> | Continue the enclosing declaration or initialization expression. |
+| 73 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 74 | <code></code> | Blank line separating related declarations or steps. |
+| 75 | <code>fn kind&#95;name(kind: Kind) -&gt; &amp;&#x27;static str {</code> | Declare kind&#95;name(); its parameters and return type define the interface. |
+| 76 | <code>    match kind {</code> | Select an arm by matching the expression against the listed patterns. |
+| 77 | <code>        Kind::Undecided =&gt; &quot;Undecided&quot;,</code> | Handle this matching pattern with the expression or block on its right. |
+| 78 | <code>        Kind::Obvious =&gt; &quot;Obvious&quot;,</code> | Handle this matching pattern with the expression or block on its right. |
+| 79 | <code>        Kind::Sound =&gt; &quot;Sound&quot;,</code> | Handle this matching pattern with the expression or block on its right. |
+| 80 | <code>        Kind::Lesser =&gt; &quot;Lesser&quot;,</code> | Handle this matching pattern with the expression or block on its right. |
+| 81 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 82 | <code>}</code> | Close the preceding block, expression, call, or collection. |
 | 83 | <code></code> | Blank line separating related declarations or steps. |
-| 84 | <code>/// The sort entries of one position&#x27;s moves.</code> | Source explanation: The sort entries of one position&#x27;s moves. |
-| 85 | <code>type EntryList = StackList&lt;u64, 256&gt;;</code> | Declare the type EntryList used by this module. |
-| 86 | <code></code> | Blank line separating related declarations or steps. |
-| 87 | <code>/// The search stops by returning this error up through every call.</code> | Source explanation: The search stops by returning this error up through every call. |
-| 88 | <code>struct SearchTimeout;</code> | Declare the struct SearchTimeout used by this module. |
-| 89 | <code></code> | Blank line separating related declarations or steps. |
-| 90 | <code>/// Everything the search keeps from one position to the next.</code> | Source explanation: Everything the search keeps from one position to the next. |
-| 91 | <code>pub struct Search {</code> | Declare the struct Search used by this module. |
-| 92 | <code>    nodes: u64,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 93 | <code>    pub control: SearchControl,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 94 | <code>    best&#95;move: Move,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 95 | <code>    history: Vec&lt;u64&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 96 | <code>    killers: &#91;&#91;Move; 2&#93;; MAX&#95;PLY&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 97 | <code>    quiet&#95;history: &#91;&#91;&#91;i32; 64&#93;; 64&#93;; 2&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 98 | <code>    table: Table,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 99 | <code>    metrics: TableMetrics,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 100 | <code>    /// The rank of the root move think() returns: 1 is the best move.</code> | Source explanation: The rank of the root move think() returns: 1 is the best move. |
-| 101 | <code>    pub choice: usize,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 102 | <code>    /// The square where the opponent captured on its last move, if it captured.</code> | Source explanation: The square where the opponent captured on its last move, if it captured. |
-| 103 | <code>    pub retake&#95;square: Option&lt;usize&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 104 | <code>    /// Root moves that rank above the one being searched; the root skips them.</code> | Source explanation: Root moves that rank above the one being searched; the root skips them. |
-| 105 | <code>    excluded: Vec&lt;Move&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 106 | <code>    /// The root move to try first: the move of this rank one depth earlier.</code> | Source explanation: The root move to try first: the move of this rank one depth earlier. |
-| 107 | <code>    root&#95;first: Move,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 108 | <code>    /// True during the one-move check: quiescence then scores a position by its</code> | Source explanation: True during the one-move check: quiescence then scores a position by its |
-| 109 | <code>    /// material alone.</code> | Source explanation: material alone. |
-| 110 | <code>    material&#95;only: bool,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 111 | <code>    /// The state of the random numbers that draw plans, turn kinds, and times.</code> | Source explanation: The state of the random numbers that draw plans, turn kinds, and times. |
-| 112 | <code>    rng: u64,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 113 | <code>    /// The share of turns, in percent, that play a lesser move.</code> | Source explanation: The share of turns, in percent, that play a lesser move. |
-| 114 | <code>    pub lesser&#95;percent: u64,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 115 | <code>    /// A plan the designer&#x27;s check holds in place, or None when the engine chooses.</code> | Source explanation: A plan the designer&#x27;s check holds in place, or None when the engine chooses. |
-| 116 | <code>    pub forced&#95;plan: Option&lt;usize&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 117 | <code>    /// The plan in hand, and the number of turns it has left.</code> | Source explanation: The plan in hand, and the number of turns it has left. |
-| 118 | <code>    plan: Option&lt;usize&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 119 | <code>    plan&#95;turns: i32,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 120 | <code>    /// True when the ChoiceDiagnostics option asks for the reports of each turn: the</code> | Source explanation: True when the ChoiceDiagnostics option asks for the reports of each turn: the |
-| 121 | <code>    /// moves that fail the one-move check, the plan, the kind, and the candidates.</code> | Source explanation: moves that fail the one-move check, the plan, the kind, and the candidates. |
-| 122 | <code>    pub report&#95;choice: bool,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 123 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 124 | <code></code> | Blank line separating related declarations or steps. |
-| 125 | <code>/// Return a list entry that sorts by priority and then by move, as Remus5 sorts the</code> | Source explanation: Return a list entry that sorts by priority and then by move, as Remus5 sorts the |
-| 126 | <code>/// pairs (priority, move).</code> | Source explanation: pairs (priority, move). |
-| 127 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
-| 128 | <code>fn sort&#95;entry(priority: i32, mv: Move) -&gt; u64 {</code> | Declare sort&#95;entry(); its parameters and return type define the interface. |
-| 129 | <code>    (u64::from(priority as u32) &lt;&lt; 16) &#124; u64::from(mv)</code> | Evaluate or continue this expression in sort&#95;entry(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 130 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 131 | <code></code> | Blank line separating related declarations or steps. |
-| 132 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
-| 133 | <code>fn entry&#95;move(entry: u64) -&gt; Move {</code> | Declare entry&#95;move(); its parameters and return type define the interface. |
-| 134 | <code>    entry as Move</code> | Evaluate or continue this expression in entry&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 135 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 136 | <code></code> | Blank line separating related declarations or steps. |
-| 137 | <code>/// Return the captured kind, including a pawn taken en passant, or EMPTY.</code> | Source explanation: Return the captured kind, including a pawn taken en passant, or EMPTY. |
-| 138 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
-| 139 | <code>pub fn captured&#95;kind(position: &amp;Position, mv: Move) -&gt; u8 {</code> | Declare captured&#95;kind(); its parameters and return type define the interface. |
-| 140 | <code>    if position.board&#91;move&#95;start(mv)&#93; &amp; 7 == PAWN &amp;&amp; move&#95;target(mv) as i8 == position.en&#95;passant {</code> | Test the condition and execute this branch only when it matches. |
-| 141 | <code>        return PAWN;</code> | Leave the current function with the displayed result. |
-| 142 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 143 | <code>    position.board&#91;move&#95;target(mv)&#93; &amp; 7</code> | Evaluate or continue this expression in captured&#95;kind(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 144 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 145 | <code></code> | Blank line separating related declarations or steps. |
-| 146 | <code>/// The priority of a move before the table, killers, and history have their say.</code> | Source explanation: The priority of a move before the table, killers, and history have their say. |
-| 147 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
-| 148 | <code>fn capture&#95;priority(position: &amp;Position, mv: Move) -&gt; i32 {</code> | Declare capture&#95;priority(); its parameters and return type define the interface. |
-| 149 | <code>    let mut priority = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 150 | <code>    let victim = captured&#95;kind(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 151 | <code>    if victim != EMPTY {</code> | Test the condition and execute this branch only when it matches. |
-| 152 | <code>        let attacker = PIECE&#95;VALUES&#91;(position.board&#91;move&#95;start(mv)&#93; &amp; 7) as usize&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 153 | <code>        priority = CAPTURE + 10 &#42; PIECE&#95;VALUES&#91;victim as usize&#93; - attacker;</code> | Update the named state using the expression and assignment operator shown. |
-| 154 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 155 | <code>    if move&#95;promotion(mv) == QUEEN {</code> | Test the condition and execute this branch only when it matches. |
-| 156 | <code>        priority += CAPTURE + 9000;</code> | Update the named state using the expression and assignment operator shown. |
-| 157 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 158 | <code>    priority</code> | Evaluate or continue this expression in capture&#95;priority(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 159 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 160 | <code></code> | Blank line separating related declarations or steps. |
-| 161 | <code>/// Fill the entries with the moves of the position and their priorities. The entries</code> | Source explanation: Fill the entries with the moves of the position and their priorities. The entries |
-| 162 | <code>/// stand in the order of generation: place&#95;next() or a sort puts the likely best first.</code> | Source explanation: stand in the order of generation: place&#95;next() or a sort puts the likely best first. |
-| 163 | <code>#&#91;inline&#93;</code> | Compiler attribute controlling the following declaration. |
-| 164 | <code>fn ordered&#95;moves(</code> | Declare ordered&#95;moves(); its parameters and return type define the interface. |
-| 165 | <code>    position: &amp;Position,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 166 | <code>    first: Move,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 167 | <code>    killers: &#91;Move; 2&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 168 | <code>    quiet&#95;history: &amp;&#91;&#91;i32; 64&#93;; 64&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 169 | <code>    entries: &amp;mut EntryList,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 170 | <code>) {</code> | Evaluate or continue this expression in ordered&#95;moves(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 171 | <code>    let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 172 | <code>    generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in ordered&#95;moves(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 173 | <code>    for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 174 | <code>        let mut priority = capture&#95;priority(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 175 | <code>        if captured&#95;kind(position, mv) == EMPTY &amp;&amp; move&#95;promotion(mv) == 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 176 | <code>            priority = quiet&#95;history&#91;move&#95;start(mv)&#93;&#91;move&#95;target(mv)&#93;;</code> | Update the named state using the expression and assignment operator shown. |
-| 177 | <code>            if mv == killers&#91;0&#93; {</code> | Test the condition and execute this branch only when it matches. |
-| 178 | <code>                priority = 5000;</code> | Update the named state using the expression and assignment operator shown. |
-| 179 | <code>            } else if mv == killers&#91;1&#93; {</code> | Test the condition and execute this branch only when it matches. |
-| 180 | <code>                priority = 4000;</code> | Update the named state using the expression and assignment operator shown. |
-| 181 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 182 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 183 | <code>        if mv == first {</code> | Test the condition and execute this branch only when it matches. |
-| 184 | <code>            priority = 1&#95;000&#95;000;</code> | Update the named state using the expression and assignment operator shown. |
-| 185 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 186 | <code>        entries.add(sort&#95;entry(priority, mv));</code> | Evaluate or continue this expression in ordered&#95;moves(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 187 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 188 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 189 | <code></code> | Blank line separating related declarations or steps. |
-| 190 | <code>/// Put the entry that belongs at this index in its place, so the moves come out in</code> | Source explanation: Put the entry that belongs at this index in its place, so the moves come out in |
-| 191 | <code>/// the order a full sort gives. Each of the first few indexes takes the largest entry</code> | Source explanation: the order a full sort gives. Each of the first few indexes takes the largest entry |
-| 192 | <code>/// left, which costs one pass over the list. The index after those sorts the rest.</code> | Source explanation: left, which costs one pass over the list. The index after those sorts the rest. |
-| 193 | <code>/// Most cutoffs come from the first few moves, and then the sort never runs.</code> | Source explanation: Most cutoffs come from the first few moves, and then the sort never runs. |
-| 194 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
-| 195 | <code>fn place&#95;next(entries: &amp;mut &#91;u64&#93;, index: usize) {</code> | Declare place&#95;next(); its parameters and return type define the interface. |
-| 196 | <code>    if index &lt; EARLY&#95;PICKS {</code> | Test the condition and execute this branch only when it matches. |
-| 197 | <code>        let mut best = index;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 198 | <code>        for other in index + 1..entries.len() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 199 | <code>            if entries&#91;other&#93; &gt; entries&#91;best&#93; {</code> | Test the condition and execute this branch only when it matches. |
-| 200 | <code>                best = other;</code> | Update the named state using the expression and assignment operator shown. |
-| 201 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 202 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 203 | <code>        entries.swap(index, best);</code> | Evaluate or continue this expression in place&#95;next(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 204 | <code>    } else if index == EARLY&#95;PICKS {</code> | Test the condition and execute this branch only when it matches. |
-| 205 | <code>        entries&#91;index..&#93;.sort&#95;unstable&#95;by(&#124;a, b&#124; b.cmp(a));</code> | Evaluate or continue this expression in place&#95;next(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 206 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 207 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 208 | <code></code> | Blank line separating related declarations or steps. |
-| 209 | <code>/// Return true if the side to move has a legal move. The caller says whether that</code> | Source explanation: Return true if the side to move has a legal move. The caller says whether that |
-| 210 | <code>/// side is in check.</code> | Source explanation: side is in check. |
-| 211 | <code>fn has&#95;legal&#95;move(position: &amp;Position, check: bool) -&gt; bool {</code> | Declare has&#95;legal&#95;move(); its parameters and return type define the interface. |
-| 212 | <code>    if !check {</code> | Test the condition and execute this branch only when it matches. |
-| 213 | <code>        // Out of check, a move can leave its own king attacked only by moving the</code> | Source explanation: Out of check, a move can leave its own king attacked only by moving the |
-| 214 | <code>        // king, by capturing en passant, or by leaving a line through the king. A</code> | Source explanation: king, by capturing en passant, or by leaving a line through the king. A |
-| 215 | <code>        // pawn off those lines with an empty square ahead has a legal step, and three</code> | Source explanation: pawn off those lines with an empty square ahead has a legal step, and three |
-| 216 | <code>        // bitboard operations find one without generating a move.</code> | Source explanation: bitboard operations find one without generating a move. |
-| 217 | <code>        let own = position.by&#95;side&#91;usize::from(!position.white)&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 218 | <code>        let king = (own &amp; position.by&#95;kind&#91;KING as usize&#93;).trailing&#95;zeros() as usize;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 219 | <code>        let free = own &amp; position.by&#95;kind&#91;PAWN as usize&#93; &amp; !QUEEN&#95;LINES&#91;king &amp; 63&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 220 | <code>        let ahead = if position.white { free &gt;&gt; 8 } else { free &lt;&lt; 8 };</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 221 | <code>        if ahead &amp; !position.occupied() != 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 222 | <code>            return true;</code> | Leave the current function with the displayed result. |
-| 223 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 224 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 225 | <code>    // Stop at the first move that leaves the moving side&#x27;s king safe</code> | Source explanation: Stop at the first move that leaves the moving side&#x27;s king safe |
-| 226 | <code>    let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 227 | <code>    generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in has&#95;legal&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 228 | <code>    for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 229 | <code>        if !in&#95;check(&amp;make&#95;move(position, mv), position.white) {</code> | Test the condition and execute this branch only when it matches. |
-| 230 | <code>            return true;</code> | Leave the current function with the displayed result. |
-| 231 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 232 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 233 | <code>    false</code> | Evaluate or continue this expression in has&#95;legal&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 234 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 235 | <code></code> | Blank line separating related declarations or steps. |
-| 236 | <code>/// Return the material of the side to move less the material of the other side.</code> | Source explanation: Return the material of the side to move less the material of the other side. |
-| 237 | <code>pub fn material(position: &amp;Position) -&gt; i32 {</code> | Declare material(); its parameters and return type define the interface. |
-| 238 | <code>    let own = position.by&#95;side&#91;usize::from(!position.white)&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 239 | <code>    let other = position.by&#95;side&#91;usize::from(position.white)&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 240 | <code>    let mut total = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 241 | <code>    for kind in PAWN..=QUEEN {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 242 | <code>        let pieces = position.by&#95;kind&#91;kind as usize&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 243 | <code>        let count = (pieces &amp; own).count&#95;ones() as i32 - (pieces &amp; other).count&#95;ones() as i32;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 244 | <code>        total += PIECE&#95;VALUES&#91;kind as usize&#93; &#42; count;</code> | Update the named state using the expression and assignment operator shown. |
-| 245 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 246 | <code>    total</code> | Evaluate or continue this expression in material(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 247 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 248 | <code></code> | Blank line separating related declarations or steps. |
-| 249 | <code>/// Return true if the side has a piece other than its king and pawns.</code> | Source explanation: Return true if the side has a piece other than its king and pawns. |
-| 250 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
-| 251 | <code>fn has&#95;pieces(position: &amp;Position) -&gt; bool {</code> | Declare has&#95;pieces(); its parameters and return type define the interface. |
-| 252 | <code>    let kinds = &amp;position.by&#95;kind;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 253 | <code>    let pieces = kinds&#91;KNIGHT as usize&#93;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 254 | <code>        &#124; kinds&#91;BISHOP as usize&#93;</code> | Evaluate or continue this expression in has&#95;pieces(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 255 | <code>        &#124; kinds&#91;ROOK as usize&#93;</code> | Evaluate or continue this expression in has&#95;pieces(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 256 | <code>        &#124; kinds&#91;QUEEN as usize&#93;;</code> | Evaluate or continue this expression in has&#95;pieces(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 257 | <code>    pieces &amp; position.by&#95;side&#91;usize::from(!position.white)&#93; != 0</code> | Evaluate or continue this expression in has&#95;pieces(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 258 | <code>}</code> | Close the preceding block, expression, call, or collection. |
-| 259 | <code></code> | Blank line separating related declarations or steps. |
-| 260 | <code>impl Search {</code> | Begin the implementation of methods or a trait for the named type. |
-| 261 | <code>    pub fn new() -&gt; Search {</code> | Declare new(); its parameters and return type define the interface. |
-| 262 | <code>        // The clock and the process number start the random numbers, so two engines</code> | Source explanation: The clock and the process number start the random numbers, so two engines |
-| 263 | <code>        // started together play different games</code> | Source explanation: started together play different games |
-| 264 | <code>        let mut clock = 1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 265 | <code>        if let Ok(time) = std::time::SystemTime::now().duration&#95;since(std::time::UNIX&#95;EPOCH) {</code> | Test the condition and execute this branch only when it matches. |
-| 266 | <code>            clock = time.as&#95;nanos() as u64;</code> | Update the named state using the expression and assignment operator shown. |
-| 267 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 268 | <code>        Search {</code> | Evaluate or continue this expression in new(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 269 | <code>            nodes: 0,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 270 | <code>            control: SearchControl::new(),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 271 | <code>            best&#95;move: NO&#95;MOVE,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 272 | <code>            history: Vec::with&#95;capacity(1024),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 273 | <code>            killers: &#91;&#91;NO&#95;MOVE; 2&#93;; MAX&#95;PLY&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 274 | <code>            quiet&#95;history: &#91;&#91;&#91;0; 64&#93;; 64&#93;; 2&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 275 | <code>            table: Table::new(),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 276 | <code>            metrics: TableMetrics::default(),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 277 | <code>            choice: CANDIDATES,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 278 | <code>            retake&#95;square: None,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 279 | <code>            excluded: Vec::with&#95;capacity(CANDIDATES),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 280 | <code>            root&#95;first: NO&#95;MOVE,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 281 | <code>            material&#95;only: false,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 282 | <code>            rng: (clock ^ (u64::from(std::process::id()) &lt;&lt; 32)) &#124; 1,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 283 | <code>            lesser&#95;percent: 33,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 284 | <code>            forced&#95;plan: None,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 285 | <code>            plan: None,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 286 | <code>            plan&#95;turns: 0,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 287 | <code>            report&#95;choice: false,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 288 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 289 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 290 | <code></code> | Blank line separating related declarations or steps. |
-| 291 | <code>    /// Start the random numbers from a seed, so a check can repeat its draws.</code> | Source explanation: Start the random numbers from a seed, so a check can repeat its draws. |
-| 292 | <code>    pub fn seed(&amp;mut self, seed: u64) {</code> | Declare seed(); its parameters and return type define the interface. |
-| 293 | <code>        self.rng = seed.max(1);</code> | Update the named state using the expression and assignment operator shown. |
-| 294 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 295 | <code></code> | Blank line separating related declarations or steps. |
-| 296 | <code>    /// Return the next random number, by the xorshift64&#42; method.</code> | Source explanation: Return the next random number, by the xorshift64&#42; method. |
-| 297 | <code>    fn random(&amp;mut self) -&gt; u64 {</code> | Declare random(); its parameters and return type define the interface. |
-| 298 | <code>        self.rng ^= self.rng &gt;&gt; 12;</code> | Update the named state using the expression and assignment operator shown. |
-| 299 | <code>        self.rng ^= self.rng &lt;&lt; 25;</code> | Update the named state using the expression and assignment operator shown. |
-| 300 | <code>        self.rng ^= self.rng &gt;&gt; 27;</code> | Update the named state using the expression and assignment operator shown. |
-| 301 | <code>        self.rng.wrapping&#95;mul(0x2545&#95;F491&#95;4F6C&#95;DD1D) &gt;&gt; 16</code> | Evaluate or continue this expression in random(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 302 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 303 | <code></code> | Blank line separating related declarations or steps. |
-| 304 | <code>    /// Return a random number from low up to high.</code> | Source explanation: Return a random number from low up to high. |
-| 305 | <code>    fn uniform(&amp;mut self, low: f64, high: f64) -&gt; f64 {</code> | Declare uniform(); its parameters and return type define the interface. |
-| 306 | <code>        low + (high - low) &#42; (self.random() % 10&#95;000) as f64 / 10&#95;000.0</code> | Evaluate or continue this expression in uniform(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 307 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 308 | <code></code> | Blank line separating related declarations or steps. |
-| 309 | <code>    /// Drop the plan in hand: a new game starts with a new plan.</code> | Source explanation: Drop the plan in hand: a new game starts with a new plan. |
-| 310 | <code>    pub fn forget&#95;plan(&amp;mut self) {</code> | Declare forget&#95;plan(); its parameters and return type define the interface. |
-| 311 | <code>        self.plan = None;</code> | Update the named state using the expression and assignment operator shown. |
-| 312 | <code>        self.plan&#95;turns = 0;</code> | Update the named state using the expression and assignment operator shown. |
-| 313 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 314 | <code></code> | Blank line separating related declarations or steps. |
-| 315 | <code>    fn plan&#95;name(&amp;self) -&gt; &amp;&#x27;static str {</code> | Declare plan&#95;name(); its parameters and return type define the interface. |
-| 316 | <code>        match self.plan {</code> | Select an arm by matching the expression against the listed patterns. |
-| 317 | <code>            Some(plan) =&gt; PLAN&#95;NAMES&#91;plan&#93;,</code> | Handle this matching pattern with the expression or block on its right. |
-| 318 | <code>            None =&gt; &quot;None&quot;,</code> | Handle this matching pattern with the expression or block on its right. |
-| 319 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 320 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 321 | <code></code> | Blank line separating related declarations or steps. |
-| 322 | <code>    /// Keep the plan in hand for this turn, or draw another. A plan lasts 6 to 12</code> | Source explanation: Keep the plan in hand for this turn, or draw another. A plan lasts 6 to 12 |
-| 323 | <code>    /// turns and ends sooner when it stops suiting the position. The draw favors the</code> | Source explanation: turns and ends sooner when it stops suiting the position. The draw favors the |
-| 324 | <code>    /// plans with the larger weights.</code> | Source explanation: plans with the larger weights. |
-| 325 | <code>    fn update&#95;plan(&amp;mut self, position: &amp;Position) {</code> | Declare update&#95;plan(); its parameters and return type define the interface. |
-| 326 | <code>        if let Some(plan) = self.forced&#95;plan {</code> | Test the condition and execute this branch only when it matches. |
-| 327 | <code>            self.plan = Some(plan);</code> | Update the named state using the expression and assignment operator shown. |
-| 328 | <code>            return;</code> | Leave the current function with the displayed result. |
-| 329 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 330 | <code>        let mut expired = true;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 331 | <code>        if let Some(plan) = self.plan {</code> | Test the condition and execute this branch only when it matches. |
-| 332 | <code>            expired = self.plan&#95;turns &lt;= 0 &#124;&#124; plan&#95;weight(plan, position) == 0;</code> | Update the named state using the expression and assignment operator shown. |
-| 333 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 334 | <code>        if expired {</code> | Test the condition and execute this branch only when it matches. |
-| 335 | <code>            let mut total = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 336 | <code>            for plan in 0..PLAN&#95;COUNT {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 337 | <code>                total += plan&#95;weight(plan, position);</code> | Update the named state using the expression and assignment operator shown. |
-| 338 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 339 | <code>            self.plan = None;</code> | Update the named state using the expression and assignment operator shown. |
-| 340 | <code>            if total &gt; 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 341 | <code>                let mut draw = (self.random() % total as u64) as i32;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 342 | <code>                for plan in 0..PLAN&#95;COUNT {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 343 | <code>                    draw -= plan&#95;weight(plan, position);</code> | Update the named state using the expression and assignment operator shown. |
-| 344 | <code>                    if draw &lt; 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 345 | <code>                        self.plan = Some(plan);</code> | Update the named state using the expression and assignment operator shown. |
-| 346 | <code>                        break;</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 347 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 348 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 349 | <code>                self.plan&#95;turns = 6 + (self.random() % 7) as i32;</code> | Update the named state using the expression and assignment operator shown. |
-| 350 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 351 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 352 | <code>        self.plan&#95;turns -= 1;</code> | Update the named state using the expression and assignment operator shown. |
-| 353 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 354 | <code></code> | Blank line separating related declarations or steps. |
-| 355 | <code>    /// Draw the kind of this turn. With no lesser candidate the move is obvious. A</code> | Source explanation: Draw the kind of this turn. With no lesser candidate the move is obvious. A |
-| 356 | <code>    /// hard position plays a lesser move more often than an easy one, as a player</code> | Source explanation: hard position plays a lesser move more often than an easy one, as a player |
-| 357 | <code>    /// goes wrong more often where the right move is hard to see.</code> | Source explanation: goes wrong more often where the right move is hard to see. |
-| 358 | <code>    fn draw&#95;kind(&amp;mut self, count: usize, hard: bool) -&gt; Kind {</code> | Declare draw&#95;kind(); its parameters and return type define the interface. |
-| 359 | <code>        if count == 1 {</code> | Test the condition and execute this branch only when it matches. |
-| 360 | <code>            return Kind::Obvious;</code> | Leave the current function with the displayed result. |
-| 361 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 362 | <code>        // Most positions with a choice count as hard, so the hard share stays near</code> | Source explanation: Most positions with a choice count as hard, so the hard share stays near |
-| 363 | <code>        // lesser&#95;percent</code> | Source explanation: lesser&#95;percent |
-| 364 | <code>        let mut percent = if hard {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 365 | <code>            self.lesser&#95;percent &#42; 11 / 10</code> | Evaluate or continue this expression in draw&#95;kind(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 366 | <code>        } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 367 | <code>            self.lesser&#95;percent / 2</code> | Evaluate or continue this expression in draw&#95;kind(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 368 | <code>        };</code> | Close the preceding block, expression, call, or collection. |
-| 369 | <code>        if self.lesser&#95;percent &gt;= 100 {</code> | Test the condition and execute this branch only when it matches. |
-| 370 | <code>            percent = 100;</code> | Update the named state using the expression and assignment operator shown. |
+| 84 | <code>/// The one-move check rejects a move that scores this far below the best one-move</code> | Source explanation: The one-move check rejects a move that scores this far below the best one-move |
+| 85 | <code>/// score. The check counts material alone, where every score is a whole number of</code> | Source explanation: score. The check counts material alone, where every score is a whole number of |
+| 86 | <code>/// pawns (100), so a pawn left to be taken fails and no positional point does.</code> | Source explanation: pawns (100), so a pawn left to be taken fails and no positional point does. |
+| 87 | <code>const ONE&#95;MOVE&#95;MARGIN: i32 = 75;</code> | Define ONE&#95;MOVE&#95;MARGIN, including its explicit type and initial value. |
+| 88 | <code></code> | Blank line separating related declarations or steps. |
+| 89 | <code>/// The sort entries of one position&#x27;s moves.</code> | Source explanation: The sort entries of one position&#x27;s moves. |
+| 90 | <code>type EntryList = StackList&lt;u64, 256&gt;;</code> | Declare the type EntryList used by this module. |
+| 91 | <code></code> | Blank line separating related declarations or steps. |
+| 92 | <code>/// The search stops by returning this error up through every call.</code> | Source explanation: The search stops by returning this error up through every call. |
+| 93 | <code>struct SearchTimeout;</code> | Declare the struct SearchTimeout used by this module. |
+| 94 | <code></code> | Blank line separating related declarations or steps. |
+| 95 | <code>/// Everything the search keeps from one position to the next.</code> | Source explanation: Everything the search keeps from one position to the next. |
+| 96 | <code>pub struct Search {</code> | Declare the struct Search used by this module. |
+| 97 | <code>    nodes: u64,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 98 | <code>    pub control: SearchControl,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 99 | <code>    best&#95;move: Move,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 100 | <code>    history: Vec&lt;u64&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 101 | <code>    killers: &#91;&#91;Move; 2&#93;; MAX&#95;PLY&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 102 | <code>    quiet&#95;history: &#91;&#91;&#91;i32; 64&#93;; 64&#93;; 2&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 103 | <code>    table: Table,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 104 | <code>    metrics: TableMetrics,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 105 | <code>    /// The rank of the root move think() returns: 1 is the best move.</code> | Source explanation: The rank of the root move think() returns: 1 is the best move. |
+| 106 | <code>    pub choice: usize,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 107 | <code>    /// The square where the opponent captured on its last move, if it captured.</code> | Source explanation: The square where the opponent captured on its last move, if it captured. |
+| 108 | <code>    pub retake&#95;square: Option&lt;usize&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 109 | <code>    /// Root moves that rank above the one being searched; the root skips them.</code> | Source explanation: Root moves that rank above the one being searched; the root skips them. |
+| 110 | <code>    excluded: Vec&lt;Move&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 111 | <code>    /// The root move to try first: the move of this rank one depth earlier.</code> | Source explanation: The root move to try first: the move of this rank one depth earlier. |
+| 112 | <code>    root&#95;first: Move,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 113 | <code>    /// True during the one-move check: quiescence then scores a position by its</code> | Source explanation: True during the one-move check: quiescence then scores a position by its |
+| 114 | <code>    /// material alone.</code> | Source explanation: material alone. |
+| 115 | <code>    material&#95;only: bool,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 116 | <code>    /// The state of the random numbers that draw plans, turn kinds, and times.</code> | Source explanation: The state of the random numbers that draw plans, turn kinds, and times. |
+| 117 | <code>    rng: u64,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 118 | <code>    /// The share of turns, in percent, that play a lesser move.</code> | Source explanation: The share of turns, in percent, that play a lesser move. |
+| 119 | <code>    pub lesser&#95;percent: u64,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 120 | <code>    /// The rank a lesser turn starts from: 3 for the third best move, 2 for the</code> | Source explanation: The rank a lesser turn starts from: 3 for the third best move, 2 for the |
+| 121 | <code>    /// second best.</code> | Source explanation: second best. |
+| 122 | <code>    pub lesser&#95;rank: usize,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 123 | <code>    /// A lesser candidate scores within this many centipawns of the best move.</code> | Source explanation: A lesser candidate scores within this many centipawns of the best move. |
+| 124 | <code>    pub lesser&#95;margin: i32,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 125 | <code>    /// True when a lesser candidate must pass the one-move check.</code> | Source explanation: True when a lesser candidate must pass the one-move check. |
+| 126 | <code>    pub one&#95;move&#95;check: bool,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 127 | <code>    /// True when the engine holds plans, draws the kind of each turn, and varies its</code> | Source explanation: True when the engine holds plans, draws the kind of each turn, and varies its |
+| 128 | <code>    /// thinking time. False plays the move of the lesser rank on every turn, with</code> | Source explanation: thinking time. False plays the move of the lesser rank on every turn, with |
+| 129 | <code>    /// the thinking time of Remus6.</code> | Source explanation: the thinking time of Remus6. |
+| 130 | <code>    pub use&#95;plans: bool,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 131 | <code>    /// A plan the designer&#x27;s check holds in place, or None when the engine chooses.</code> | Source explanation: A plan the designer&#x27;s check holds in place, or None when the engine chooses. |
+| 132 | <code>    pub forced&#95;plan: Option&lt;usize&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 133 | <code>    /// The plan in hand, and the number of turns it has left.</code> | Source explanation: The plan in hand, and the number of turns it has left. |
+| 134 | <code>    plan: Option&lt;usize&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 135 | <code>    plan&#95;turns: i32,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 136 | <code>    /// True when the ChoiceDiagnostics option asks for the reports of each turn: the</code> | Source explanation: True when the ChoiceDiagnostics option asks for the reports of each turn: the |
+| 137 | <code>    /// moves that fail the one-move check, the plan, the kind, and the candidates.</code> | Source explanation: moves that fail the one-move check, the plan, the kind, and the candidates. |
+| 138 | <code>    pub report&#95;choice: bool,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 139 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 140 | <code></code> | Blank line separating related declarations or steps. |
+| 141 | <code>/// Return a list entry that sorts by priority and then by move, as Remus5 sorts the</code> | Source explanation: Return a list entry that sorts by priority and then by move, as Remus5 sorts the |
+| 142 | <code>/// pairs (priority, move).</code> | Source explanation: pairs (priority, move). |
+| 143 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
+| 144 | <code>fn sort&#95;entry(priority: i32, mv: Move) -&gt; u64 {</code> | Declare sort&#95;entry(); its parameters and return type define the interface. |
+| 145 | <code>    (u64::from(priority as u32) &lt;&lt; 16) &#124; u64::from(mv)</code> | Evaluate or continue this expression in sort&#95;entry(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 146 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 147 | <code></code> | Blank line separating related declarations or steps. |
+| 148 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
+| 149 | <code>fn entry&#95;move(entry: u64) -&gt; Move {</code> | Declare entry&#95;move(); its parameters and return type define the interface. |
+| 150 | <code>    entry as Move</code> | Evaluate or continue this expression in entry&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 151 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 152 | <code></code> | Blank line separating related declarations or steps. |
+| 153 | <code>/// Return the captured kind, including a pawn taken en passant, or EMPTY.</code> | Source explanation: Return the captured kind, including a pawn taken en passant, or EMPTY. |
+| 154 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
+| 155 | <code>pub fn captured&#95;kind(position: &amp;Position, mv: Move) -&gt; u8 {</code> | Declare captured&#95;kind(); its parameters and return type define the interface. |
+| 156 | <code>    if position.board&#91;move&#95;start(mv)&#93; &amp; 7 == PAWN &amp;&amp; move&#95;target(mv) as i8 == position.en&#95;passant {</code> | Test the condition and execute this branch only when it matches. |
+| 157 | <code>        return PAWN;</code> | Leave the current function with the displayed result. |
+| 158 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 159 | <code>    position.board&#91;move&#95;target(mv)&#93; &amp; 7</code> | Evaluate or continue this expression in captured&#95;kind(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 160 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 161 | <code></code> | Blank line separating related declarations or steps. |
+| 162 | <code>/// The priority of a move before the table, killers, and history have their say.</code> | Source explanation: The priority of a move before the table, killers, and history have their say. |
+| 163 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
+| 164 | <code>fn capture&#95;priority(position: &amp;Position, mv: Move) -&gt; i32 {</code> | Declare capture&#95;priority(); its parameters and return type define the interface. |
+| 165 | <code>    let mut priority = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 166 | <code>    let victim = captured&#95;kind(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 167 | <code>    if victim != EMPTY {</code> | Test the condition and execute this branch only when it matches. |
+| 168 | <code>        let attacker = PIECE&#95;VALUES&#91;(position.board&#91;move&#95;start(mv)&#93; &amp; 7) as usize&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 169 | <code>        priority = CAPTURE + 10 &#42; PIECE&#95;VALUES&#91;victim as usize&#93; - attacker;</code> | Update the named state using the expression and assignment operator shown. |
+| 170 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 171 | <code>    if move&#95;promotion(mv) == QUEEN {</code> | Test the condition and execute this branch only when it matches. |
+| 172 | <code>        priority += CAPTURE + 9000;</code> | Update the named state using the expression and assignment operator shown. |
+| 173 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 174 | <code>    priority</code> | Evaluate or continue this expression in capture&#95;priority(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 175 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 176 | <code></code> | Blank line separating related declarations or steps. |
+| 177 | <code>/// Fill the entries with the moves of the position and their priorities. The entries</code> | Source explanation: Fill the entries with the moves of the position and their priorities. The entries |
+| 178 | <code>/// stand in the order of generation: place&#95;next() or a sort puts the likely best first.</code> | Source explanation: stand in the order of generation: place&#95;next() or a sort puts the likely best first. |
+| 179 | <code>#&#91;inline&#93;</code> | Compiler attribute controlling the following declaration. |
+| 180 | <code>fn ordered&#95;moves(</code> | Declare ordered&#95;moves(); its parameters and return type define the interface. |
+| 181 | <code>    position: &amp;Position,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 182 | <code>    first: Move,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 183 | <code>    killers: &#91;Move; 2&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 184 | <code>    quiet&#95;history: &amp;&#91;&#91;i32; 64&#93;; 64&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 185 | <code>    entries: &amp;mut EntryList,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 186 | <code>) {</code> | Evaluate or continue this expression in ordered&#95;moves(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 187 | <code>    let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 188 | <code>    generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in ordered&#95;moves(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 189 | <code>    for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 190 | <code>        let mut priority = capture&#95;priority(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 191 | <code>        if captured&#95;kind(position, mv) == EMPTY &amp;&amp; move&#95;promotion(mv) == 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 192 | <code>            priority = quiet&#95;history&#91;move&#95;start(mv)&#93;&#91;move&#95;target(mv)&#93;;</code> | Update the named state using the expression and assignment operator shown. |
+| 193 | <code>            if mv == killers&#91;0&#93; {</code> | Test the condition and execute this branch only when it matches. |
+| 194 | <code>                priority = 5000;</code> | Update the named state using the expression and assignment operator shown. |
+| 195 | <code>            } else if mv == killers&#91;1&#93; {</code> | Test the condition and execute this branch only when it matches. |
+| 196 | <code>                priority = 4000;</code> | Update the named state using the expression and assignment operator shown. |
+| 197 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 198 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 199 | <code>        if mv == first {</code> | Test the condition and execute this branch only when it matches. |
+| 200 | <code>            priority = 1&#95;000&#95;000;</code> | Update the named state using the expression and assignment operator shown. |
+| 201 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 202 | <code>        entries.add(sort&#95;entry(priority, mv));</code> | Evaluate or continue this expression in ordered&#95;moves(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 203 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 204 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 205 | <code></code> | Blank line separating related declarations or steps. |
+| 206 | <code>/// Put the entry that belongs at this index in its place, so the moves come out in</code> | Source explanation: Put the entry that belongs at this index in its place, so the moves come out in |
+| 207 | <code>/// the order a full sort gives. Each of the first few indexes takes the largest entry</code> | Source explanation: the order a full sort gives. Each of the first few indexes takes the largest entry |
+| 208 | <code>/// left, which costs one pass over the list. The index after those sorts the rest.</code> | Source explanation: left, which costs one pass over the list. The index after those sorts the rest. |
+| 209 | <code>/// Most cutoffs come from the first few moves, and then the sort never runs.</code> | Source explanation: Most cutoffs come from the first few moves, and then the sort never runs. |
+| 210 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
+| 211 | <code>fn place&#95;next(entries: &amp;mut &#91;u64&#93;, index: usize) {</code> | Declare place&#95;next(); its parameters and return type define the interface. |
+| 212 | <code>    if index &lt; EARLY&#95;PICKS {</code> | Test the condition and execute this branch only when it matches. |
+| 213 | <code>        let mut best = index;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 214 | <code>        for other in index + 1..entries.len() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 215 | <code>            if entries&#91;other&#93; &gt; entries&#91;best&#93; {</code> | Test the condition and execute this branch only when it matches. |
+| 216 | <code>                best = other;</code> | Update the named state using the expression and assignment operator shown. |
+| 217 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 218 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 219 | <code>        entries.swap(index, best);</code> | Evaluate or continue this expression in place&#95;next(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 220 | <code>    } else if index == EARLY&#95;PICKS {</code> | Test the condition and execute this branch only when it matches. |
+| 221 | <code>        entries&#91;index..&#93;.sort&#95;unstable&#95;by(&#124;a, b&#124; b.cmp(a));</code> | Evaluate or continue this expression in place&#95;next(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 222 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 223 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 224 | <code></code> | Blank line separating related declarations or steps. |
+| 225 | <code>/// Return true if the side to move has a legal move. The caller says whether that</code> | Source explanation: Return true if the side to move has a legal move. The caller says whether that |
+| 226 | <code>/// side is in check.</code> | Source explanation: side is in check. |
+| 227 | <code>fn has&#95;legal&#95;move(position: &amp;Position, check: bool) -&gt; bool {</code> | Declare has&#95;legal&#95;move(); its parameters and return type define the interface. |
+| 228 | <code>    if !check {</code> | Test the condition and execute this branch only when it matches. |
+| 229 | <code>        // Out of check, a move can leave its own king attacked only by moving the</code> | Source explanation: Out of check, a move can leave its own king attacked only by moving the |
+| 230 | <code>        // king, by capturing en passant, or by leaving a line through the king. A</code> | Source explanation: king, by capturing en passant, or by leaving a line through the king. A |
+| 231 | <code>        // pawn off those lines with an empty square ahead has a legal step, and three</code> | Source explanation: pawn off those lines with an empty square ahead has a legal step, and three |
+| 232 | <code>        // bitboard operations find one without generating a move.</code> | Source explanation: bitboard operations find one without generating a move. |
+| 233 | <code>        let own = position.by&#95;side&#91;usize::from(!position.white)&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 234 | <code>        let king = (own &amp; position.by&#95;kind&#91;KING as usize&#93;).trailing&#95;zeros() as usize;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 235 | <code>        let free = own &amp; position.by&#95;kind&#91;PAWN as usize&#93; &amp; !QUEEN&#95;LINES&#91;king &amp; 63&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 236 | <code>        let ahead = if position.white { free &gt;&gt; 8 } else { free &lt;&lt; 8 };</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 237 | <code>        if ahead &amp; !position.occupied() != 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 238 | <code>            return true;</code> | Leave the current function with the displayed result. |
+| 239 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 240 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 241 | <code>    // Stop at the first move that leaves the moving side&#x27;s king safe</code> | Source explanation: Stop at the first move that leaves the moving side&#x27;s king safe |
+| 242 | <code>    let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 243 | <code>    generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in has&#95;legal&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 244 | <code>    for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 245 | <code>        if !in&#95;check(&amp;make&#95;move(position, mv), position.white) {</code> | Test the condition and execute this branch only when it matches. |
+| 246 | <code>            return true;</code> | Leave the current function with the displayed result. |
+| 247 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 248 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 249 | <code>    false</code> | Evaluate or continue this expression in has&#95;legal&#95;move(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 250 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 251 | <code></code> | Blank line separating related declarations or steps. |
+| 252 | <code>/// Return the material of the side to move less the material of the other side.</code> | Source explanation: Return the material of the side to move less the material of the other side. |
+| 253 | <code>pub fn material(position: &amp;Position) -&gt; i32 {</code> | Declare material(); its parameters and return type define the interface. |
+| 254 | <code>    let own = position.by&#95;side&#91;usize::from(!position.white)&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 255 | <code>    let other = position.by&#95;side&#91;usize::from(position.white)&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 256 | <code>    let mut total = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 257 | <code>    for kind in PAWN..=QUEEN {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 258 | <code>        let pieces = position.by&#95;kind&#91;kind as usize&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 259 | <code>        let count = (pieces &amp; own).count&#95;ones() as i32 - (pieces &amp; other).count&#95;ones() as i32;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 260 | <code>        total += PIECE&#95;VALUES&#91;kind as usize&#93; &#42; count;</code> | Update the named state using the expression and assignment operator shown. |
+| 261 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 262 | <code>    total</code> | Evaluate or continue this expression in material(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 263 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 264 | <code></code> | Blank line separating related declarations or steps. |
+| 265 | <code>/// Return true if the side has a piece other than its king and pawns.</code> | Source explanation: Return true if the side has a piece other than its king and pawns. |
+| 266 | <code>#&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
+| 267 | <code>fn has&#95;pieces(position: &amp;Position) -&gt; bool {</code> | Declare has&#95;pieces(); its parameters and return type define the interface. |
+| 268 | <code>    let kinds = &amp;position.by&#95;kind;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 269 | <code>    let pieces = kinds&#91;KNIGHT as usize&#93;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 270 | <code>        &#124; kinds&#91;BISHOP as usize&#93;</code> | Evaluate or continue this expression in has&#95;pieces(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 271 | <code>        &#124; kinds&#91;ROOK as usize&#93;</code> | Evaluate or continue this expression in has&#95;pieces(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 272 | <code>        &#124; kinds&#91;QUEEN as usize&#93;;</code> | Evaluate or continue this expression in has&#95;pieces(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 273 | <code>    pieces &amp; position.by&#95;side&#91;usize::from(!position.white)&#93; != 0</code> | Evaluate or continue this expression in has&#95;pieces(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 274 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 275 | <code></code> | Blank line separating related declarations or steps. |
+| 276 | <code>impl Search {</code> | Begin the implementation of methods or a trait for the named type. |
+| 277 | <code>    pub fn new() -&gt; Search {</code> | Declare new(); its parameters and return type define the interface. |
+| 278 | <code>        // The clock and the process number start the random numbers, so two engines</code> | Source explanation: The clock and the process number start the random numbers, so two engines |
+| 279 | <code>        // started together play different games</code> | Source explanation: started together play different games |
+| 280 | <code>        let mut clock = 1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 281 | <code>        if let Ok(time) = std::time::SystemTime::now().duration&#95;since(std::time::UNIX&#95;EPOCH) {</code> | Test the condition and execute this branch only when it matches. |
+| 282 | <code>            clock = time.as&#95;nanos() as u64;</code> | Update the named state using the expression and assignment operator shown. |
+| 283 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 284 | <code>        Search {</code> | Evaluate or continue this expression in new(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 285 | <code>            nodes: 0,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 286 | <code>            control: SearchControl::new(),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 287 | <code>            best&#95;move: NO&#95;MOVE,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 288 | <code>            history: Vec::with&#95;capacity(1024),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 289 | <code>            killers: &#91;&#91;NO&#95;MOVE; 2&#93;; MAX&#95;PLY&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 290 | <code>            quiet&#95;history: &#91;&#91;&#91;0; 64&#93;; 64&#93;; 2&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 291 | <code>            table: Table::new(),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 292 | <code>            metrics: TableMetrics::default(),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 293 | <code>            choice: CANDIDATES,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 294 | <code>            retake&#95;square: None,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 295 | <code>            excluded: Vec::with&#95;capacity(CANDIDATES),</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 296 | <code>            root&#95;first: NO&#95;MOVE,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 297 | <code>            material&#95;only: false,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 298 | <code>            rng: (clock ^ (u64::from(std::process::id()) &lt;&lt; 32)) &#124; 1,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 299 | <code>            lesser&#95;percent: 33,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 300 | <code>            lesser&#95;rank: LESSER&#95;RANK,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 301 | <code>            lesser&#95;margin: CLOSE&#95;MARGIN,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 302 | <code>            one&#95;move&#95;check: true,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 303 | <code>            use&#95;plans: true,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 304 | <code>            forced&#95;plan: None,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 305 | <code>            plan: None,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 306 | <code>            plan&#95;turns: 0,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 307 | <code>            report&#95;choice: false,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 308 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 309 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 310 | <code></code> | Blank line separating related declarations or steps. |
+| 311 | <code>    /// Start the random numbers from a seed, so a check can repeat its draws.</code> | Source explanation: Start the random numbers from a seed, so a check can repeat its draws. |
+| 312 | <code>    pub fn seed(&amp;mut self, seed: u64) {</code> | Declare seed(); its parameters and return type define the interface. |
+| 313 | <code>        self.rng = seed.max(1);</code> | Update the named state using the expression and assignment operator shown. |
+| 314 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 315 | <code></code> | Blank line separating related declarations or steps. |
+| 316 | <code>    /// Return the next random number, by the xorshift64&#42; method.</code> | Source explanation: Return the next random number, by the xorshift64&#42; method. |
+| 317 | <code>    fn random(&amp;mut self) -&gt; u64 {</code> | Declare random(); its parameters and return type define the interface. |
+| 318 | <code>        self.rng ^= self.rng &gt;&gt; 12;</code> | Update the named state using the expression and assignment operator shown. |
+| 319 | <code>        self.rng ^= self.rng &lt;&lt; 25;</code> | Update the named state using the expression and assignment operator shown. |
+| 320 | <code>        self.rng ^= self.rng &gt;&gt; 27;</code> | Update the named state using the expression and assignment operator shown. |
+| 321 | <code>        self.rng.wrapping&#95;mul(0x2545&#95;F491&#95;4F6C&#95;DD1D) &gt;&gt; 16</code> | Evaluate or continue this expression in random(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 322 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 323 | <code></code> | Blank line separating related declarations or steps. |
+| 324 | <code>    /// Return a random number from low up to high.</code> | Source explanation: Return a random number from low up to high. |
+| 325 | <code>    fn uniform(&amp;mut self, low: f64, high: f64) -&gt; f64 {</code> | Declare uniform(); its parameters and return type define the interface. |
+| 326 | <code>        low + (high - low) &#42; (self.random() % 10&#95;000) as f64 / 10&#95;000.0</code> | Evaluate or continue this expression in uniform(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 327 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 328 | <code></code> | Blank line separating related declarations or steps. |
+| 329 | <code>    /// Drop the plan in hand: a new game starts with a new plan.</code> | Source explanation: Drop the plan in hand: a new game starts with a new plan. |
+| 330 | <code>    pub fn forget&#95;plan(&amp;mut self) {</code> | Declare forget&#95;plan(); its parameters and return type define the interface. |
+| 331 | <code>        self.plan = None;</code> | Update the named state using the expression and assignment operator shown. |
+| 332 | <code>        self.plan&#95;turns = 0;</code> | Update the named state using the expression and assignment operator shown. |
+| 333 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 334 | <code></code> | Blank line separating related declarations or steps. |
+| 335 | <code>    fn plan&#95;name(&amp;self) -&gt; &amp;&#x27;static str {</code> | Declare plan&#95;name(); its parameters and return type define the interface. |
+| 336 | <code>        match self.plan {</code> | Select an arm by matching the expression against the listed patterns. |
+| 337 | <code>            Some(plan) =&gt; PLAN&#95;NAMES&#91;plan&#93;,</code> | Handle this matching pattern with the expression or block on its right. |
+| 338 | <code>            None =&gt; &quot;None&quot;,</code> | Handle this matching pattern with the expression or block on its right. |
+| 339 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 340 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 341 | <code></code> | Blank line separating related declarations or steps. |
+| 342 | <code>    /// Keep the plan in hand for this turn, or draw another. A plan lasts 6 to 12</code> | Source explanation: Keep the plan in hand for this turn, or draw another. A plan lasts 6 to 12 |
+| 343 | <code>    /// turns and ends sooner when it stops suiting the position. The draw favors the</code> | Source explanation: turns and ends sooner when it stops suiting the position. The draw favors the |
+| 344 | <code>    /// plans with the larger weights.</code> | Source explanation: plans with the larger weights. |
+| 345 | <code>    fn update&#95;plan(&amp;mut self, position: &amp;Position) {</code> | Declare update&#95;plan(); its parameters and return type define the interface. |
+| 346 | <code>        if let Some(plan) = self.forced&#95;plan {</code> | Test the condition and execute this branch only when it matches. |
+| 347 | <code>            self.plan = Some(plan);</code> | Update the named state using the expression and assignment operator shown. |
+| 348 | <code>            return;</code> | Leave the current function with the displayed result. |
+| 349 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 350 | <code>        let mut expired = true;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 351 | <code>        if let Some(plan) = self.plan {</code> | Test the condition and execute this branch only when it matches. |
+| 352 | <code>            expired = self.plan&#95;turns &lt;= 0 &#124;&#124; plan&#95;weight(plan, position) == 0;</code> | Update the named state using the expression and assignment operator shown. |
+| 353 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 354 | <code>        if expired {</code> | Test the condition and execute this branch only when it matches. |
+| 355 | <code>            let mut total = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 356 | <code>            for plan in 0..PLAN&#95;COUNT {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 357 | <code>                total += plan&#95;weight(plan, position);</code> | Update the named state using the expression and assignment operator shown. |
+| 358 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 359 | <code>            self.plan = None;</code> | Update the named state using the expression and assignment operator shown. |
+| 360 | <code>            if total &gt; 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 361 | <code>                let mut draw = (self.random() % total as u64) as i32;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 362 | <code>                for plan in 0..PLAN&#95;COUNT {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 363 | <code>                    draw -= plan&#95;weight(plan, position);</code> | Update the named state using the expression and assignment operator shown. |
+| 364 | <code>                    if draw &lt; 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 365 | <code>                        self.plan = Some(plan);</code> | Update the named state using the expression and assignment operator shown. |
+| 366 | <code>                        break;</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 367 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 368 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 369 | <code>                self.plan&#95;turns = 6 + (self.random() % 7) as i32;</code> | Update the named state using the expression and assignment operator shown. |
+| 370 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
 | 371 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 372 | <code>        if self.random() % 100 &lt; percent {</code> | Test the condition and execute this branch only when it matches. |
-| 373 | <code>            Kind::Lesser</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 374 | <code>        } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 375 | <code>            Kind::Sound</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 376 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 377 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 378 | <code></code> | Blank line separating related declarations or steps. |
-| 379 | <code>    /// Return the index of the candidate to play. The candidates stand best first,</code> | Source explanation: Return the index of the candidate to play. The candidates stand best first, |
-| 380 | <code>    /// and each lesser one passes the one-move check and scores within CLOSE&#95;MARGIN</code> | Source explanation: and each lesser one passes the one-move check and scores within CLOSE&#95;MARGIN |
-| 381 | <code>    /// of the best. A sound turn looks at the best move and the candidates within</code> | Source explanation: of the best. A sound turn looks at the best move and the candidates within |
-| 382 | <code>    /// SOUND&#95;MARGIN of it. A lesser turn looks at the third best move and the</code> | Source explanation: SOUND&#95;MARGIN of it. A lesser turn looks at the third best move and the |
-| 383 | <code>    /// candidates after it, or at the second best move when no third exists. The</code> | Source explanation: candidates after it, or at the second best move when no third exists. The |
-| 384 | <code>    /// candidate that fits the plan best is played, and of two that fit equally, the</code> | Source explanation: candidate that fits the plan best is played, and of two that fit equally, the |
-| 385 | <code>    /// one with the higher score.</code> | Source explanation: one with the higher score. |
-| 386 | <code>    fn choose(</code> | Declare choose(); its parameters and return type define the interface. |
-| 387 | <code>        &amp;self,</code> | Evaluate or continue this expression in choose(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 388 | <code>        position: &amp;Position,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 389 | <code>        picks: &amp;&#91;Move&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 390 | <code>        scores: &amp;&#91;i32&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 391 | <code>        count: usize,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 392 | <code>        kind: Kind,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 393 | <code>    ) -&gt; usize {</code> | Evaluate or continue this expression in choose(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 394 | <code>        let (first, margin) = match kind {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 395 | <code>            Kind::Obvious =&gt; return 0,</code> | Handle this matching pattern with the expression or block on its right. |
-| 396 | <code>            // Index 2 is the third best move</code> | Source explanation: Index 2 is the third best move |
-| 397 | <code>            Kind::Lesser if count &gt;= 3 =&gt; (2, CLOSE&#95;MARGIN),</code> | Handle this matching pattern with the expression or block on its right. |
-| 398 | <code>            Kind::Lesser =&gt; (1, CLOSE&#95;MARGIN),</code> | Handle this matching pattern with the expression or block on its right. |
-| 399 | <code>            &#95; =&gt; (0, SOUND&#95;MARGIN),</code> | Handle this matching pattern with the expression or block on its right. |
-| 400 | <code>        };</code> | Close the preceding block, expression, call, or collection. |
-| 401 | <code>        if count &lt;= first {</code> | Test the condition and execute this branch only when it matches. |
-| 402 | <code>            return 0;</code> | Leave the current function with the displayed result. |
-| 403 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 404 | <code>        let mut chosen = first;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 405 | <code>        let mut best&#95;fit = -1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 406 | <code>        for index in first..count {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 407 | <code>            if scores&#91;0&#93; - scores&#91;index&#93; &gt; margin {</code> | Test the condition and execute this branch only when it matches. |
-| 408 | <code>                continue;</code> | Skip the rest of this iteration and advance the loop. |
-| 409 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 410 | <code>            let mut fit = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 411 | <code>            if let Some(plan) = self.plan {</code> | Test the condition and execute this branch only when it matches. |
-| 412 | <code>                fit = plan&#95;score(plan, position, picks&#91;index&#93;);</code> | Update the named state using the expression and assignment operator shown. |
-| 413 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 414 | <code>            // Each rank comes from its own search, so a later candidate can score a</code> | Source explanation: Each rank comes from its own search, so a later candidate can score a |
-| 415 | <code>            // little above an earlier one: the scores decide between equal fits</code> | Source explanation: little above an earlier one: the scores decide between equal fits |
-| 416 | <code>            if fit &gt; best&#95;fit &#124;&#124; (fit == best&#95;fit &amp;&amp; scores&#91;index&#93; &gt; scores&#91;chosen&#93;) {</code> | Test the condition and execute this branch only when it matches. |
-| 417 | <code>                best&#95;fit = fit;</code> | Update the named state using the expression and assignment operator shown. |
-| 418 | <code>                chosen = index;</code> | Update the named state using the expression and assignment operator shown. |
-| 419 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 420 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 421 | <code>        chosen</code> | Evaluate or continue this expression in choose(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 422 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 423 | <code></code> | Blank line separating related declarations or steps. |
-| 424 | <code>    /// Count one more position, and look at the clock every 1,024.</code> | Source explanation: Count one more position, and look at the clock every 1,024. |
-| 425 | <code>    #&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
-| 426 | <code>    fn count&#95;node(&amp;mut self) -&gt; Result&lt;(), SearchTimeout&gt; {</code> | Declare count&#95;node(); its parameters and return type define the interface. |
-| 427 | <code>        self.nodes += 1;</code> | Update the named state using the expression and assignment operator shown. |
-| 428 | <code>        if self.nodes.is&#95;multiple&#95;of(1024) &amp;&amp; self.control.poll(self.nodes) {</code> | Test the condition and execute this branch only when it matches. |
-| 429 | <code>            return Err(SearchTimeout);</code> | Leave the current function with the displayed result. |
-| 430 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 431 | <code>        Ok(())</code> | Evaluate or continue this expression in count&#95;node(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 432 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 433 | <code></code> | Blank line separating related declarations or steps. |
-| 434 | <code>    /// Search captures and queen promotions, or every legal evasion in check.</code> | Source explanation: Search captures and queen promotions, or every legal evasion in check. |
-| 435 | <code>    /// Checkmate and stalemate take precedence over standing pat or pruning.</code> | Source explanation: Checkmate and stalemate take precedence over standing pat or pruning. |
-| 436 | <code>    fn quiescence(</code> | Declare quiescence(); its parameters and return type define the interface. |
-| 437 | <code>        &amp;mut self,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 438 | <code>        position: &amp;Position,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 439 | <code>        mut alpha: i32,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 440 | <code>        beta: i32,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 441 | <code>        ply: usize,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 442 | <code>    ) -&gt; Result&lt;i32, SearchTimeout&gt; {</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 443 | <code>        self.count&#95;node()?;</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 444 | <code>        let white = position.white;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 445 | <code>        let check = in&#95;check(position, white);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 446 | <code>        let mated = -(MATE&#95;SCORE - ply as i32);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 447 | <code>        // Out of check, a position with no legal move is stalemate. In check the loop</code> | Source explanation: Out of check, a position with no legal move is stalemate. In check the loop |
-| 448 | <code>        // below tries every evasion, so it finds checkmate itself; only the two early</code> | Source explanation: below tries every evasion, so it finds checkmate itself; only the two early |
-| 449 | <code>        // returns ask first, because checkmate comes before a draw or a stand pat.</code> | Source explanation: returns ask first, because checkmate comes before a draw or a stand pat. |
-| 450 | <code>        if !check &amp;&amp; !has&#95;legal&#95;move(position, false) {</code> | Test the condition and execute this branch only when it matches. |
-| 451 | <code>            return Ok(0);</code> | Leave the current function with the displayed result. |
-| 452 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 453 | <code>        if self.is&#95;draw(position) {</code> | Test the condition and execute this branch only when it matches. |
-| 454 | <code>            if check &amp;&amp; !has&#95;legal&#95;move(position, true) {</code> | Test the condition and execute this branch only when it matches. |
-| 455 | <code>                return Ok(mated);</code> | Leave the current function with the displayed result. |
-| 456 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 457 | <code>            return Ok(0);</code> | Leave the current function with the displayed result. |
-| 458 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 459 | <code>        let stand&#95;pat = if self.material&#95;only {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 460 | <code>            material(position)</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 461 | <code>        } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 462 | <code>            evaluate(position)</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 463 | <code>        };</code> | Close the preceding block, expression, call, or collection. |
-| 464 | <code>        if ply &gt;= MAX&#95;PLY {</code> | Test the condition and execute this branch only when it matches. |
-| 465 | <code>            if check &amp;&amp; !has&#95;legal&#95;move(position, true) {</code> | Test the condition and execute this branch only when it matches. |
-| 466 | <code>                return Ok(mated);</code> | Leave the current function with the displayed result. |
-| 467 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 468 | <code>            return Ok(stand&#95;pat); // Bound the stack during long checking sequences</code> | Leave the current function with the displayed result. |
-| 469 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 470 | <code>        if !check {</code> | Test the condition and execute this branch only when it matches. |
-| 471 | <code>            if stand&#95;pat &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
-| 472 | <code>                return Ok(stand&#95;pat);</code> | Leave the current function with the displayed result. |
-| 473 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 474 | <code>            alpha = alpha.max(stand&#95;pat);</code> | Update the named state using the expression and assignment operator shown. |
-| 475 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 476 | <code></code> | Blank line separating related declarations or steps. |
-| 477 | <code>        let mut entries = EntryList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 478 | <code>        if check {</code> | Test the condition and execute this branch only when it matches. |
-| 479 | <code>            ordered&#95;moves(</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 480 | <code>                position,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 481 | <code>                NO&#95;MOVE,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 482 | <code>                &#91;NO&#95;MOVE; 2&#93;,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 483 | <code>                &amp;self.quiet&#95;history&#91;usize::from(!white)&#93;,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 484 | <code>                &amp;mut entries,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 485 | <code>            );</code> | Close the preceding block, expression, call, or collection. |
-| 486 | <code>            entries.as&#95;mut&#95;slice().sort&#95;unstable&#95;by(&#124;a, b&#124; b.cmp(a));</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 487 | <code>        } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 488 | <code>            let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 489 | <code>            generate&#95;captures(position, &amp;mut list);</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 490 | <code>            for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 491 | <code>                let priority = capture&#95;priority(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 492 | <code>                if priority &gt;= CAPTURE {</code> | Test the condition and execute this branch only when it matches. |
-| 493 | <code>                    entries.add(sort&#95;entry(priority, mv));</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 494 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 495 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 496 | <code>            entries.as&#95;mut&#95;slice().sort&#95;unstable&#95;by(&#124;a, b&#124; b.cmp(a));</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 497 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 498 | <code>        let mut has&#95;evasion = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 499 | <code>        for &amp;mut entry in entries.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 500 | <code>            let mv = entry&#95;move(entry);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 501 | <code>            let mut child = &#42;position;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 502 | <code>            play&#95;move(&amp;mut child, mv);</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 503 | <code>            if in&#95;check(&amp;child, white) {</code> | Test the condition and execute this branch only when it matches. |
-| 504 | <code>                continue;</code> | Skip the rest of this iteration and advance the loop. |
-| 505 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 506 | <code>            has&#95;evasion = true;</code> | Update the named state using the expression and assignment operator shown. |
-| 507 | <code>            if !check &amp;&amp; move&#95;promotion(mv) == 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 508 | <code>                let victim = PIECE&#95;VALUES&#91;captured&#95;kind(position, mv) as usize&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 509 | <code>                if stand&#95;pat + victim + DELTA&#95;MARGIN &lt; alpha {</code> | Test the condition and execute this branch only when it matches. |
-| 510 | <code>                    continue;</code> | Skip the rest of this iteration and advance the loop. |
-| 511 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 512 | <code>                // A piece that takes one worth at least as much cannot lose material,</code> | Source explanation: A piece that takes one worth at least as much cannot lose material, |
-| 513 | <code>                // so only the other captures play out the exchange. A king, worth 0</code> | Source explanation: so only the other captures play out the exchange. A king, worth 0 |
-| 514 | <code>                // in PIECE&#95;VALUES, never plays it out: its legal captures land on</code> | Source explanation: in PIECE&#95;VALUES, never plays it out: its legal captures land on |
-| 515 | <code>                // squares that no enemy piece attacks.</code> | Source explanation: squares that no enemy piece attacks. |
-| 516 | <code>                let attacker = position.board&#91;move&#95;start(mv)&#93; &amp; 7;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 517 | <code>                if PIECE&#95;VALUES&#91;attacker as usize&#93; &gt; victim</code> | Test the condition and execute this branch only when it matches. |
-| 518 | <code>                    &amp;&amp; exchange&#95;score(&amp;position.board, &amp;position.by&#95;kind, &amp;position.by&#95;side, mv) &lt; 0</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 519 | <code>                {</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 520 | <code>                    continue;</code> | Skip the rest of this iteration and advance the loop. |
-| 521 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 522 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 523 | <code>            // Evasions can repeat a position, so quiescence keeps the path too.</code> | Source explanation: Evasions can repeat a position, so quiescence keeps the path too. |
-| 524 | <code>            self.history.push(position.key);</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 525 | <code>            let result = self.quiescence(&amp;child, -beta, -alpha, ply + 1);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 526 | <code>            self.history.pop();</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 527 | <code>            let score = -result?;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 528 | <code>            if score &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
-| 529 | <code>                return Ok(score);</code> | Leave the current function with the displayed result. |
-| 530 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 531 | <code>            alpha = alpha.max(score);</code> | Update the named state using the expression and assignment operator shown. |
-| 532 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 533 | <code>        if check &amp;&amp; !has&#95;evasion {</code> | Test the condition and execute this branch only when it matches. |
-| 534 | <code>            return Ok(mated); // Checkmate: no evasion is legal</code> | Leave the current function with the displayed result. |
-| 535 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 536 | <code>        Ok(alpha)</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 537 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 538 | <code></code> | Blank line separating related declarations or steps. |
-| 539 | <code>    /// Return the root moves that fail the one-move check, which counts material</code> | Source explanation: Return the root moves that fail the one-move check, which counts material |
-| 540 | <code>    /// alone.</code> | Source explanation: alone. |
-| 541 | <code>    fn one&#95;move&#95;failures(&amp;mut self, position: &amp;Position, game&#95;history: &amp;&#91;u64&#93;) -&gt; Vec&lt;Move&gt; {</code> | Declare one&#95;move&#95;failures(); its parameters and return type define the interface. |
-| 542 | <code>        self.material&#95;only = true;</code> | Update the named state using the expression and assignment operator shown. |
-| 543 | <code>        let failures = self.one&#95;move&#95;scores(position, game&#95;history);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 544 | <code>        self.material&#95;only = false;</code> | Update the named state using the expression and assignment operator shown. |
-| 545 | <code>        failures</code> | Evaluate or continue this expression in one&#95;move&#95;failures(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 546 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 547 | <code></code> | Blank line separating related declarations or steps. |
-| 548 | <code>    /// Each legal move gets a one-move score: the lowest material balance any single</code> | Source explanation: Each legal move gets a one-move score: the lowest material balance any single |
-| 549 | <code>    /// reply leaves, once the captures after that reply have played out. A move fails</code> | Source explanation: reply leaves, once the captures after that reply have played out. A move fails |
-| 550 | <code>    /// when its score stands more than ONE&#95;MOVE&#95;MARGIN below the best one-move score,</code> | Source explanation: when its score stands more than ONE&#95;MOVE&#95;MARGIN below the best one-move score, |
-| 551 | <code>    /// which happens in two ways:</code> | Source explanation: which happens in two ways: |
-| 552 | <code>    ///</code> | Source explanation: |
-| 553 | <code>    /// - Another move wins material or mates at once, and this move passes it up.</code> | Source explanation: - Another move wins material or mates at once, and this move passes it up. |
-| 554 | <code>    /// - One reply to this move wins material or mates at once.</code> | Source explanation: - One reply to this move wins material or mates at once. |
-| 555 | <code>    ///</code> | Source explanation: |
-| 556 | <code>    /// A quiet reply that wins material a move later, such as a fork or a trapped</code> | Source explanation: A quiet reply that wins material a move later, such as a fork or a trapped |
-| 557 | <code>    /// piece, leaves the one-move score alone, so that move passes.</code> | Source explanation: piece, leaves the one-move score alone, so that move passes. |
-| 558 | <code>    fn one&#95;move&#95;scores(&amp;mut self, position: &amp;Position, game&#95;history: &amp;&#91;u64&#93;) -&gt; Vec&lt;Move&gt; {</code> | Declare one&#95;move&#95;scores(); its parameters and return type define the interface. |
-| 559 | <code>        let mut scored: Vec&lt;(Move, i32)&gt; = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 560 | <code>        let mut best = -MATE&#95;SCORE - 1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 561 | <code>        let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 562 | <code>        generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 563 | <code>        self.history.clear();</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 564 | <code>        self.history.extend&#95;from&#95;slice(game&#95;history);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 565 | <code>        self.history.push(position.key);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 566 | <code>        for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 567 | <code>            let child = make&#95;move(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 568 | <code>            if in&#95;check(&amp;child, position.white) {</code> | Test the condition and execute this branch only when it matches. |
-| 569 | <code>                continue;</code> | Skip the rest of this iteration and advance the loop. |
-| 570 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 571 | <code>            // A score at or below the floor already fails against the best score so</code> | Source explanation: A score at or below the floor already fails against the best score so |
-| 572 | <code>            // far, and the best score only rises, so the replies stop there</code> | Source explanation: far, and the best score only rises, so the replies stop there |
-| 573 | <code>            let floor = (best - ONE&#95;MOVE&#95;MARGIN - 1).max(-MATE&#95;SCORE - 1);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 574 | <code>            let mut lowest = MATE&#95;SCORE + 1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 575 | <code>            let mut replies = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 576 | <code>            generate&#95;moves(&amp;child, &amp;mut replies);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 577 | <code>            self.history.push(child.key);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 578 | <code>            for &amp;mut reply in replies.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 579 | <code>                let after = make&#95;move(&amp;child, reply);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 580 | <code>                if in&#95;check(&amp;after, child.white) {</code> | Test the condition and execute this branch only when it matches. |
-| 581 | <code>                    continue;</code> | Skip the rest of this iteration and advance the loop. |
-| 582 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 583 | <code>                // Only a reply that leaves less than the lowest score so far matters,</code> | Source explanation: Only a reply that leaves less than the lowest score so far matters, |
-| 584 | <code>                // so the lowest score is the top of the window</code> | Source explanation: so the lowest score is the top of the window |
-| 585 | <code>                match self.quiescence(&amp;after, floor, lowest, 2) {</code> | Select an arm by matching the expression against the listed patterns. |
-| 586 | <code>                    Ok(score) =&gt; lowest = lowest.min(score),</code> | Handle this matching pattern with the expression or block on its right. |
-| 587 | <code>                    // Out of time: with no check finished, every move passes</code> | Source explanation: Out of time: with no check finished, every move passes |
-| 588 | <code>                    Err(SearchTimeout) =&gt; return Vec::new(),</code> | Handle this matching pattern with the expression or block on its right. |
-| 589 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 590 | <code>                if lowest &lt;= floor {</code> | Test the condition and execute this branch only when it matches. |
-| 591 | <code>                    break;</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 592 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 593 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 594 | <code>            self.history.pop();</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 595 | <code>            if lowest &gt; MATE&#95;SCORE {</code> | Test the condition and execute this branch only when it matches. |
-| 596 | <code>                // No legal reply: this move gives checkmate or stalemate</code> | Source explanation: No legal reply: this move gives checkmate or stalemate |
-| 597 | <code>                lowest = if in&#95;check(&amp;child, child.white) {</code> | Update the named state using the expression and assignment operator shown. |
-| 598 | <code>                    MATE&#95;SCORE - 1</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 599 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 600 | <code>                    0</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 601 | <code>                };</code> | Close the preceding block, expression, call, or collection. |
-| 602 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 603 | <code>            best = best.max(lowest);</code> | Update the named state using the expression and assignment operator shown. |
-| 604 | <code>            scored.push((mv, lowest));</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 605 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 606 | <code>        let mut failures = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 607 | <code>        for (mv, score) in scored {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 608 | <code>            if best - score &gt; ONE&#95;MOVE&#95;MARGIN {</code> | Test the condition and execute this branch only when it matches. |
-| 609 | <code>                failures.push(mv);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 610 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 611 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 612 | <code>        failures</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 613 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 614 | <code></code> | Blank line separating related declarations or steps. |
-| 615 | <code>    /// Return true for the fifty-move rule or a repeated position.</code> | Source explanation: Return true for the fifty-move rule or a repeated position. |
-| 616 | <code>    #&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
-| 617 | <code>    fn is&#95;draw(&amp;self, position: &amp;Position) -&gt; bool {</code> | Declare is&#95;draw(); its parameters and return type define the interface. |
-| 618 | <code>        if position.halfmove &gt;= 100 {</code> | Test the condition and execute this branch only when it matches. |
-| 619 | <code>            return true;</code> | Leave the current function with the displayed result. |
-| 620 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 621 | <code>        // The slice history&#91;len - halfmove:&#93; of Remus5, where a negative start counts</code> | Source explanation: The slice history&#91;len - halfmove:&#93; of Remus5, where a negative start counts |
-| 622 | <code>        // back from the end of the list</code> | Source explanation: back from the end of the list |
-| 623 | <code>        let length = self.history.len() as i64;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 624 | <code>        let mut start = length - i64::from(position.halfmove);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 625 | <code>        if start &lt; 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 626 | <code>            start = (length + start).max(0);</code> | Update the named state using the expression and assignment operator shown. |
-| 627 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 628 | <code>        self.history&#91;start as usize..&#93;.contains(&amp;position.key)</code> | Evaluate or continue this expression in is&#95;draw(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 629 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 630 | <code></code> | Blank line separating related declarations or steps. |
-| 631 | <code>    /// Return the score for the side to move, searching depth moves ahead.</code> | Source explanation: Return the score for the side to move, searching depth moves ahead. |
-| 632 | <code>    fn alpha&#95;beta(</code> | Declare alpha&#95;beta(); its parameters and return type define the interface. |
-| 633 | <code>        &amp;mut self,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 634 | <code>        position: &amp;Position,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 635 | <code>        mut depth: i32,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 636 | <code>        ply: usize,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 637 | <code>        mut alpha: i32,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 638 | <code>        beta: i32,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 639 | <code>        can&#95;null: bool,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 640 | <code>    ) -&gt; Result&lt;i32, SearchTimeout&gt; {</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 641 | <code>        self.count&#95;node()?;</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 642 | <code>        let white = position.white;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 643 | <code>        let key = position.key;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 644 | <code>        let check = in&#95;check(position, white);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 645 | <code>        if ply &gt; 0 &amp;&amp; self.is&#95;draw(position) {</code> | Test the condition and execute this branch only when it matches. |
-| 646 | <code>            if check &amp;&amp; !has&#95;legal&#95;move(position, true) {</code> | Test the condition and execute this branch only when it matches. |
-| 647 | <code>                return Ok(-(MATE&#95;SCORE - ply as i32));</code> | Leave the current function with the displayed result. |
-| 648 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 649 | <code>            return Ok(0);</code> | Leave the current function with the displayed result. |
-| 650 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 651 | <code>        if ply &gt;= MAX&#95;PLY {</code> | Test the condition and execute this branch only when it matches. |
-| 652 | <code>            return self.quiescence(position, alpha, beta, ply);</code> | Leave the current function with the displayed result. |
-| 653 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 654 | <code>        if check {</code> | Test the condition and execute this branch only when it matches. |
-| 655 | <code>            depth += 1; // Never stop the search in check</code> | Update the named state using the expression and assignment operator shown. |
-| 656 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 657 | <code>        if depth &lt;= 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 658 | <code>            return self.quiescence(position, alpha, beta, ply);</code> | Leave the current function with the displayed result. |
-| 659 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 660 | <code>        let mut first = NO&#95;MOVE;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 661 | <code>        self.metrics.probes += 1;</code> | Update the named state using the expression and assignment operator shown. |
-| 662 | <code>        if let Some(stored) = self.table.probe(key, ply as i32) {</code> | Test the condition and execute this branch only when it matches. |
-| 663 | <code>            self.metrics.hits += 1;</code> | Update the named state using the expression and assignment operator shown. |
-| 664 | <code>            first = stored.mv;</code> | Update the named state using the expression and assignment operator shown. |
-| 665 | <code>            if ply &gt; 0</code> | Test the condition and execute this branch only when it matches. |
-| 666 | <code>                &amp;&amp; stored.depth &gt;= depth</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 667 | <code>                &amp;&amp; (stored.bound == EXACT</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 668 | <code>                    &#124;&#124; (stored.bound == LOWER &amp;&amp; stored.score &gt;= beta)</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 669 | <code>                    &#124;&#124; (stored.bound == UPPER &amp;&amp; stored.score &lt;= alpha))</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 670 | <code>            {</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 671 | <code>                self.metrics.cutoffs += 1;</code> | Update the named state using the expression and assignment operator shown. |
-| 672 | <code>                return Ok(stored.score);</code> | Leave the current function with the displayed result. |
-| 673 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 674 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 675 | <code>        if ply == 0 &amp;&amp; self.root&#95;first != NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
-| 676 | <code>            first = self.root&#95;first;</code> | Update the named state using the expression and assignment operator shown. |
-| 677 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 678 | <code>        // Only two tests read the score, both out of check: null move at depth 3 and</code> | Source explanation: Only two tests read the score, both out of check: null move at depth 3 and |
-| 679 | <code>        // up, and futility at depth 1. Every other node skips the evaluation.</code> | Source explanation: up, and futility at depth 1. Every other node skips the evaluation. |
-| 680 | <code>        let needs&#95;score = !check &amp;&amp; (depth == 1 &#124;&#124; (depth &gt;= 3 &amp;&amp; can&#95;null &amp;&amp; ply &gt; 0));</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 681 | <code>        let static&#95;score = if needs&#95;score { evaluate(position) } else { 0 };</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 682 | <code>        // Null move: let the opponent move twice. If the side to move still stands above</code> | Source explanation: Null move: let the opponent move twice. If the side to move still stands above |
-| 683 | <code>        // beta with a shallower search, its real moves will too.</code> | Source explanation: beta with a shallower search, its real moves will too. |
-| 684 | <code>        if can&#95;null</code> | Test the condition and execute this branch only when it matches. |
-| 685 | <code>            &amp;&amp; !check</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 686 | <code>            &amp;&amp; ply &gt; 0</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 687 | <code>            &amp;&amp; depth &gt;= 3</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 688 | <code>            &amp;&amp; static&#95;score &gt;= beta</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 689 | <code>            &amp;&amp; has&#95;pieces(position)</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 690 | <code>            &amp;&amp; has&#95;legal&#95;move(position, false)</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 691 | <code>        {</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 692 | <code>            let null = make&#95;null&#95;move(position);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 693 | <code>            self.table.prefetch(null.key);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 694 | <code>            self.history.push(key);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 695 | <code>            let result = self.alpha&#95;beta(&amp;null, depth - 3, ply + 1, -beta, -beta + 1, false);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 696 | <code>            self.history.pop();</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 697 | <code>            if -result? &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
-| 698 | <code>                return Ok(beta);</code> | Leave the current function with the displayed result. |
-| 699 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 700 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 701 | <code>        self.history.push(key);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 702 | <code>        let original&#95;alpha = alpha;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 703 | <code>        let mut best&#95;score = -MATE&#95;SCORE - 1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 704 | <code>        let mut best = NO&#95;MOVE;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 705 | <code>        let mut legal&#95;count = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 706 | <code>        let mut entries = EntryList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 707 | <code>        ordered&#95;moves(</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 708 | <code>            position,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 709 | <code>            first,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 710 | <code>            self.killers&#91;ply&#93;,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 711 | <code>            &amp;self.quiet&#95;history&#91;usize::from(!white)&#93;,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 712 | <code>            &amp;mut entries,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 713 | <code>        );</code> | Close the preceding block, expression, call, or collection. |
-| 714 | <code>        let moves = entries.as&#95;mut&#95;slice();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 715 | <code>        for index in 0..moves.len() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 716 | <code>            place&#95;next(moves, index);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 717 | <code>            let mv = entry&#95;move(moves&#91;index&#93;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 718 | <code>            if ply == 0 &amp;&amp; self.excluded.contains(&amp;mv) {</code> | Test the condition and execute this branch only when it matches. |
-| 719 | <code>                continue; // A better root move: this search ranks the moves below it</code> | Skip the rest of this iteration and advance the loop. |
-| 720 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 721 | <code>            let mut child = &#42;position;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 722 | <code>            play&#95;move(&amp;mut child, mv);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 723 | <code>            if depth &gt; 1 {</code> | Test the condition and execute this branch only when it matches. |
-| 724 | <code>                // The child looks itself up in the table; at depth 1 it goes straight</code> | Source explanation: The child looks itself up in the table; at depth 1 it goes straight |
-| 725 | <code>                // to quiescence, which does not</code> | Source explanation: to quiescence, which does not |
-| 726 | <code>                self.table.prefetch(child.key);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 727 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 728 | <code>            if in&#95;check(&amp;child, white) {</code> | Test the condition and execute this branch only when it matches. |
-| 729 | <code>                continue; // Illegal: it leaves the king attacked</code> | Skip the rest of this iteration and advance the loop. |
-| 730 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 731 | <code>            legal&#95;count += 1;</code> | Update the named state using the expression and assignment operator shown. |
-| 732 | <code>            let quiet = captured&#95;kind(position, mv) == EMPTY &amp;&amp; move&#95;promotion(mv) == 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 733 | <code>            let calm = quiet &amp;&amp; !check &amp;&amp; !in&#95;check(&amp;child, !white);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 734 | <code>            // Futility: one move from the leaves, a quiet move cannot lift a position far</code> | Source explanation: Futility: one move from the leaves, a quiet move cannot lift a position far |
-| 735 | <code>            // below alpha</code> | Source explanation: below alpha |
-| 736 | <code>            if depth == 1 &amp;&amp; calm &amp;&amp; legal&#95;count &gt; 1 &amp;&amp; static&#95;score + FUTILITY&#95;MARGIN &lt;= alpha {</code> | Test the condition and execute this branch only when it matches. |
-| 737 | <code>                continue;</code> | Skip the rest of this iteration and advance the loop. |
-| 738 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 739 | <code>            let mut score;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 740 | <code>            if legal&#95;count == 1 {</code> | Test the condition and execute this branch only when it matches. |
-| 741 | <code>                score = -self.alpha&#95;beta(&amp;child, depth - 1, ply + 1, -beta, -alpha, true)?;</code> | Update the named state using the expression and assignment operator shown. |
-| 742 | <code>            } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 743 | <code>                // Late move reduction: a late quiet move gets one ply less</code> | Source explanation: Late move reduction: a late quiet move gets one ply less |
-| 744 | <code>                let reduce = depth &gt;= 3</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 745 | <code>                    &amp;&amp; legal&#95;count &gt; 3</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 746 | <code>                    &amp;&amp; calm</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 747 | <code>                    &amp;&amp; mv != self.killers&#91;ply&#93;&#91;0&#93;</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 748 | <code>                    &amp;&amp; mv != self.killers&#91;ply&#93;&#91;1&#93;;</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 749 | <code>                // Principal variation search: prove the move is no better than alpha with</code> | Source explanation: Principal variation search: prove the move is no better than alpha with |
-| 750 | <code>                // a null window, and search again if it is</code> | Source explanation: a null window, and search again if it is |
-| 751 | <code>                let reduced&#95;depth = depth - 1 - i32::from(reduce);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 752 | <code>                score =</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 753 | <code>                    -self.alpha&#95;beta(&amp;child, reduced&#95;depth, ply + 1, -alpha - 1, -alpha, true)?;</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 754 | <code>                if score &gt; alpha &amp;&amp; (reduce &#124;&#124; score &lt; beta) {</code> | Test the condition and execute this branch only when it matches. |
-| 755 | <code>                    score = -self.alpha&#95;beta(&amp;child, depth - 1, ply + 1, -beta, -alpha, true)?;</code> | Update the named state using the expression and assignment operator shown. |
-| 756 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 372 | <code>        self.plan&#95;turns -= 1;</code> | Update the named state using the expression and assignment operator shown. |
+| 373 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 374 | <code></code> | Blank line separating related declarations or steps. |
+| 375 | <code>    /// Draw the kind of this turn. With no lesser candidate the move is obvious. A</code> | Source explanation: Draw the kind of this turn. With no lesser candidate the move is obvious. A |
+| 376 | <code>    /// hard position plays a lesser move more often than an easy one, as a player</code> | Source explanation: hard position plays a lesser move more often than an easy one, as a player |
+| 377 | <code>    /// goes wrong more often where the right move is hard to see.</code> | Source explanation: goes wrong more often where the right move is hard to see. |
+| 378 | <code>    fn draw&#95;kind(&amp;mut self, count: usize, hard: bool) -&gt; Kind {</code> | Declare draw&#95;kind(); its parameters and return type define the interface. |
+| 379 | <code>        if count == 1 {</code> | Test the condition and execute this branch only when it matches. |
+| 380 | <code>            return Kind::Obvious;</code> | Leave the current function with the displayed result. |
+| 381 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 382 | <code>        // Most positions with a choice count as hard, so the hard share stays near</code> | Source explanation: Most positions with a choice count as hard, so the hard share stays near |
+| 383 | <code>        // lesser&#95;percent</code> | Source explanation: lesser&#95;percent |
+| 384 | <code>        let mut percent = if hard {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 385 | <code>            self.lesser&#95;percent &#42; 11 / 10</code> | Evaluate or continue this expression in draw&#95;kind(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 386 | <code>        } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 387 | <code>            self.lesser&#95;percent / 2</code> | Evaluate or continue this expression in draw&#95;kind(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 388 | <code>        };</code> | Close the preceding block, expression, call, or collection. |
+| 389 | <code>        if self.lesser&#95;percent &gt;= 100 {</code> | Test the condition and execute this branch only when it matches. |
+| 390 | <code>            percent = 100;</code> | Update the named state using the expression and assignment operator shown. |
+| 391 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 392 | <code>        if self.random() % 100 &lt; percent {</code> | Test the condition and execute this branch only when it matches. |
+| 393 | <code>            Kind::Lesser</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 394 | <code>        } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 395 | <code>            Kind::Sound</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 396 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 397 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 398 | <code></code> | Blank line separating related declarations or steps. |
+| 399 | <code>    /// Return the index of the candidate to play. The candidates stand best first,</code> | Source explanation: Return the index of the candidate to play. The candidates stand best first, |
+| 400 | <code>    /// and each lesser one passes the one-move check and scores within lesser&#95;margin</code> | Source explanation: and each lesser one passes the one-move check and scores within lesser&#95;margin |
+| 401 | <code>    /// of the best. A sound turn looks at the best move and the candidates within</code> | Source explanation: of the best. A sound turn looks at the best move and the candidates within |
+| 402 | <code>    /// SOUND&#95;MARGIN of it. A lesser turn looks at the move of rank lesser&#95;rank and</code> | Source explanation: SOUND&#95;MARGIN of it. A lesser turn looks at the move of rank lesser&#95;rank and |
+| 403 | <code>    /// the candidates after it, or at the last candidate when the list is shorter.</code> | Source explanation: the candidates after it, or at the last candidate when the list is shorter. |
+| 404 | <code>    /// The candidate that fits the plan best is played, and of two that fit equally,</code> | Source explanation: The candidate that fits the plan best is played, and of two that fit equally, |
+| 405 | <code>    /// the one with the higher score.</code> | Source explanation: the one with the higher score. |
+| 406 | <code>    fn choose(</code> | Declare choose(); its parameters and return type define the interface. |
+| 407 | <code>        &amp;self,</code> | Evaluate or continue this expression in choose(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 408 | <code>        position: &amp;Position,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 409 | <code>        picks: &amp;&#91;Move&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 410 | <code>        scores: &amp;&#91;i32&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 411 | <code>        count: usize,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 412 | <code>        kind: Kind,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 413 | <code>    ) -&gt; usize {</code> | Evaluate or continue this expression in choose(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 414 | <code>        let (first, margin) = match kind {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 415 | <code>            Kind::Obvious =&gt; return 0,</code> | Handle this matching pattern with the expression or block on its right. |
+| 416 | <code>            // Index 2 is the third best move. A lesser turn has two candidates or more.</code> | Source explanation: Index 2 is the third best move. A lesser turn has two candidates or more. |
+| 417 | <code>            Kind::Lesser =&gt; ((self.lesser&#95;rank - 1).min(count - 1), self.lesser&#95;margin),</code> | Handle this matching pattern with the expression or block on its right. |
+| 418 | <code>            &#95; =&gt; (0, SOUND&#95;MARGIN),</code> | Handle this matching pattern with the expression or block on its right. |
+| 419 | <code>        };</code> | Close the preceding block, expression, call, or collection. |
+| 420 | <code>        if count &lt;= first {</code> | Test the condition and execute this branch only when it matches. |
+| 421 | <code>            return 0;</code> | Leave the current function with the displayed result. |
+| 422 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 423 | <code>        let mut chosen = first;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 424 | <code>        let mut best&#95;fit = -1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 425 | <code>        for index in first..count {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 426 | <code>            if scores&#91;0&#93; - scores&#91;index&#93; &gt; margin {</code> | Test the condition and execute this branch only when it matches. |
+| 427 | <code>                continue;</code> | Skip the rest of this iteration and advance the loop. |
+| 428 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 429 | <code>            let mut fit = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 430 | <code>            if let Some(plan) = self.plan {</code> | Test the condition and execute this branch only when it matches. |
+| 431 | <code>                fit = plan&#95;score(plan, position, picks&#91;index&#93;);</code> | Update the named state using the expression and assignment operator shown. |
+| 432 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 433 | <code>            // Each rank comes from its own search, so a later candidate can score a</code> | Source explanation: Each rank comes from its own search, so a later candidate can score a |
+| 434 | <code>            // little above an earlier one: the scores decide between equal fits</code> | Source explanation: little above an earlier one: the scores decide between equal fits |
+| 435 | <code>            if fit &gt; best&#95;fit &#124;&#124; (fit == best&#95;fit &amp;&amp; scores&#91;index&#93; &gt; scores&#91;chosen&#93;) {</code> | Test the condition and execute this branch only when it matches. |
+| 436 | <code>                best&#95;fit = fit;</code> | Update the named state using the expression and assignment operator shown. |
+| 437 | <code>                chosen = index;</code> | Update the named state using the expression and assignment operator shown. |
+| 438 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 439 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 440 | <code>        chosen</code> | Evaluate or continue this expression in choose(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 441 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 442 | <code></code> | Blank line separating related declarations or steps. |
+| 443 | <code>    /// Count one more position, and look at the clock every 1,024.</code> | Source explanation: Count one more position, and look at the clock every 1,024. |
+| 444 | <code>    #&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
+| 445 | <code>    fn count&#95;node(&amp;mut self) -&gt; Result&lt;(), SearchTimeout&gt; {</code> | Declare count&#95;node(); its parameters and return type define the interface. |
+| 446 | <code>        self.nodes += 1;</code> | Update the named state using the expression and assignment operator shown. |
+| 447 | <code>        if self.nodes.is&#95;multiple&#95;of(1024) &amp;&amp; self.control.poll(self.nodes) {</code> | Test the condition and execute this branch only when it matches. |
+| 448 | <code>            return Err(SearchTimeout);</code> | Leave the current function with the displayed result. |
+| 449 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 450 | <code>        Ok(())</code> | Evaluate or continue this expression in count&#95;node(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 451 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 452 | <code></code> | Blank line separating related declarations or steps. |
+| 453 | <code>    /// Search captures and queen promotions, or every legal evasion in check.</code> | Source explanation: Search captures and queen promotions, or every legal evasion in check. |
+| 454 | <code>    /// Checkmate and stalemate take precedence over standing pat or pruning.</code> | Source explanation: Checkmate and stalemate take precedence over standing pat or pruning. |
+| 455 | <code>    fn quiescence(</code> | Declare quiescence(); its parameters and return type define the interface. |
+| 456 | <code>        &amp;mut self,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 457 | <code>        position: &amp;Position,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 458 | <code>        mut alpha: i32,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 459 | <code>        beta: i32,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 460 | <code>        ply: usize,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 461 | <code>    ) -&gt; Result&lt;i32, SearchTimeout&gt; {</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 462 | <code>        self.count&#95;node()?;</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 463 | <code>        let white = position.white;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 464 | <code>        let check = in&#95;check(position, white);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 465 | <code>        let mated = -(MATE&#95;SCORE - ply as i32);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 466 | <code>        // Out of check, a position with no legal move is stalemate. In check the loop</code> | Source explanation: Out of check, a position with no legal move is stalemate. In check the loop |
+| 467 | <code>        // below tries every evasion, so it finds checkmate itself; only the two early</code> | Source explanation: below tries every evasion, so it finds checkmate itself; only the two early |
+| 468 | <code>        // returns ask first, because checkmate comes before a draw or a stand pat.</code> | Source explanation: returns ask first, because checkmate comes before a draw or a stand pat. |
+| 469 | <code>        if !check &amp;&amp; !has&#95;legal&#95;move(position, false) {</code> | Test the condition and execute this branch only when it matches. |
+| 470 | <code>            return Ok(0);</code> | Leave the current function with the displayed result. |
+| 471 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 472 | <code>        if self.is&#95;draw(position) {</code> | Test the condition and execute this branch only when it matches. |
+| 473 | <code>            if check &amp;&amp; !has&#95;legal&#95;move(position, true) {</code> | Test the condition and execute this branch only when it matches. |
+| 474 | <code>                return Ok(mated);</code> | Leave the current function with the displayed result. |
+| 475 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 476 | <code>            return Ok(0);</code> | Leave the current function with the displayed result. |
+| 477 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 478 | <code>        let stand&#95;pat = if self.material&#95;only {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 479 | <code>            material(position)</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 480 | <code>        } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 481 | <code>            evaluate(position)</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 482 | <code>        };</code> | Close the preceding block, expression, call, or collection. |
+| 483 | <code>        if ply &gt;= MAX&#95;PLY {</code> | Test the condition and execute this branch only when it matches. |
+| 484 | <code>            if check &amp;&amp; !has&#95;legal&#95;move(position, true) {</code> | Test the condition and execute this branch only when it matches. |
+| 485 | <code>                return Ok(mated);</code> | Leave the current function with the displayed result. |
+| 486 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 487 | <code>            return Ok(stand&#95;pat); // Bound the stack during long checking sequences</code> | Leave the current function with the displayed result. |
+| 488 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 489 | <code>        if !check {</code> | Test the condition and execute this branch only when it matches. |
+| 490 | <code>            if stand&#95;pat &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
+| 491 | <code>                return Ok(stand&#95;pat);</code> | Leave the current function with the displayed result. |
+| 492 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 493 | <code>            alpha = alpha.max(stand&#95;pat);</code> | Update the named state using the expression and assignment operator shown. |
+| 494 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 495 | <code></code> | Blank line separating related declarations or steps. |
+| 496 | <code>        let mut entries = EntryList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 497 | <code>        if check {</code> | Test the condition and execute this branch only when it matches. |
+| 498 | <code>            ordered&#95;moves(</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 499 | <code>                position,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 500 | <code>                NO&#95;MOVE,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 501 | <code>                &#91;NO&#95;MOVE; 2&#93;,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 502 | <code>                &amp;self.quiet&#95;history&#91;usize::from(!white)&#93;,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 503 | <code>                &amp;mut entries,</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 504 | <code>            );</code> | Close the preceding block, expression, call, or collection. |
+| 505 | <code>            entries.as&#95;mut&#95;slice().sort&#95;unstable&#95;by(&#124;a, b&#124; b.cmp(a));</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 506 | <code>        } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 507 | <code>            let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 508 | <code>            generate&#95;captures(position, &amp;mut list);</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 509 | <code>            for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 510 | <code>                let priority = capture&#95;priority(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 511 | <code>                if priority &gt;= CAPTURE {</code> | Test the condition and execute this branch only when it matches. |
+| 512 | <code>                    entries.add(sort&#95;entry(priority, mv));</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 513 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 514 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 515 | <code>            entries.as&#95;mut&#95;slice().sort&#95;unstable&#95;by(&#124;a, b&#124; b.cmp(a));</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 516 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 517 | <code>        let mut has&#95;evasion = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 518 | <code>        for &amp;mut entry in entries.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 519 | <code>            let mv = entry&#95;move(entry);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 520 | <code>            let mut child = &#42;position;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 521 | <code>            play&#95;move(&amp;mut child, mv);</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 522 | <code>            if in&#95;check(&amp;child, white) {</code> | Test the condition and execute this branch only when it matches. |
+| 523 | <code>                continue;</code> | Skip the rest of this iteration and advance the loop. |
+| 524 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 525 | <code>            has&#95;evasion = true;</code> | Update the named state using the expression and assignment operator shown. |
+| 526 | <code>            if !check &amp;&amp; move&#95;promotion(mv) == 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 527 | <code>                let victim = PIECE&#95;VALUES&#91;captured&#95;kind(position, mv) as usize&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 528 | <code>                if stand&#95;pat + victim + DELTA&#95;MARGIN &lt; alpha {</code> | Test the condition and execute this branch only when it matches. |
+| 529 | <code>                    continue;</code> | Skip the rest of this iteration and advance the loop. |
+| 530 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 531 | <code>                // A piece that takes one worth at least as much cannot lose material,</code> | Source explanation: A piece that takes one worth at least as much cannot lose material, |
+| 532 | <code>                // so only the other captures play out the exchange. A king, worth 0</code> | Source explanation: so only the other captures play out the exchange. A king, worth 0 |
+| 533 | <code>                // in PIECE&#95;VALUES, never plays it out: its legal captures land on</code> | Source explanation: in PIECE&#95;VALUES, never plays it out: its legal captures land on |
+| 534 | <code>                // squares that no enemy piece attacks.</code> | Source explanation: squares that no enemy piece attacks. |
+| 535 | <code>                let attacker = position.board&#91;move&#95;start(mv)&#93; &amp; 7;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 536 | <code>                if PIECE&#95;VALUES&#91;attacker as usize&#93; &gt; victim</code> | Test the condition and execute this branch only when it matches. |
+| 537 | <code>                    &amp;&amp; exchange&#95;score(&amp;position.board, &amp;position.by&#95;kind, &amp;position.by&#95;side, mv) &lt; 0</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 538 | <code>                {</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 539 | <code>                    continue;</code> | Skip the rest of this iteration and advance the loop. |
+| 540 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 541 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 542 | <code>            // Evasions can repeat a position, so quiescence keeps the path too.</code> | Source explanation: Evasions can repeat a position, so quiescence keeps the path too. |
+| 543 | <code>            self.history.push(position.key);</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 544 | <code>            let result = self.quiescence(&amp;child, -beta, -alpha, ply + 1);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 545 | <code>            self.history.pop();</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 546 | <code>            let score = -result?;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 547 | <code>            if score &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
+| 548 | <code>                return Ok(score);</code> | Leave the current function with the displayed result. |
+| 549 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 550 | <code>            alpha = alpha.max(score);</code> | Update the named state using the expression and assignment operator shown. |
+| 551 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 552 | <code>        if check &amp;&amp; !has&#95;evasion {</code> | Test the condition and execute this branch only when it matches. |
+| 553 | <code>            return Ok(mated); // Checkmate: no evasion is legal</code> | Leave the current function with the displayed result. |
+| 554 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 555 | <code>        Ok(alpha)</code> | Evaluate or continue this expression in quiescence(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 556 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 557 | <code></code> | Blank line separating related declarations or steps. |
+| 558 | <code>    /// Return the root moves that fail the one-move check, which counts material</code> | Source explanation: Return the root moves that fail the one-move check, which counts material |
+| 559 | <code>    /// alone.</code> | Source explanation: alone. |
+| 560 | <code>    fn one&#95;move&#95;failures(&amp;mut self, position: &amp;Position, game&#95;history: &amp;&#91;u64&#93;) -&gt; Vec&lt;Move&gt; {</code> | Declare one&#95;move&#95;failures(); its parameters and return type define the interface. |
+| 561 | <code>        self.material&#95;only = true;</code> | Update the named state using the expression and assignment operator shown. |
+| 562 | <code>        let failures = self.one&#95;move&#95;scores(position, game&#95;history);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 563 | <code>        self.material&#95;only = false;</code> | Update the named state using the expression and assignment operator shown. |
+| 564 | <code>        failures</code> | Evaluate or continue this expression in one&#95;move&#95;failures(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 565 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 566 | <code></code> | Blank line separating related declarations or steps. |
+| 567 | <code>    /// Each legal move gets a one-move score: the lowest material balance any single</code> | Source explanation: Each legal move gets a one-move score: the lowest material balance any single |
+| 568 | <code>    /// reply leaves, once the captures after that reply have played out. A move fails</code> | Source explanation: reply leaves, once the captures after that reply have played out. A move fails |
+| 569 | <code>    /// when its score stands more than ONE&#95;MOVE&#95;MARGIN below the best one-move score,</code> | Source explanation: when its score stands more than ONE&#95;MOVE&#95;MARGIN below the best one-move score, |
+| 570 | <code>    /// which happens in two ways:</code> | Source explanation: which happens in two ways: |
+| 571 | <code>    ///</code> | Source explanation: |
+| 572 | <code>    /// - Another move wins material or mates at once, and this move passes it up.</code> | Source explanation: - Another move wins material or mates at once, and this move passes it up. |
+| 573 | <code>    /// - One reply to this move wins material or mates at once.</code> | Source explanation: - One reply to this move wins material or mates at once. |
+| 574 | <code>    ///</code> | Source explanation: |
+| 575 | <code>    /// A quiet reply that wins material a move later, such as a fork or a trapped</code> | Source explanation: A quiet reply that wins material a move later, such as a fork or a trapped |
+| 576 | <code>    /// piece, leaves the one-move score alone, so that move passes.</code> | Source explanation: piece, leaves the one-move score alone, so that move passes. |
+| 577 | <code>    fn one&#95;move&#95;scores(&amp;mut self, position: &amp;Position, game&#95;history: &amp;&#91;u64&#93;) -&gt; Vec&lt;Move&gt; {</code> | Declare one&#95;move&#95;scores(); its parameters and return type define the interface. |
+| 578 | <code>        let mut scored: Vec&lt;(Move, i32)&gt; = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 579 | <code>        let mut best = -MATE&#95;SCORE - 1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 580 | <code>        let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 581 | <code>        generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 582 | <code>        self.history.clear();</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 583 | <code>        self.history.extend&#95;from&#95;slice(game&#95;history);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 584 | <code>        self.history.push(position.key);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 585 | <code>        for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 586 | <code>            let child = make&#95;move(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 587 | <code>            if in&#95;check(&amp;child, position.white) {</code> | Test the condition and execute this branch only when it matches. |
+| 588 | <code>                continue;</code> | Skip the rest of this iteration and advance the loop. |
+| 589 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 590 | <code>            // A score at or below the floor already fails against the best score so</code> | Source explanation: A score at or below the floor already fails against the best score so |
+| 591 | <code>            // far, and the best score only rises, so the replies stop there</code> | Source explanation: far, and the best score only rises, so the replies stop there |
+| 592 | <code>            let floor = (best - ONE&#95;MOVE&#95;MARGIN - 1).max(-MATE&#95;SCORE - 1);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 593 | <code>            let mut lowest = MATE&#95;SCORE + 1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 594 | <code>            let mut replies = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 595 | <code>            generate&#95;moves(&amp;child, &amp;mut replies);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 596 | <code>            self.history.push(child.key);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 597 | <code>            for &amp;mut reply in replies.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 598 | <code>                let after = make&#95;move(&amp;child, reply);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 599 | <code>                if in&#95;check(&amp;after, child.white) {</code> | Test the condition and execute this branch only when it matches. |
+| 600 | <code>                    continue;</code> | Skip the rest of this iteration and advance the loop. |
+| 601 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 602 | <code>                // Only a reply that leaves less than the lowest score so far matters,</code> | Source explanation: Only a reply that leaves less than the lowest score so far matters, |
+| 603 | <code>                // so the lowest score is the top of the window</code> | Source explanation: so the lowest score is the top of the window |
+| 604 | <code>                match self.quiescence(&amp;after, floor, lowest, 2) {</code> | Select an arm by matching the expression against the listed patterns. |
+| 605 | <code>                    Ok(score) =&gt; lowest = lowest.min(score),</code> | Handle this matching pattern with the expression or block on its right. |
+| 606 | <code>                    // Out of time: with no check finished, every move passes</code> | Source explanation: Out of time: with no check finished, every move passes |
+| 607 | <code>                    Err(SearchTimeout) =&gt; return Vec::new(),</code> | Handle this matching pattern with the expression or block on its right. |
+| 608 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 609 | <code>                if lowest &lt;= floor {</code> | Test the condition and execute this branch only when it matches. |
+| 610 | <code>                    break;</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 611 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 612 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 613 | <code>            self.history.pop();</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 614 | <code>            if lowest &gt; MATE&#95;SCORE {</code> | Test the condition and execute this branch only when it matches. |
+| 615 | <code>                // No legal reply: this move gives checkmate or stalemate</code> | Source explanation: No legal reply: this move gives checkmate or stalemate |
+| 616 | <code>                lowest = if in&#95;check(&amp;child, child.white) {</code> | Update the named state using the expression and assignment operator shown. |
+| 617 | <code>                    MATE&#95;SCORE - 1</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 618 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 619 | <code>                    0</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 620 | <code>                };</code> | Close the preceding block, expression, call, or collection. |
+| 621 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 622 | <code>            best = best.max(lowest);</code> | Update the named state using the expression and assignment operator shown. |
+| 623 | <code>            scored.push((mv, lowest));</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 624 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 625 | <code>        let mut failures = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 626 | <code>        for (mv, score) in scored {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 627 | <code>            if best - score &gt; ONE&#95;MOVE&#95;MARGIN {</code> | Test the condition and execute this branch only when it matches. |
+| 628 | <code>                failures.push(mv);</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 629 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 630 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 631 | <code>        failures</code> | Evaluate or continue this expression in one&#95;move&#95;scores(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 632 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 633 | <code></code> | Blank line separating related declarations or steps. |
+| 634 | <code>    /// Return true for the fifty-move rule or a repeated position.</code> | Source explanation: Return true for the fifty-move rule or a repeated position. |
+| 635 | <code>    #&#91;inline(always)&#93;</code> | Compiler attribute controlling the following declaration. |
+| 636 | <code>    fn is&#95;draw(&amp;self, position: &amp;Position) -&gt; bool {</code> | Declare is&#95;draw(); its parameters and return type define the interface. |
+| 637 | <code>        if position.halfmove &gt;= 100 {</code> | Test the condition and execute this branch only when it matches. |
+| 638 | <code>            return true;</code> | Leave the current function with the displayed result. |
+| 639 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 640 | <code>        // The slice history&#91;len - halfmove:&#93; of Remus5, where a negative start counts</code> | Source explanation: The slice history&#91;len - halfmove:&#93; of Remus5, where a negative start counts |
+| 641 | <code>        // back from the end of the list</code> | Source explanation: back from the end of the list |
+| 642 | <code>        let length = self.history.len() as i64;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 643 | <code>        let mut start = length - i64::from(position.halfmove);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 644 | <code>        if start &lt; 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 645 | <code>            start = (length + start).max(0);</code> | Update the named state using the expression and assignment operator shown. |
+| 646 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 647 | <code>        self.history&#91;start as usize..&#93;.contains(&amp;position.key)</code> | Evaluate or continue this expression in is&#95;draw(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 648 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 649 | <code></code> | Blank line separating related declarations or steps. |
+| 650 | <code>    /// Return the score for the side to move, searching depth moves ahead.</code> | Source explanation: Return the score for the side to move, searching depth moves ahead. |
+| 651 | <code>    fn alpha&#95;beta(</code> | Declare alpha&#95;beta(); its parameters and return type define the interface. |
+| 652 | <code>        &amp;mut self,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 653 | <code>        position: &amp;Position,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 654 | <code>        mut depth: i32,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 655 | <code>        ply: usize,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 656 | <code>        mut alpha: i32,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 657 | <code>        beta: i32,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 658 | <code>        can&#95;null: bool,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 659 | <code>    ) -&gt; Result&lt;i32, SearchTimeout&gt; {</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 660 | <code>        self.count&#95;node()?;</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 661 | <code>        let white = position.white;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 662 | <code>        let key = position.key;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 663 | <code>        let check = in&#95;check(position, white);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 664 | <code>        if ply &gt; 0 &amp;&amp; self.is&#95;draw(position) {</code> | Test the condition and execute this branch only when it matches. |
+| 665 | <code>            if check &amp;&amp; !has&#95;legal&#95;move(position, true) {</code> | Test the condition and execute this branch only when it matches. |
+| 666 | <code>                return Ok(-(MATE&#95;SCORE - ply as i32));</code> | Leave the current function with the displayed result. |
+| 667 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 668 | <code>            return Ok(0);</code> | Leave the current function with the displayed result. |
+| 669 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 670 | <code>        if ply &gt;= MAX&#95;PLY {</code> | Test the condition and execute this branch only when it matches. |
+| 671 | <code>            return self.quiescence(position, alpha, beta, ply);</code> | Leave the current function with the displayed result. |
+| 672 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 673 | <code>        if check {</code> | Test the condition and execute this branch only when it matches. |
+| 674 | <code>            depth += 1; // Never stop the search in check</code> | Update the named state using the expression and assignment operator shown. |
+| 675 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 676 | <code>        if depth &lt;= 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 677 | <code>            return self.quiescence(position, alpha, beta, ply);</code> | Leave the current function with the displayed result. |
+| 678 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 679 | <code>        let mut first = NO&#95;MOVE;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 680 | <code>        self.metrics.probes += 1;</code> | Update the named state using the expression and assignment operator shown. |
+| 681 | <code>        if let Some(stored) = self.table.probe(key, ply as i32) {</code> | Test the condition and execute this branch only when it matches. |
+| 682 | <code>            self.metrics.hits += 1;</code> | Update the named state using the expression and assignment operator shown. |
+| 683 | <code>            first = stored.mv;</code> | Update the named state using the expression and assignment operator shown. |
+| 684 | <code>            if ply &gt; 0</code> | Test the condition and execute this branch only when it matches. |
+| 685 | <code>                &amp;&amp; stored.depth &gt;= depth</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 686 | <code>                &amp;&amp; (stored.bound == EXACT</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 687 | <code>                    &#124;&#124; (stored.bound == LOWER &amp;&amp; stored.score &gt;= beta)</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 688 | <code>                    &#124;&#124; (stored.bound == UPPER &amp;&amp; stored.score &lt;= alpha))</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 689 | <code>            {</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 690 | <code>                self.metrics.cutoffs += 1;</code> | Update the named state using the expression and assignment operator shown. |
+| 691 | <code>                return Ok(stored.score);</code> | Leave the current function with the displayed result. |
+| 692 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 693 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 694 | <code>        if ply == 0 &amp;&amp; self.root&#95;first != NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
+| 695 | <code>            first = self.root&#95;first;</code> | Update the named state using the expression and assignment operator shown. |
+| 696 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 697 | <code>        // Only two tests read the score, both out of check: null move at depth 3 and</code> | Source explanation: Only two tests read the score, both out of check: null move at depth 3 and |
+| 698 | <code>        // up, and futility at depth 1. Every other node skips the evaluation.</code> | Source explanation: up, and futility at depth 1. Every other node skips the evaluation. |
+| 699 | <code>        let needs&#95;score = !check &amp;&amp; (depth == 1 &#124;&#124; (depth &gt;= 3 &amp;&amp; can&#95;null &amp;&amp; ply &gt; 0));</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 700 | <code>        let static&#95;score = if needs&#95;score { evaluate(position) } else { 0 };</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 701 | <code>        // Null move: let the opponent move twice. If the side to move still stands above</code> | Source explanation: Null move: let the opponent move twice. If the side to move still stands above |
+| 702 | <code>        // beta with a shallower search, its real moves will too.</code> | Source explanation: beta with a shallower search, its real moves will too. |
+| 703 | <code>        if can&#95;null</code> | Test the condition and execute this branch only when it matches. |
+| 704 | <code>            &amp;&amp; !check</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 705 | <code>            &amp;&amp; ply &gt; 0</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 706 | <code>            &amp;&amp; depth &gt;= 3</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 707 | <code>            &amp;&amp; static&#95;score &gt;= beta</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 708 | <code>            &amp;&amp; has&#95;pieces(position)</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 709 | <code>            &amp;&amp; has&#95;legal&#95;move(position, false)</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 710 | <code>        {</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 711 | <code>            let null = make&#95;null&#95;move(position);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 712 | <code>            self.table.prefetch(null.key);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 713 | <code>            self.history.push(key);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 714 | <code>            let result = self.alpha&#95;beta(&amp;null, depth - 3, ply + 1, -beta, -beta + 1, false);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 715 | <code>            self.history.pop();</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 716 | <code>            if -result? &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
+| 717 | <code>                return Ok(beta);</code> | Leave the current function with the displayed result. |
+| 718 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 719 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 720 | <code>        self.history.push(key);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 721 | <code>        let original&#95;alpha = alpha;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 722 | <code>        let mut best&#95;score = -MATE&#95;SCORE - 1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 723 | <code>        let mut best = NO&#95;MOVE;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 724 | <code>        let mut legal&#95;count = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 725 | <code>        let mut entries = EntryList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 726 | <code>        ordered&#95;moves(</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 727 | <code>            position,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 728 | <code>            first,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 729 | <code>            self.killers&#91;ply&#93;,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 730 | <code>            &amp;self.quiet&#95;history&#91;usize::from(!white)&#93;,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 731 | <code>            &amp;mut entries,</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 732 | <code>        );</code> | Close the preceding block, expression, call, or collection. |
+| 733 | <code>        let moves = entries.as&#95;mut&#95;slice();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 734 | <code>        for index in 0..moves.len() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 735 | <code>            place&#95;next(moves, index);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 736 | <code>            let mv = entry&#95;move(moves&#91;index&#93;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 737 | <code>            if ply == 0 &amp;&amp; self.excluded.contains(&amp;mv) {</code> | Test the condition and execute this branch only when it matches. |
+| 738 | <code>                continue; // A better root move: this search ranks the moves below it</code> | Skip the rest of this iteration and advance the loop. |
+| 739 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 740 | <code>            let mut child = &#42;position;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 741 | <code>            play&#95;move(&amp;mut child, mv);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 742 | <code>            if depth &gt; 1 {</code> | Test the condition and execute this branch only when it matches. |
+| 743 | <code>                // The child looks itself up in the table; at depth 1 it goes straight</code> | Source explanation: The child looks itself up in the table; at depth 1 it goes straight |
+| 744 | <code>                // to quiescence, which does not</code> | Source explanation: to quiescence, which does not |
+| 745 | <code>                self.table.prefetch(child.key);</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 746 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 747 | <code>            if in&#95;check(&amp;child, white) {</code> | Test the condition and execute this branch only when it matches. |
+| 748 | <code>                continue; // Illegal: it leaves the king attacked</code> | Skip the rest of this iteration and advance the loop. |
+| 749 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 750 | <code>            legal&#95;count += 1;</code> | Update the named state using the expression and assignment operator shown. |
+| 751 | <code>            let quiet = captured&#95;kind(position, mv) == EMPTY &amp;&amp; move&#95;promotion(mv) == 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 752 | <code>            let calm = quiet &amp;&amp; !check &amp;&amp; !in&#95;check(&amp;child, !white);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 753 | <code>            // Futility: one move from the leaves, a quiet move cannot lift a position far</code> | Source explanation: Futility: one move from the leaves, a quiet move cannot lift a position far |
+| 754 | <code>            // below alpha</code> | Source explanation: below alpha |
+| 755 | <code>            if depth == 1 &amp;&amp; calm &amp;&amp; legal&#95;count &gt; 1 &amp;&amp; static&#95;score + FUTILITY&#95;MARGIN &lt;= alpha {</code> | Test the condition and execute this branch only when it matches. |
+| 756 | <code>                continue;</code> | Skip the rest of this iteration and advance the loop. |
 | 757 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 758 | <code>            if score &gt; best&#95;score {</code> | Test the condition and execute this branch only when it matches. |
-| 759 | <code>                best&#95;score = score;</code> | Update the named state using the expression and assignment operator shown. |
-| 760 | <code>                best = mv;</code> | Update the named state using the expression and assignment operator shown. |
-| 761 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 762 | <code>            if score &gt; alpha {</code> | Test the condition and execute this branch only when it matches. |
-| 763 | <code>                alpha = score;</code> | Update the named state using the expression and assignment operator shown. |
-| 764 | <code>                if ply == 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 765 | <code>                    self.best&#95;move = mv;</code> | Update the named state using the expression and assignment operator shown. |
-| 766 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 767 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 768 | <code>            if score &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
-| 769 | <code>                if quiet {</code> | Test the condition and execute this branch only when it matches. |
-| 770 | <code>                    let entry = &amp;mut self.quiet&#95;history&#91;usize::from(!white)&#93;&#91;move&#95;start(mv)&#93;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 771 | <code>                        &#91;move&#95;target(mv)&#93;;</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 772 | <code>                    &#42;entry = HISTORY&#95;LIMIT.min(&#42;entry + depth &#42; depth);</code> | Update the named state using the expression and assignment operator shown. |
-| 773 | <code>                    if self.killers&#91;ply&#93;&#91;0&#93; != mv {</code> | Test the condition and execute this branch only when it matches. |
-| 774 | <code>                        self.killers&#91;ply&#93; = &#91;mv, self.killers&#91;ply&#93;&#91;0&#93;&#93;;</code> | Update the named state using the expression and assignment operator shown. |
-| 775 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 776 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 777 | <code>                break;</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 778 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 779 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 780 | <code>        self.history.pop();</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 781 | <code>        if legal&#95;count == 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 782 | <code>            // Checkmate, worse the sooner it comes, or stalemate</code> | Source explanation: Checkmate, worse the sooner it comes, or stalemate |
-| 783 | <code>            return Ok(if check { -(MATE&#95;SCORE - ply as i32) } else { 0 });</code> | Leave the current function with the displayed result. |
-| 784 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 785 | <code>        let mut bound = EXACT;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 786 | <code>        if best&#95;score &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
-| 787 | <code>            bound = LOWER;</code> | Update the named state using the expression and assignment operator shown. |
-| 788 | <code>        } else if best&#95;score &lt;= original&#95;alpha {</code> | Test the condition and execute this branch only when it matches. |
-| 789 | <code>            bound = UPPER;</code> | Update the named state using the expression and assignment operator shown. |
-| 790 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 791 | <code>        self.metrics.stores += 1;</code> | Update the named state using the expression and assignment operator shown. |
-| 792 | <code>        self.metrics.replacements += u64::from(</code> | Update the named state using the expression and assignment operator shown. |
-| 793 | <code>            self.table</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 794 | <code>                .store(key, depth, best&#95;score, bound, best, ply as i32),</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 795 | <code>        );</code> | Close the preceding block, expression, call, or collection. |
-| 796 | <code>        Ok(best&#95;score)</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 797 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 798 | <code></code> | Blank line separating related declarations or steps. |
-| 799 | <code>    /// Return the line of best play that the table holds, as UCI text.</code> | Source explanation: Return the line of best play that the table holds, as UCI text. |
-| 800 | <code>    fn principal&#95;variation(&amp;self, position: &amp;Position, depth: i32) -&gt; String {</code> | Declare principal&#95;variation(); its parameters and return type define the interface. |
-| 801 | <code>        let mut line = String::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 802 | <code>        let mut current = &#42;position;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 803 | <code>        for &#95; in 0..depth {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 804 | <code>            let Some(stored) = self.table.probe(current.key, 0) else {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 805 | <code>                break;</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 806 | <code>            };</code> | Close the preceding block, expression, call, or collection. |
-| 807 | <code>            if stored.mv == NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
-| 808 | <code>                break;</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 809 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 810 | <code>            line.push(&#x27; &#x27;);</code> | Evaluate or continue this expression in principal&#95;variation(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 811 | <code>            line.push&#95;str(&amp;move&#95;text(stored.mv));</code> | Evaluate or continue this expression in principal&#95;variation(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 812 | <code>            current = make&#95;move(&amp;current, stored.mv);</code> | Update the named state using the expression and assignment operator shown. |
-| 813 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 814 | <code>        line</code> | Evaluate or continue this expression in principal&#95;variation(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 815 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 816 | <code></code> | Blank line separating related declarations or steps. |
-| 817 | <code>    /// Return a legal cached reply after the selected move.</code> | Source explanation: Return a legal cached reply after the selected move. |
-| 818 | <code>    pub fn ponder&#95;reply(&amp;self, position: &amp;Position, mv: Move) -&gt; Move {</code> | Declare ponder&#95;reply(); its parameters and return type define the interface. |
-| 819 | <code>        let child = make&#95;move(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 820 | <code>        if let Some(stored) = self.table.probe(child.key, 0) {</code> | Test the condition and execute this branch only when it matches. |
-| 821 | <code>            let mut moves = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 822 | <code>            generate&#95;moves(&amp;child, &amp;mut moves);</code> | Evaluate or continue this expression in ponder&#95;reply(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 823 | <code>            for &amp;mut reply in moves.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 824 | <code>                if reply == stored.mv &amp;&amp; !in&#95;check(&amp;make&#95;move(&amp;child, reply), child.white) {</code> | Test the condition and execute this branch only when it matches. |
-| 825 | <code>                    return reply;</code> | Leave the current function with the displayed result. |
-| 826 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 827 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 828 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 829 | <code>        NO&#95;MOVE</code> | Evaluate or continue this expression in ponder&#95;reply(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 830 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 831 | <code></code> | Blank line separating related declarations or steps. |
-| 832 | <code>    /// Search one move deeper at a time and return the best move, or NO&#95;MOVE when there</code> | Source explanation: Search one move deeper at a time and return the best move, or NO&#95;MOVE when there |
-| 833 | <code>    /// is no legal move. The search plans to use seconds, takes longer when the best</code> | Source explanation: is no legal move. The search plans to use seconds, takes longer when the best |
-| 834 | <code>    /// move keeps changing, and never runs past longest. A depth limit replaces the</code> | Source explanation: move keeps changing, and never runs past longest. A depth limit replaces the |
-| 835 | <code>    /// clock, for the workshop designer&#x27;s checks.</code> | Source explanation: clock, for the workshop designer&#x27;s checks. |
-| 836 | <code>    pub fn think(</code> | Declare think(); its parameters and return type define the interface. |
-| 837 | <code>        &amp;mut self,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 838 | <code>        position: &amp;Position,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 839 | <code>        game&#95;history: &amp;&#91;u64&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 840 | <code>        mut seconds: f64,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 841 | <code>        longest: f64,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 842 | <code>        depth&#95;limit: Option&lt;i32&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
-| 843 | <code>    ) -&gt; Move {</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 844 | <code>        let native&#95;started = Instant::now();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 845 | <code>        self.metrics = TableMetrics::default();</code> | Update the named state using the expression and assignment operator shown. |
-| 846 | <code>        self.nodes = 0;</code> | Update the named state using the expression and assignment operator shown. |
-| 847 | <code>        self.best&#95;move = NO&#95;MOVE;</code> | Update the named state using the expression and assignment operator shown. |
-| 848 | <code>        // Recent cutoffs matter more than those from earlier moves of the game.</code> | Source explanation: Recent cutoffs matter more than those from earlier moves of the game. |
-| 849 | <code>        for side in &amp;mut self.quiet&#95;history {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 850 | <code>            for row in side {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 851 | <code>                for entry in row {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 852 | <code>                    &#42;entry /= 2;</code> | Update the named state using the expression and assignment operator shown. |
-| 853 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 854 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 855 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 856 | <code>        self.table.new&#95;search();</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 857 | <code>        // The legal moves: a position with fewer than five ranks all of them</code> | Source explanation: The legal moves: a position with fewer than five ranks all of them |
-| 858 | <code>        let mut legal: Vec&lt;Move&gt; = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 859 | <code>        let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 860 | <code>        generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 861 | <code>        for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 862 | <code>            if !in&#95;check(&amp;make&#95;move(position, mv), position.white) {</code> | Test the condition and execute this branch only when it matches. |
-| 863 | <code>                legal.push(mv);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 864 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 865 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 866 | <code>        let ranks = self.choice.min(legal.len()).max(1);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 867 | <code>        // The best move may fail the one-move check: a deep search can find a sound</code> | Source explanation: The best move may fail the one-move check: a deep search can find a sound |
-| 868 | <code>        // sacrifice. Only the lesser moves must pass it.</code> | Source explanation: sacrifice. Only the lesser moves must pass it. |
-| 869 | <code>        let mut failures = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 870 | <code>        if ranks &gt; 1 {</code> | Test the condition and execute this branch only when it matches. |
-| 871 | <code>            failures = self.one&#95;move&#95;failures(position, game&#95;history);</code> | Update the named state using the expression and assignment operator shown. |
-| 872 | <code>            if self.report&#95;choice {</code> | Test the condition and execute this branch only when it matches. |
-| 873 | <code>                // The designer&#x27;s check reads this line to learn which moves failed</code> | Source explanation: The designer&#x27;s check reads this line to learn which moves failed |
-| 874 | <code>                let mut text = String::from(&quot;info string one-move failures:&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 875 | <code>                for &amp;mv in &amp;failures {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 876 | <code>                    text.push(&#x27; &#x27;);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 877 | <code>                    text.push&#95;str(&amp;move&#95;text(mv));</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 878 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 879 | <code>                println!(&quot;{text}&quot;);</code> | Format and send text to the output destination shown. |
-| 880 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 881 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 882 | <code>        // A turn with a choice holds a plan and draws its kind after a few depths.</code> | Source explanation: A turn with a choice holds a plan and draws its kind after a few depths. |
-| 883 | <code>        // A ponder search ranks one move, so it plans nothing.</code> | Source explanation: A ponder search ranks one move, so it plans nothing. |
-| 884 | <code>        let planning = ranks &gt; 1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 885 | <code>        let mut kind = Kind::Undecided;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 886 | <code>        let mut choice&#95;report = String::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 887 | <code>        // The legal moves that the plan in hand has no use for</code> | Source explanation: The legal moves that the plan in hand has no use for |
-| 888 | <code>        let mut off&#95;plan: Vec&lt;Move&gt; = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 889 | <code>        if planning {</code> | Test the condition and execute this branch only when it matches. |
-| 890 | <code>            self.update&#95;plan(position);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 891 | <code>            if self.report&#95;choice {</code> | Test the condition and execute this branch only when it matches. |
-| 892 | <code>                println!(&quot;info string plan {}&quot;, self.plan&#95;name());</code> | Format and send text to the output destination shown. |
-| 893 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 894 | <code>            if let Some(plan) = self.plan {</code> | Test the condition and execute this branch only when it matches. |
-| 895 | <code>                for &amp;mv in &amp;legal {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 896 | <code>                    if plan&#95;score(plan, position, mv) == 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 897 | <code>                        off&#95;plan.push(mv);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 898 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 899 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 900 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 901 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 902 | <code>        // The move and score of each rank at the last completed depth</code> | Source explanation: The move and score of each rank at the last completed depth |
-| 903 | <code>        let mut picks = &#91;NO&#95;MOVE; CANDIDATES&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 904 | <code>        let mut scores = &#91;0; CANDIDATES&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 905 | <code>        let mut score: i32;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 906 | <code>        let mut completed&#95;move = NO&#95;MOVE;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 907 | <code>        let mut stdout = std::io::stdout();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 908 | <code>        &#x27;deepening: for depth in 1..=MAX&#95;DEPTH {</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 909 | <code>            if self.control.poll(self.nodes) {</code> | Test the condition and execute this branch only when it matches. |
-| 910 | <code>                break;</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 911 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 912 | <code>            let previous = completed&#95;move;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 913 | <code>            let previous&#95;best = picks&#91;0&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 914 | <code>            // Search once per rank. The first search finds the best move; each later</code> | Source explanation: Search once per rank. The first search finds the best move; each later |
-| 915 | <code>            // search skips the moves already ranked and finds the best of the rest.</code> | Source explanation: search skips the moves already ranked and finds the best of the rest. |
-| 916 | <code>            self.excluded.clear();</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 917 | <code>            let mut chosen = 0; // The lowest rank close enough to the best move</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 918 | <code>            for rank in 0..ranks {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 919 | <code>                if rank == 1 {</code> | Test the condition and execute this branch only when it matches. |
-| 920 | <code>                    self.excluded.extend&#95;from&#95;slice(&amp;failures);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 921 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 922 | <code>                if planning &amp;&amp; rank == CANDIDATES - PLAN&#95;SLOTS {</code> | Test the condition and execute this branch only when it matches. |
-| 923 | <code>                    // The last ranks hold the best moves that serve the plan</code> | Source explanation: The last ranks hold the best moves that serve the plan |
-| 924 | <code>                    self.excluded.extend&#95;from&#95;slice(&amp;off&#95;plan);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 925 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 926 | <code>                if rank &gt; 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 927 | <code>                    // Stop when the best move and the failed moves leave nothing to rank</code> | Source explanation: Stop when the best move and the failed moves leave nothing to rank |
-| 928 | <code>                    let mut remaining = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 929 | <code>                    for mv in &amp;legal {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 930 | <code>                        if !self.excluded.contains(mv) {</code> | Test the condition and execute this branch only when it matches. |
-| 931 | <code>                            remaining = true;</code> | Update the named state using the expression and assignment operator shown. |
-| 932 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
-| 933 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 934 | <code>                    if !remaining {</code> | Test the condition and execute this branch only when it matches. |
-| 935 | <code>                        break;</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 936 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 937 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 938 | <code>                let (mut alpha, mut beta) = (-MATE&#95;SCORE - 1, MATE&#95;SCORE + 1);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 939 | <code>                if depth &gt;= 4 {</code> | Test the condition and execute this branch only when it matches. |
-| 940 | <code>                    alpha = scores&#91;rank&#93; - ASPIRATION&#95;WINDOW;</code> | Update the named state using the expression and assignment operator shown. |
-| 941 | <code>                    beta = scores&#91;rank&#93; + ASPIRATION&#95;WINDOW;</code> | Update the named state using the expression and assignment operator shown. |
-| 942 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 943 | <code>                self.root&#95;first = picks&#91;rank&#93;;</code> | Update the named state using the expression and assignment operator shown. |
-| 944 | <code>                self.best&#95;move = NO&#95;MOVE;</code> | Update the named state using the expression and assignment operator shown. |
-| 945 | <code>                loop {</code> | Repeat until an explicit break, return, or other control transfer ends the loop. |
-| 946 | <code>                    self.history.clear();</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 947 | <code>                    self.history.extend&#95;from&#95;slice(game&#95;history);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 948 | <code>                    match self.alpha&#95;beta(position, depth, 0, alpha, beta, true) {</code> | Select an arm by matching the expression against the listed patterns. |
-| 949 | <code>                        Ok(found) =&gt; score = found,</code> | Handle this matching pattern with the expression or block on its right. |
-| 950 | <code>                        Err(SearchTimeout) =&gt; break &#x27;deepening,</code> | Handle this matching pattern with the expression or block on its right. |
-| 951 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 952 | <code>                    // Outside the window: search again with that side open</code> | Source explanation: Outside the window: search again with that side open |
-| 953 | <code>                    if score &lt;= alpha {</code> | Test the condition and execute this branch only when it matches. |
-| 954 | <code>                        alpha = -MATE&#95;SCORE - 1;</code> | Update the named state using the expression and assignment operator shown. |
-| 955 | <code>                    } else if score &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
-| 956 | <code>                        beta = MATE&#95;SCORE + 1;</code> | Update the named state using the expression and assignment operator shown. |
-| 957 | <code>                    } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 958 | <code>                        break;</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 959 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 960 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 961 | <code>                if self.best&#95;move == NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
-| 962 | <code>                    break &#x27;deepening; // No legal move</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 963 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 964 | <code>                picks&#91;rank&#93; = self.best&#95;move;</code> | Update the named state using the expression and assignment operator shown. |
-| 965 | <code>                scores&#91;rank&#93; = score;</code> | Update the named state using the expression and assignment operator shown. |
-| 966 | <code>                self.excluded.push(self.best&#95;move);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 967 | <code>                if rank == 0 {</code> | Test the condition and execute this branch only when it matches. |
-| 968 | <code>                    // A best move that takes back on the square where the opponent</code> | Source explanation: A best move that takes back on the square where the opponent |
-| 969 | <code>                    // just captured is played, with no lesser move considered</code> | Source explanation: just captured is played, with no lesser move considered |
-| 970 | <code>                    if self.retake&#95;square == Some(move&#95;target(self.best&#95;move)) {</code> | Test the condition and execute this branch only when it matches. |
-| 971 | <code>                        break;</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 972 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 973 | <code>                } else if scores&#91;0&#93; - score &gt; CLOSE&#95;MARGIN {</code> | Test the condition and execute this branch only when it matches. |
-| 974 | <code>                    break; // Too far below the best move: this rank and the rest lose</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 975 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
-| 976 | <code>                    chosen = rank;</code> | Update the named state using the expression and assignment operator shown. |
-| 977 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 978 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 979 | <code>            let mut decided = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 980 | <code>            if planning {</code> | Test the condition and execute this branch only when it matches. |
-| 981 | <code>                let count = chosen + 1; // The best move and the lesser candidates</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 982 | <code>                if kind == Kind::Undecided &amp;&amp; depth &gt;= DECIDE&#95;DEPTH {</code> | Test the condition and execute this branch only when it matches. |
-| 983 | <code>                    decided = true;</code> | Update the named state using the expression and assignment operator shown. |
-| 984 | <code>                    let mut near = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 985 | <code>                    for index in 0..count {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 986 | <code>                        if scores&#91;0&#93; - scores&#91;index&#93; &lt;= NEAR&#95;MARGIN {</code> | Test the condition and execute this branch only when it matches. |
-| 987 | <code>                            near += 1;</code> | Update the named state using the expression and assignment operator shown. |
-| 988 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
-| 989 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 990 | <code>                    // Hard: several moves score alike, or the best move just changed</code> | Source explanation: Hard: several moves score alike, or the best move just changed |
-| 991 | <code>                    let hard = near &gt;= 3 &#124;&#124; picks&#91;0&#93; != previous&#95;best;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 992 | <code>                    kind = self.draw&#95;kind(count, hard);</code> | Update the named state using the expression and assignment operator shown. |
-| 993 | <code>                    // An obvious move takes at most a second and a half, a sound</code> | Source explanation: An obvious move takes at most a second and a half, a sound |
-| 994 | <code>                    // move a tenth to a half of the planned time, and a lesser move</code> | Source explanation: move a tenth to a half of the planned time, and a lesser move |
-| 995 | <code>                    // about the whole of it.</code> | Source explanation: about the whole of it. |
-| 996 | <code>                    let target = match kind {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 997 | <code>                        Kind::Obvious =&gt; (seconds &#42; 0.1).min(1.5),</code> | Handle this matching pattern with the expression or block on its right. |
-| 998 | <code>                        Kind::Lesser =&gt; seconds &#42; self.uniform(0.8, 1.1),</code> | Handle this matching pattern with the expression or block on its right. |
-| 999 | <code>                        &#95; =&gt; seconds &#42; self.uniform(0.1, 0.5),</code> | Handle this matching pattern with the expression or block on its right. |
-| 1000 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 1001 | <code>                    .min(longest);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1002 | <code>                    // The search ends after the first depth completed past 80% of</code> | Source explanation: The search ends after the first depth completed past 80% of |
-| 1003 | <code>                    // the target, and in the middle of a depth at the target itself</code> | Source explanation: the target, and in the middle of a depth at the target itself |
-| 1004 | <code>                    seconds = target &#42; 1.6;</code> | Update the named state using the expression and assignment operator shown. |
-| 1005 | <code>                    if depth&#95;limit.is&#95;none() {</code> | Test the condition and execute this branch only when it matches. |
-| 1006 | <code>                        self.control.shorten(target);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1007 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 1008 | <code>                    let difficulty = if hard { &quot;hard&quot; } else { &quot;easy&quot; };</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 1009 | <code>                    if self.report&#95;choice {</code> | Test the condition and execute this branch only when it matches. |
-| 1010 | <code>                        println!(&quot;info string kind {} {difficulty}&quot;, kind&#95;name(kind));</code> | Format and send text to the output destination shown. |
-| 1011 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 1012 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 1013 | <code>                chosen = self.choose(position, &amp;picks, &amp;scores, count, kind);</code> | Update the named state using the expression and assignment operator shown. |
-| 1014 | <code>                // The designer&#x27;s check reads this line: each candidate with its</code> | Source explanation: The designer&#x27;s check reads this line: each candidate with its |
-| 1015 | <code>                // search score and its plan score</code> | Source explanation: search score and its plan score |
-| 1016 | <code>                choice&#95;report = format!(</code> | Update the named state using the expression and assignment operator shown. |
-| 1017 | <code>                    &quot;info string choice kind={} plan={} played={} candidates=&quot;,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1018 | <code>                    kind&#95;name(kind),</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1019 | <code>                    self.plan&#95;name(),</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1020 | <code>                    move&#95;text(picks&#91;chosen&#93;)</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1021 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
-| 1022 | <code>                for index in 0..count {</code> | Visit the items in the displayed iterator, binding each item for this block. |
-| 1023 | <code>                    let mut fit = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 1024 | <code>                    if let Some(plan) = self.plan {</code> | Test the condition and execute this branch only when it matches. |
-| 1025 | <code>                        fit = plan&#95;score(plan, position, picks&#91;index&#93;);</code> | Update the named state using the expression and assignment operator shown. |
-| 1026 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
-| 1027 | <code>                    choice&#95;report.push&#95;str(&amp;format!(</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1028 | <code>                        &quot;{}/{}/{fit} &quot;,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1029 | <code>                        move&#95;text(picks&#91;index&#93;),</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1030 | <code>                        scores&#91;index&#93;</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1031 | <code>                    ));</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1032 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
-| 1033 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 1034 | <code>            completed&#95;move = picks&#91;chosen&#93;;</code> | Update the named state using the expression and assignment operator shown. |
-| 1035 | <code>            score = scores&#91;chosen&#93;;</code> | Update the named state using the expression and assignment operator shown. |
-| 1036 | <code>            self.best&#95;move = completed&#95;move;</code> | Update the named state using the expression and assignment operator shown. |
-| 1037 | <code>            // The table&#x27;s root entry belongs to the last rank searched, so the line</code> | Source explanation: The table&#x27;s root entry belongs to the last rank searched, so the line |
-| 1038 | <code>            // starts with the chosen move and follows the table from there</code> | Source explanation: starts with the chosen move and follows the table from there |
-| 1039 | <code>            let child = make&#95;move(position, completed&#95;move);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 1040 | <code>            let line = format!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 1041 | <code>                &quot; {}{}&quot;,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1042 | <code>                move&#95;text(completed&#95;move),</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1043 | <code>                self.principal&#95;variation(&amp;child, depth - 1)</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1044 | <code>            );</code> | Close the preceding block, expression, call, or collection. |
-| 1045 | <code>            let info = format!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 1046 | <code>                &quot;info depth {depth} score cp {score} nodes {} pv{line}&quot;,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1047 | <code>                self.nodes</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1048 | <code>            );</code> | Close the preceding block, expression, call, or collection. |
-| 1049 | <code>            let &#95; = writeln!(stdout, &quot;{info}&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 1050 | <code>            let &#95; = stdout.flush();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 1051 | <code>            // A best move that changes needs more time to settle</code> | Source explanation: A best move that changes needs more time to settle |
-| 1052 | <code>            // The draw of the turn&#x27;s kind changes the choice without any new doubt</code> | Source explanation: The draw of the turn&#x27;s kind changes the choice without any new doubt |
-| 1053 | <code>            let changed = previous != NO&#95;MOVE &amp;&amp; completed&#95;move != previous &amp;&amp; !decided;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 1054 | <code>            // A turn with a choice keeps the time its kind planned</code> | Source explanation: A turn with a choice keeps the time its kind planned |
-| 1055 | <code>            if changed &amp;&amp; !planning {</code> | Test the condition and execute this branch only when it matches. |
-| 1056 | <code>                seconds = (seconds &#42; 1.5).min(longest);</code> | Update the named state using the expression and assignment operator shown. |
-| 1057 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 1058 | <code>            self.control.completed(depth, seconds / 2.0, score, changed);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1059 | <code>            self.control.log&#95;search(&amp;info);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1060 | <code>            if score.abs() &gt; MATE&#95;SCORE - 100 {</code> | Test the condition and execute this branch only when it matches. |
-| 1061 | <code>                break;</code> | Leave the selected loop, with a value where the expression supplies one. |
-| 1062 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 1063 | <code>            match depth&#95;limit {</code> | Select an arm by matching the expression against the listed patterns. |
-| 1064 | <code>                Some(limit) if depth &gt;= limit =&gt; break,</code> | Handle this matching pattern with the expression or block on its right. |
-| 1065 | <code>                None if self.control.soft&#95;finished(seconds / 2.0) =&gt; break,</code> | Handle this matching pattern with the expression or block on its right. |
-| 1066 | <code>                &#95; =&gt; {}</code> | Handle this matching pattern with the expression or block on its right. |
-| 1067 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
-| 1068 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 1069 | <code>        let native&#95;seconds = native&#95;started.elapsed().as&#95;secs&#95;f64();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 1070 | <code>        self.control.log&#95;search(&amp;format!(</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1071 | <code>            &quot;info string serial workers=1 nodes={} native&#95;ms={:.1} nps={:.0} hash&#95;mib={} {}&quot;,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1072 | <code>            self.nodes,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1073 | <code>            native&#95;seconds &#42; 1000.0,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1074 | <code>            self.nodes as f64 / native&#95;seconds.max(0.000&#95;001),</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1075 | <code>            self.table.size&#95;mib(),</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1076 | <code>            self.metrics</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1077 | <code>        ));</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1078 | <code>        self.control.nodes = self.nodes;</code> | Update the named state using the expression and assignment operator shown. |
-| 1079 | <code>        if self.report&#95;choice &amp;&amp; !choice&#95;report.is&#95;empty() {</code> | Test the condition and execute this branch only when it matches. |
-| 1080 | <code>            println!(&quot;{choice&#95;report}&quot;);</code> | Format and send text to the output destination shown. |
-| 1081 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 1082 | <code>        self.excluded.clear();</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1083 | <code>        self.root&#95;first = NO&#95;MOVE;</code> | Update the named state using the expression and assignment operator shown. |
-| 1084 | <code>        // Only a completed depth has ranked the moves, so an unfinished depth never</code> | Source explanation: Only a completed depth has ranked the moves, so an unfinished depth never |
-| 1085 | <code>        // replaces its choice</code> | Source explanation: replaces its choice |
-| 1086 | <code>        if completed&#95;move != NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
-| 1087 | <code>            self.best&#95;move = completed&#95;move;</code> | Update the named state using the expression and assignment operator shown. |
-| 1088 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
-| 1089 | <code>        self.best&#95;move</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 1090 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 1091 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 758 | <code>            let mut score;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 759 | <code>            if legal&#95;count == 1 {</code> | Test the condition and execute this branch only when it matches. |
+| 760 | <code>                score = -self.alpha&#95;beta(&amp;child, depth - 1, ply + 1, -beta, -alpha, true)?;</code> | Update the named state using the expression and assignment operator shown. |
+| 761 | <code>            } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 762 | <code>                // Late move reduction: a late quiet move gets one ply less</code> | Source explanation: Late move reduction: a late quiet move gets one ply less |
+| 763 | <code>                let reduce = depth &gt;= 3</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 764 | <code>                    &amp;&amp; legal&#95;count &gt; 3</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 765 | <code>                    &amp;&amp; calm</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 766 | <code>                    &amp;&amp; mv != self.killers&#91;ply&#93;&#91;0&#93;</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 767 | <code>                    &amp;&amp; mv != self.killers&#91;ply&#93;&#91;1&#93;;</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 768 | <code>                // Principal variation search: prove the move is no better than alpha with</code> | Source explanation: Principal variation search: prove the move is no better than alpha with |
+| 769 | <code>                // a null window, and search again if it is</code> | Source explanation: a null window, and search again if it is |
+| 770 | <code>                let reduced&#95;depth = depth - 1 - i32::from(reduce);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 771 | <code>                score =</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 772 | <code>                    -self.alpha&#95;beta(&amp;child, reduced&#95;depth, ply + 1, -alpha - 1, -alpha, true)?;</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 773 | <code>                if score &gt; alpha &amp;&amp; (reduce &#124;&#124; score &lt; beta) {</code> | Test the condition and execute this branch only when it matches. |
+| 774 | <code>                    score = -self.alpha&#95;beta(&amp;child, depth - 1, ply + 1, -beta, -alpha, true)?;</code> | Update the named state using the expression and assignment operator shown. |
+| 775 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 776 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 777 | <code>            if score &gt; best&#95;score {</code> | Test the condition and execute this branch only when it matches. |
+| 778 | <code>                best&#95;score = score;</code> | Update the named state using the expression and assignment operator shown. |
+| 779 | <code>                best = mv;</code> | Update the named state using the expression and assignment operator shown. |
+| 780 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 781 | <code>            if score &gt; alpha {</code> | Test the condition and execute this branch only when it matches. |
+| 782 | <code>                alpha = score;</code> | Update the named state using the expression and assignment operator shown. |
+| 783 | <code>                if ply == 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 784 | <code>                    self.best&#95;move = mv;</code> | Update the named state using the expression and assignment operator shown. |
+| 785 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 786 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 787 | <code>            if score &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
+| 788 | <code>                if quiet {</code> | Test the condition and execute this branch only when it matches. |
+| 789 | <code>                    let entry = &amp;mut self.quiet&#95;history&#91;usize::from(!white)&#93;&#91;move&#95;start(mv)&#93;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 790 | <code>                        &#91;move&#95;target(mv)&#93;;</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 791 | <code>                    &#42;entry = HISTORY&#95;LIMIT.min(&#42;entry + depth &#42; depth);</code> | Update the named state using the expression and assignment operator shown. |
+| 792 | <code>                    if self.killers&#91;ply&#93;&#91;0&#93; != mv {</code> | Test the condition and execute this branch only when it matches. |
+| 793 | <code>                        self.killers&#91;ply&#93; = &#91;mv, self.killers&#91;ply&#93;&#91;0&#93;&#93;;</code> | Update the named state using the expression and assignment operator shown. |
+| 794 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 795 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 796 | <code>                break;</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 797 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 798 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 799 | <code>        self.history.pop();</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 800 | <code>        if legal&#95;count == 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 801 | <code>            // Checkmate, worse the sooner it comes, or stalemate</code> | Source explanation: Checkmate, worse the sooner it comes, or stalemate |
+| 802 | <code>            return Ok(if check { -(MATE&#95;SCORE - ply as i32) } else { 0 });</code> | Leave the current function with the displayed result. |
+| 803 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 804 | <code>        let mut bound = EXACT;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 805 | <code>        if best&#95;score &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
+| 806 | <code>            bound = LOWER;</code> | Update the named state using the expression and assignment operator shown. |
+| 807 | <code>        } else if best&#95;score &lt;= original&#95;alpha {</code> | Test the condition and execute this branch only when it matches. |
+| 808 | <code>            bound = UPPER;</code> | Update the named state using the expression and assignment operator shown. |
+| 809 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 810 | <code>        self.metrics.stores += 1;</code> | Update the named state using the expression and assignment operator shown. |
+| 811 | <code>        self.metrics.replacements += u64::from(</code> | Update the named state using the expression and assignment operator shown. |
+| 812 | <code>            self.table</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 813 | <code>                .store(key, depth, best&#95;score, bound, best, ply as i32),</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 814 | <code>        );</code> | Close the preceding block, expression, call, or collection. |
+| 815 | <code>        Ok(best&#95;score)</code> | Evaluate or continue this expression in alpha&#95;beta(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 816 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 817 | <code></code> | Blank line separating related declarations or steps. |
+| 818 | <code>    /// Return the line of best play that the table holds, as UCI text.</code> | Source explanation: Return the line of best play that the table holds, as UCI text. |
+| 819 | <code>    fn principal&#95;variation(&amp;self, position: &amp;Position, depth: i32) -&gt; String {</code> | Declare principal&#95;variation(); its parameters and return type define the interface. |
+| 820 | <code>        let mut line = String::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 821 | <code>        let mut current = &#42;position;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 822 | <code>        for &#95; in 0..depth {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 823 | <code>            let Some(stored) = self.table.probe(current.key, 0) else {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 824 | <code>                break;</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 825 | <code>            };</code> | Close the preceding block, expression, call, or collection. |
+| 826 | <code>            if stored.mv == NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
+| 827 | <code>                break;</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 828 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 829 | <code>            line.push(&#x27; &#x27;);</code> | Evaluate or continue this expression in principal&#95;variation(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 830 | <code>            line.push&#95;str(&amp;move&#95;text(stored.mv));</code> | Evaluate or continue this expression in principal&#95;variation(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 831 | <code>            current = make&#95;move(&amp;current, stored.mv);</code> | Update the named state using the expression and assignment operator shown. |
+| 832 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 833 | <code>        line</code> | Evaluate or continue this expression in principal&#95;variation(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 834 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 835 | <code></code> | Blank line separating related declarations or steps. |
+| 836 | <code>    /// Return a legal cached reply after the selected move.</code> | Source explanation: Return a legal cached reply after the selected move. |
+| 837 | <code>    pub fn ponder&#95;reply(&amp;self, position: &amp;Position, mv: Move) -&gt; Move {</code> | Declare ponder&#95;reply(); its parameters and return type define the interface. |
+| 838 | <code>        let child = make&#95;move(position, mv);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 839 | <code>        if let Some(stored) = self.table.probe(child.key, 0) {</code> | Test the condition and execute this branch only when it matches. |
+| 840 | <code>            let mut moves = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 841 | <code>            generate&#95;moves(&amp;child, &amp;mut moves);</code> | Evaluate or continue this expression in ponder&#95;reply(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 842 | <code>            for &amp;mut reply in moves.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 843 | <code>                if reply == stored.mv &amp;&amp; !in&#95;check(&amp;make&#95;move(&amp;child, reply), child.white) {</code> | Test the condition and execute this branch only when it matches. |
+| 844 | <code>                    return reply;</code> | Leave the current function with the displayed result. |
+| 845 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 846 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 847 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 848 | <code>        NO&#95;MOVE</code> | Evaluate or continue this expression in ponder&#95;reply(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 849 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 850 | <code></code> | Blank line separating related declarations or steps. |
+| 851 | <code>    /// Search one move deeper at a time and return the best move, or NO&#95;MOVE when there</code> | Source explanation: Search one move deeper at a time and return the best move, or NO&#95;MOVE when there |
+| 852 | <code>    /// is no legal move. The search plans to use seconds, takes longer when the best</code> | Source explanation: is no legal move. The search plans to use seconds, takes longer when the best |
+| 853 | <code>    /// move keeps changing, and never runs past longest. A depth limit replaces the</code> | Source explanation: move keeps changing, and never runs past longest. A depth limit replaces the |
+| 854 | <code>    /// clock, for the workshop designer&#x27;s checks.</code> | Source explanation: clock, for the workshop designer&#x27;s checks. |
+| 855 | <code>    pub fn think(</code> | Declare think(); its parameters and return type define the interface. |
+| 856 | <code>        &amp;mut self,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 857 | <code>        position: &amp;Position,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 858 | <code>        game&#95;history: &amp;&#91;u64&#93;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 859 | <code>        mut seconds: f64,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 860 | <code>        longest: f64,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 861 | <code>        depth&#95;limit: Option&lt;i32&gt;,</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 862 | <code>    ) -&gt; Move {</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 863 | <code>        let native&#95;started = Instant::now();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 864 | <code>        self.metrics = TableMetrics::default();</code> | Update the named state using the expression and assignment operator shown. |
+| 865 | <code>        self.nodes = 0;</code> | Update the named state using the expression and assignment operator shown. |
+| 866 | <code>        self.best&#95;move = NO&#95;MOVE;</code> | Update the named state using the expression and assignment operator shown. |
+| 867 | <code>        // Recent cutoffs matter more than those from earlier moves of the game.</code> | Source explanation: Recent cutoffs matter more than those from earlier moves of the game. |
+| 868 | <code>        for side in &amp;mut self.quiet&#95;history {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 869 | <code>            for row in side {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 870 | <code>                for entry in row {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 871 | <code>                    &#42;entry /= 2;</code> | Update the named state using the expression and assignment operator shown. |
+| 872 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 873 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 874 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 875 | <code>        self.table.new&#95;search();</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 876 | <code>        // The legal moves: a position with fewer than five ranks all of them</code> | Source explanation: The legal moves: a position with fewer than five ranks all of them |
+| 877 | <code>        let mut legal: Vec&lt;Move&gt; = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 878 | <code>        let mut list = MoveList::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 879 | <code>        generate&#95;moves(position, &amp;mut list);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 880 | <code>        for &amp;mut mv in list.as&#95;mut&#95;slice() {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 881 | <code>            if !in&#95;check(&amp;make&#95;move(position, mv), position.white) {</code> | Test the condition and execute this branch only when it matches. |
+| 882 | <code>                legal.push(mv);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 883 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 884 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 885 | <code>        let mut ranks = self.choice.min(legal.len()).max(1);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 886 | <code>        if !self.use&#95;plans {</code> | Test the condition and execute this branch only when it matches. |
+| 887 | <code>            // Without plans no rank below the lesser rank is played, so none is searched</code> | Source explanation: Without plans no rank below the lesser rank is played, so none is searched |
+| 888 | <code>            ranks = ranks.min(self.lesser&#95;rank);</code> | Update the named state using the expression and assignment operator shown. |
+| 889 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 890 | <code>        // The best move may fail the one-move check: a deep search can find a sound</code> | Source explanation: The best move may fail the one-move check: a deep search can find a sound |
+| 891 | <code>        // sacrifice. Only the lesser moves must pass it.</code> | Source explanation: sacrifice. Only the lesser moves must pass it. |
+| 892 | <code>        let mut failures = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 893 | <code>        if self.one&#95;move&#95;check &amp;&amp; ranks &gt; 1 {</code> | Test the condition and execute this branch only when it matches. |
+| 894 | <code>            failures = self.one&#95;move&#95;failures(position, game&#95;history);</code> | Update the named state using the expression and assignment operator shown. |
+| 895 | <code>            if self.report&#95;choice {</code> | Test the condition and execute this branch only when it matches. |
+| 896 | <code>                // The designer&#x27;s check reads this line to learn which moves failed</code> | Source explanation: The designer&#x27;s check reads this line to learn which moves failed |
+| 897 | <code>                let mut text = String::from(&quot;info string one-move failures:&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 898 | <code>                for &amp;mv in &amp;failures {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 899 | <code>                    text.push(&#x27; &#x27;);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 900 | <code>                    text.push&#95;str(&amp;move&#95;text(mv));</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 901 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 902 | <code>                println!(&quot;{text}&quot;);</code> | Format and send text to the output destination shown. |
+| 903 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 904 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 905 | <code>        // A turn with a choice holds a plan and draws its kind after a few depths.</code> | Source explanation: A turn with a choice holds a plan and draws its kind after a few depths. |
+| 906 | <code>        // A ponder search ranks one move, so it plans nothing. With the UsePlans</code> | Source explanation: A ponder search ranks one move, so it plans nothing. With the UsePlans |
+| 907 | <code>        // option off, every turn plays the lowest rank close enough to the best move.</code> | Source explanation: option off, every turn plays the lowest rank close enough to the best move. |
+| 908 | <code>        let planning = self.use&#95;plans &amp;&amp; ranks &gt; 1;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 909 | <code>        if !self.use&#95;plans {</code> | Test the condition and execute this branch only when it matches. |
+| 910 | <code>            self.forget&#95;plan();</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 911 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 912 | <code>        let mut kind = Kind::Undecided;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 913 | <code>        let mut choice&#95;report = String::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 914 | <code>        // The legal moves that the plan in hand has no use for</code> | Source explanation: The legal moves that the plan in hand has no use for |
+| 915 | <code>        let mut off&#95;plan: Vec&lt;Move&gt; = Vec::new();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 916 | <code>        if planning {</code> | Test the condition and execute this branch only when it matches. |
+| 917 | <code>            self.update&#95;plan(position);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 918 | <code>            if self.report&#95;choice {</code> | Test the condition and execute this branch only when it matches. |
+| 919 | <code>                println!(&quot;info string plan {}&quot;, self.plan&#95;name());</code> | Format and send text to the output destination shown. |
+| 920 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 921 | <code>            if let Some(plan) = self.plan {</code> | Test the condition and execute this branch only when it matches. |
+| 922 | <code>                for &amp;mv in &amp;legal {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 923 | <code>                    if plan&#95;score(plan, position, mv) == 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 924 | <code>                        off&#95;plan.push(mv);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 925 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 926 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 927 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 928 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 929 | <code>        // The move and score of each rank at the last completed depth</code> | Source explanation: The move and score of each rank at the last completed depth |
+| 930 | <code>        let mut picks = &#91;NO&#95;MOVE; CANDIDATES&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 931 | <code>        let mut scores = &#91;0; CANDIDATES&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 932 | <code>        let mut score: i32;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 933 | <code>        let mut completed&#95;move = NO&#95;MOVE;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 934 | <code>        let mut stdout = std::io::stdout();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 935 | <code>        &#x27;deepening: for depth in 1..=MAX&#95;DEPTH {</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 936 | <code>            if self.control.poll(self.nodes) {</code> | Test the condition and execute this branch only when it matches. |
+| 937 | <code>                break;</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 938 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 939 | <code>            let previous = completed&#95;move;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 940 | <code>            let previous&#95;best = picks&#91;0&#93;;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 941 | <code>            // Search once per rank. The first search finds the best move; each later</code> | Source explanation: Search once per rank. The first search finds the best move; each later |
+| 942 | <code>            // search skips the moves already ranked and finds the best of the rest.</code> | Source explanation: search skips the moves already ranked and finds the best of the rest. |
+| 943 | <code>            self.excluded.clear();</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 944 | <code>            let mut chosen = 0; // The lowest rank close enough to the best move</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 945 | <code>            for rank in 0..ranks {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 946 | <code>                if rank == 1 {</code> | Test the condition and execute this branch only when it matches. |
+| 947 | <code>                    self.excluded.extend&#95;from&#95;slice(&amp;failures);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 948 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 949 | <code>                if planning &amp;&amp; rank == CANDIDATES - PLAN&#95;SLOTS {</code> | Test the condition and execute this branch only when it matches. |
+| 950 | <code>                    // The last ranks hold the best moves that serve the plan</code> | Source explanation: The last ranks hold the best moves that serve the plan |
+| 951 | <code>                    self.excluded.extend&#95;from&#95;slice(&amp;off&#95;plan);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 952 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 953 | <code>                if rank &gt; 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 954 | <code>                    // Stop when the best move and the failed moves leave nothing to rank</code> | Source explanation: Stop when the best move and the failed moves leave nothing to rank |
+| 955 | <code>                    let mut remaining = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 956 | <code>                    for mv in &amp;legal {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 957 | <code>                        if !self.excluded.contains(mv) {</code> | Test the condition and execute this branch only when it matches. |
+| 958 | <code>                            remaining = true;</code> | Update the named state using the expression and assignment operator shown. |
+| 959 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
+| 960 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 961 | <code>                    if !remaining {</code> | Test the condition and execute this branch only when it matches. |
+| 962 | <code>                        break;</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 963 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 964 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 965 | <code>                let (mut alpha, mut beta) = (-MATE&#95;SCORE - 1, MATE&#95;SCORE + 1);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 966 | <code>                if depth &gt;= 4 {</code> | Test the condition and execute this branch only when it matches. |
+| 967 | <code>                    alpha = scores&#91;rank&#93; - ASPIRATION&#95;WINDOW;</code> | Update the named state using the expression and assignment operator shown. |
+| 968 | <code>                    beta = scores&#91;rank&#93; + ASPIRATION&#95;WINDOW;</code> | Update the named state using the expression and assignment operator shown. |
+| 969 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 970 | <code>                self.root&#95;first = picks&#91;rank&#93;;</code> | Update the named state using the expression and assignment operator shown. |
+| 971 | <code>                self.best&#95;move = NO&#95;MOVE;</code> | Update the named state using the expression and assignment operator shown. |
+| 972 | <code>                loop {</code> | Repeat until an explicit break, return, or other control transfer ends the loop. |
+| 973 | <code>                    self.history.clear();</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 974 | <code>                    self.history.extend&#95;from&#95;slice(game&#95;history);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 975 | <code>                    match self.alpha&#95;beta(position, depth, 0, alpha, beta, true) {</code> | Select an arm by matching the expression against the listed patterns. |
+| 976 | <code>                        Ok(found) =&gt; score = found,</code> | Handle this matching pattern with the expression or block on its right. |
+| 977 | <code>                        Err(SearchTimeout) =&gt; break &#x27;deepening,</code> | Handle this matching pattern with the expression or block on its right. |
+| 978 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 979 | <code>                    // Outside the window: search again with that side open</code> | Source explanation: Outside the window: search again with that side open |
+| 980 | <code>                    if score &lt;= alpha {</code> | Test the condition and execute this branch only when it matches. |
+| 981 | <code>                        alpha = -MATE&#95;SCORE - 1;</code> | Update the named state using the expression and assignment operator shown. |
+| 982 | <code>                    } else if score &gt;= beta {</code> | Test the condition and execute this branch only when it matches. |
+| 983 | <code>                        beta = MATE&#95;SCORE + 1;</code> | Update the named state using the expression and assignment operator shown. |
+| 984 | <code>                    } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 985 | <code>                        break;</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 986 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 987 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 988 | <code>                if self.best&#95;move == NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
+| 989 | <code>                    break &#x27;deepening; // No legal move</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 990 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 991 | <code>                picks&#91;rank&#93; = self.best&#95;move;</code> | Update the named state using the expression and assignment operator shown. |
+| 992 | <code>                scores&#91;rank&#93; = score;</code> | Update the named state using the expression and assignment operator shown. |
+| 993 | <code>                self.excluded.push(self.best&#95;move);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 994 | <code>                if rank == 0 {</code> | Test the condition and execute this branch only when it matches. |
+| 995 | <code>                    // A best move that takes back on the square where the opponent</code> | Source explanation: A best move that takes back on the square where the opponent |
+| 996 | <code>                    // just captured is played, with no lesser move considered</code> | Source explanation: just captured is played, with no lesser move considered |
+| 997 | <code>                    if self.retake&#95;square == Some(move&#95;target(self.best&#95;move)) {</code> | Test the condition and execute this branch only when it matches. |
+| 998 | <code>                        break;</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 999 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 1000 | <code>                } else if scores&#91;0&#93; - score &gt; self.lesser&#95;margin {</code> | Test the condition and execute this branch only when it matches. |
+| 1001 | <code>                    break; // Too far below the best move: this rank and the rest lose</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 1002 | <code>                } else {</code> | Begin the alternative branch when the preceding condition did not match. |
+| 1003 | <code>                    chosen = rank;</code> | Update the named state using the expression and assignment operator shown. |
+| 1004 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 1005 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 1006 | <code>            let mut decided = false;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1007 | <code>            let count = chosen + 1; // The best move and the lesser candidates</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1008 | <code>            if planning {</code> | Test the condition and execute this branch only when it matches. |
+| 1009 | <code>                if kind == Kind::Undecided &amp;&amp; depth &gt;= DECIDE&#95;DEPTH {</code> | Test the condition and execute this branch only when it matches. |
+| 1010 | <code>                    decided = true;</code> | Update the named state using the expression and assignment operator shown. |
+| 1011 | <code>                    let mut near = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1012 | <code>                    for index in 0..count {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 1013 | <code>                        if scores&#91;0&#93; - scores&#91;index&#93; &lt;= NEAR&#95;MARGIN {</code> | Test the condition and execute this branch only when it matches. |
+| 1014 | <code>                            near += 1;</code> | Update the named state using the expression and assignment operator shown. |
+| 1015 | <code>                        }</code> | Close the preceding block, expression, call, or collection. |
+| 1016 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 1017 | <code>                    // Hard: several moves score alike, or the best move just changed</code> | Source explanation: Hard: several moves score alike, or the best move just changed |
+| 1018 | <code>                    let hard = near &gt;= 3 &#124;&#124; picks&#91;0&#93; != previous&#95;best;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1019 | <code>                    kind = self.draw&#95;kind(count, hard);</code> | Update the named state using the expression and assignment operator shown. |
+| 1020 | <code>                    // An obvious move takes at most a second and a half, a sound</code> | Source explanation: An obvious move takes at most a second and a half, a sound |
+| 1021 | <code>                    // move a tenth to a half of the planned time, and a lesser move</code> | Source explanation: move a tenth to a half of the planned time, and a lesser move |
+| 1022 | <code>                    // about the whole of it.</code> | Source explanation: about the whole of it. |
+| 1023 | <code>                    let target = match kind {</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1024 | <code>                        Kind::Obvious =&gt; (seconds &#42; 0.1).min(1.5),</code> | Handle this matching pattern with the expression or block on its right. |
+| 1025 | <code>                        Kind::Lesser =&gt; seconds &#42; self.uniform(0.8, 1.1),</code> | Handle this matching pattern with the expression or block on its right. |
+| 1026 | <code>                        &#95; =&gt; seconds &#42; self.uniform(0.1, 0.5),</code> | Handle this matching pattern with the expression or block on its right. |
+| 1027 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 1028 | <code>                    .min(longest);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1029 | <code>                    // The search ends after the first depth completed past 80% of</code> | Source explanation: The search ends after the first depth completed past 80% of |
+| 1030 | <code>                    // the target, and in the middle of a depth at the target itself</code> | Source explanation: the target, and in the middle of a depth at the target itself |
+| 1031 | <code>                    seconds = target &#42; 1.6;</code> | Update the named state using the expression and assignment operator shown. |
+| 1032 | <code>                    if depth&#95;limit.is&#95;none() {</code> | Test the condition and execute this branch only when it matches. |
+| 1033 | <code>                        self.control.shorten(target);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1034 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 1035 | <code>                    let difficulty = if hard { &quot;hard&quot; } else { &quot;easy&quot; };</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1036 | <code>                    if self.report&#95;choice {</code> | Test the condition and execute this branch only when it matches. |
+| 1037 | <code>                        println!(&quot;info string kind {} {difficulty}&quot;, kind&#95;name(kind));</code> | Format and send text to the output destination shown. |
+| 1038 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 1039 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 1040 | <code>                chosen = self.choose(position, &amp;picks, &amp;scores, count, kind);</code> | Update the named state using the expression and assignment operator shown. |
+| 1041 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 1042 | <code>            if ranks &gt; 1 {</code> | Test the condition and execute this branch only when it matches. |
+| 1043 | <code>                // The designer&#x27;s check reads this line: each candidate with its</code> | Source explanation: The designer&#x27;s check reads this line: each candidate with its |
+| 1044 | <code>                // search score and its plan score. A turn without plans has the</code> | Source explanation: search score and its plan score. A turn without plans has the |
+| 1045 | <code>                // kind Fixed.</code> | Source explanation: kind Fixed. |
+| 1046 | <code>                choice&#95;report = format!(</code> | Update the named state using the expression and assignment operator shown. |
+| 1047 | <code>                    &quot;info string choice kind={} plan={} played={} candidates=&quot;,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1048 | <code>                    if planning { kind&#95;name(kind) } else { &quot;Fixed&quot; },</code> | Test the condition and execute this branch only when it matches. |
+| 1049 | <code>                    self.plan&#95;name(),</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1050 | <code>                    move&#95;text(picks&#91;chosen&#93;)</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1051 | <code>                );</code> | Close the preceding block, expression, call, or collection. |
+| 1052 | <code>                for index in 0..count {</code> | Visit the items in the displayed iterator, binding each item for this block. |
+| 1053 | <code>                    let mut fit = 0;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1054 | <code>                    if let Some(plan) = self.plan {</code> | Test the condition and execute this branch only when it matches. |
+| 1055 | <code>                        fit = plan&#95;score(plan, position, picks&#91;index&#93;);</code> | Update the named state using the expression and assignment operator shown. |
+| 1056 | <code>                    }</code> | Close the preceding block, expression, call, or collection. |
+| 1057 | <code>                    choice&#95;report.push&#95;str(&amp;format!(</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1058 | <code>                        &quot;{}/{}/{fit} &quot;,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1059 | <code>                        move&#95;text(picks&#91;index&#93;),</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1060 | <code>                        scores&#91;index&#93;</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1061 | <code>                    ));</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1062 | <code>                }</code> | Close the preceding block, expression, call, or collection. |
+| 1063 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 1064 | <code>            completed&#95;move = picks&#91;chosen&#93;;</code> | Update the named state using the expression and assignment operator shown. |
+| 1065 | <code>            score = scores&#91;chosen&#93;;</code> | Update the named state using the expression and assignment operator shown. |
+| 1066 | <code>            self.best&#95;move = completed&#95;move;</code> | Update the named state using the expression and assignment operator shown. |
+| 1067 | <code>            // The table&#x27;s root entry belongs to the last rank searched, so the line</code> | Source explanation: The table&#x27;s root entry belongs to the last rank searched, so the line |
+| 1068 | <code>            // starts with the chosen move and follows the table from there</code> | Source explanation: starts with the chosen move and follows the table from there |
+| 1069 | <code>            let child = make&#95;move(position, completed&#95;move);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1070 | <code>            let line = format!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1071 | <code>                &quot; {}{}&quot;,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1072 | <code>                move&#95;text(completed&#95;move),</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1073 | <code>                self.principal&#95;variation(&amp;child, depth - 1)</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1074 | <code>            );</code> | Close the preceding block, expression, call, or collection. |
+| 1075 | <code>            let info = format!(</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1076 | <code>                &quot;info depth {depth} score cp {score} nodes {} pv{line}&quot;,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1077 | <code>                self.nodes</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1078 | <code>            );</code> | Close the preceding block, expression, call, or collection. |
+| 1079 | <code>            let &#95; = writeln!(stdout, &quot;{info}&quot;);</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1080 | <code>            let &#95; = stdout.flush();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1081 | <code>            // A best move that changes needs more time to settle</code> | Source explanation: A best move that changes needs more time to settle |
+| 1082 | <code>            // The draw of the turn&#x27;s kind changes the choice without any new doubt</code> | Source explanation: The draw of the turn&#x27;s kind changes the choice without any new doubt |
+| 1083 | <code>            let changed = previous != NO&#95;MOVE &amp;&amp; completed&#95;move != previous &amp;&amp; !decided;</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1084 | <code>            // A turn with a choice keeps the time its kind planned</code> | Source explanation: A turn with a choice keeps the time its kind planned |
+| 1085 | <code>            if changed &amp;&amp; !planning {</code> | Test the condition and execute this branch only when it matches. |
+| 1086 | <code>                seconds = (seconds &#42; 1.5).min(longest);</code> | Update the named state using the expression and assignment operator shown. |
+| 1087 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 1088 | <code>            self.control.completed(depth, seconds / 2.0, score, changed);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1089 | <code>            self.control.log&#95;search(&amp;info);</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1090 | <code>            if score.abs() &gt; MATE&#95;SCORE - 100 {</code> | Test the condition and execute this branch only when it matches. |
+| 1091 | <code>                break;</code> | Leave the selected loop, with a value where the expression supplies one. |
+| 1092 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 1093 | <code>            match depth&#95;limit {</code> | Select an arm by matching the expression against the listed patterns. |
+| 1094 | <code>                Some(limit) if depth &gt;= limit =&gt; break,</code> | Handle this matching pattern with the expression or block on its right. |
+| 1095 | <code>                None if self.control.soft&#95;finished(seconds / 2.0) =&gt; break,</code> | Handle this matching pattern with the expression or block on its right. |
+| 1096 | <code>                &#95; =&gt; {}</code> | Handle this matching pattern with the expression or block on its right. |
+| 1097 | <code>            }</code> | Close the preceding block, expression, call, or collection. |
+| 1098 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 1099 | <code>        let native&#95;seconds = native&#95;started.elapsed().as&#95;secs&#95;f64();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 1100 | <code>        self.control.log&#95;search(&amp;format!(</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1101 | <code>            &quot;info string serial workers=1 nodes={} native&#95;ms={:.1} nps={:.0} hash&#95;mib={} {}&quot;,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1102 | <code>            self.nodes,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1103 | <code>            native&#95;seconds &#42; 1000.0,</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1104 | <code>            self.nodes as f64 / native&#95;seconds.max(0.000&#95;001),</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1105 | <code>            self.table.size&#95;mib(),</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1106 | <code>            self.metrics</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1107 | <code>        ));</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1108 | <code>        self.control.nodes = self.nodes;</code> | Update the named state using the expression and assignment operator shown. |
+| 1109 | <code>        if self.report&#95;choice &amp;&amp; !choice&#95;report.is&#95;empty() {</code> | Test the condition and execute this branch only when it matches. |
+| 1110 | <code>            println!(&quot;{choice&#95;report}&quot;);</code> | Format and send text to the output destination shown. |
+| 1111 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 1112 | <code>        self.excluded.clear();</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1113 | <code>        self.root&#95;first = NO&#95;MOVE;</code> | Update the named state using the expression and assignment operator shown. |
+| 1114 | <code>        // Only a completed depth has ranked the moves, so an unfinished depth never</code> | Source explanation: Only a completed depth has ranked the moves, so an unfinished depth never |
+| 1115 | <code>        // replaces its choice</code> | Source explanation: replaces its choice |
+| 1116 | <code>        if completed&#95;move != NO&#95;MOVE {</code> | Test the condition and execute this branch only when it matches. |
+| 1117 | <code>            self.best&#95;move = completed&#95;move;</code> | Update the named state using the expression and assignment operator shown. |
+| 1118 | <code>        }</code> | Close the preceding block, expression, call, or collection. |
+| 1119 | <code>        self.best&#95;move</code> | Evaluate or continue this expression in think(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 1120 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 1121 | <code>}</code> | Close the preceding block, expression, call, or collection. |
 
 ### search_control.rs
 
@@ -4396,7 +4562,7 @@ Store and retrieve bounded search results using position keys.
 
 ## Source coverage and identity
 
-The reference covers all 13 runtime Rust modules and all 4,036 physical source lines. These are source-reference line numbers, not student typing totals. The overview's Lines of code count excludes blank and comment lines. SHA-256 identifies exact source bytes, including line endings.
+The reference covers all 14 runtime Rust modules and all 4,193 physical source lines. These are source-reference line numbers, not student typing totals. The overview's Lines of code count excludes blank and comment lines. SHA-256 identifies exact source bytes, including line endings.
 
 | Source | SHA-256 |
 | --- | --- |
@@ -4405,11 +4571,12 @@ The reference covers all 13 runtime Rust modules and all 4,036 physical source l
 | [src/diagnostics.rs](src/diagnostics.rs) | `3900baff04a1a5c0fdb77392ecb2afecd71f96b3ccdb9127a638ef5180344c8c` |
 | [src/evaluation.rs](src/evaluation.rs) | `f17631363f0026923bf69659a0d722c3a1d2accda5f30a0894cbd5406ac5905a` |
 | [src/exchange.rs](src/exchange.rs) | `c1b1fe90c897dccafcf28744abb1b2d127397f0c073ea0051bf75cf76b50e892` |
-| [src/main.rs](src/main.rs) | `af0bfdf564e0d795919469bc2a76f6b8fcd544b1be2f2529e012bdbb08c038f1` |
+| [src/main.rs](src/main.rs) | `b6a2d749e8167e9c5e5dc9ea015616fa4337163ed4c49bc17ff4a69caf938432` |
 | [src/make_move.rs](src/make_move.rs) | `4938de91a0a73b973c936fe698821881b85f50b11e0475eecff0668379bf9957` |
 | [src/move_generation.rs](src/move_generation.rs) | `f66d5bf0e3e2ad3bd248df7c47aad3f6f4c9d84f7cc569dc5a8376f5f33e7db3` |
+| [src/opening_book.rs](src/opening_book.rs) | `37dbe9750c830b6a4132d199555ffe06fd63d834303ceb874866dd821e69f865` |
 | [src/plans.rs](src/plans.rs) | `7b3c46c7e2ca75e6410fb731e81d204ba0354ccb16b547c395bbcfb7fe1b1734` |
-| [src/search.rs](src/search.rs) | `a5e31a4a900a5f38374ad1cc65259555d56bb08c5c7b670e6a6d4d4297baf247` |
+| [src/search.rs](src/search.rs) | `ea17be60bedda2e3c8a1b02e9dfe7bbc95e77f22e4c63aed4f313b35146f3d45` |
 | [src/search_control.rs](src/search_control.rs) | `027cd97e2b02dc01d17cc8cd4dff06188289cde8ceb92c072b64f807ab51b149` |
 | [src/table_metrics.rs](src/table_metrics.rs) | `29bd32f01788a3e8a749a45f97f802cb02ebd81806bfca55b09870cbed2e4eb9` |
 | [src/transposition_table.rs](src/transposition_table.rs) | `b90902d06380ffdc39b61484f3cd37b8a3ab0dae451843615aecf3c6bffab823` |
