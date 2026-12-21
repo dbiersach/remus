@@ -170,6 +170,13 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   and red for a loss. Read adjacent slides together to catch long stretches of
   plain text or overuse of one color. Choose emphasis by meaning, and never
   color every bullet or rotate colors by paragraph.
+- Never show bullet after bullet of nothing but plain black text (David,
+  2026-12-21). Use judgment to give most bullets, sub-bullets included, one
+  emphasized key point, phrase, or objective: an approved color from the list
+  above, or an occasional bold, italic, or underline. Keep it light rather
+  than gaudy, usually one or two marked phrases per bullet, and emphasize
+  meaning, such as a file to open, a value to notice, or the idea the slide
+  teaches. A slide whose bullets are all plain black needs this pass.
 
 #### Spelling and punctuation
 
@@ -274,6 +281,12 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   animation targets, click order, triggers, delays, durations, entrance and exit
   effects, and motion paths for retained objects. Never recreate or flatten
   animated objects or reset their timing while replacing screenshots.
+- Build bullet lists one bullet at a time (David, 2026-12-21). The first
+  bullet on a slide has no animation and shows when the slide appears. Each
+  later top-level bullet enters **On Click** with the short **Appear**
+  effect, and its sub-bullets appear with it. Never show every bullet the
+  moment the slide opens. On a code slide, the bullet clicks follow the
+  arrow-and-highlight clicks.
 - Give each independently taught numbered arrow its own **On Click** entrance.
   For a paired highlight, the usual build is **Wipe Right** on the arrow group,
   then **Wipe Right** on the rectangle, placed right after the arrow in the
