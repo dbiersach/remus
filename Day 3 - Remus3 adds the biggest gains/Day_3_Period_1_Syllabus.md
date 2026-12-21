@@ -28,7 +28,7 @@ The period also moves `MATE_SCORE` from `search.py` to `board.py` and adds two s
 
 | File | New or edited | What the student pair does | Lines in your file |
 | --- | --- | --- | --- |
-| `board.py` | Copied from `Day 2 - Remus2 searches ahead/Remus2`, edited | Add `MATE_SCORE`, `position_key()`, and `move_text()` | 3, 17 to 18, 29 to 33 |
+| `board.py` | Copied from `Day 2 - Remus2 searches ahead/Remus2`, edited | Add `MATE_SCORE`, `position_key()`, and `move_text()` | 3, 17 to 18, 45 to 49 |
 | `evaluation.py` | Copied from `Day 2 - Remus2 searches ahead/Remus2`, edited | Add the rook table, the pawn terms, and the bishop pair | 4, 13, 21 to 54, 60, 66 to 67, 74 to 78 |
 | `search.py` | Copied from `Day 2 - Remus2 searches ahead/Remus2`, edited | Import `MATE_SCORE` and five more names from `board.py`, and delete its own `MATE_SCORE` | 4 to 14 |
 | `make_move.py`, `attacks.py`, `move_generation.py`, `uci.py`, `remus3.bat` | Copied from `Day 2 - Remus2 searches ahead/Remus2` | No edits this period | Unchanged |
@@ -43,13 +43,13 @@ Type the code shown in the screenshots. The line numbers refer to your own file 
 
 ![board.py, lines 17 to 18](../utils/images/Day3/period1_board_lines_17_to_18.png)
 
-![board.py, lines 29 to 33](../utils/images/Day3/period1_board_lines_29_to_33.png)
+![board.py, lines 45 to 49](../utils/images/Day3/period1_board_lines_45_to_49.png)
 
-`board.py` grows from 21 lines to 33. Type `MATE_SCORE = 100_000` (line 3) under `WHITE = 8`; it is the same constant `search.py` holds today.
+`board.py` grows from 37 lines to 49. Type `MATE_SCORE = 100_000` (line 3) under `WHITE = 8`; it is the same constant `search.py` holds today.
 
 Between `is_own()` and `parse_square()`, type `def position_key(position):` (line 17) and its one line of code, `return hash((tuple(position[0]), position[1], position[2], position[3]))` (line 18). The key is one number that stands for the whole position: the board, the side to move, the castling rights, and the en passant square. A list cannot be hashed in Python, so `tuple()` turns the board into a tuple first. Two move orders that reach the same position, such as e4 e5 Nf3 and Nf3 e5 e4, get the same key.
 
-At the end of the file, type `def move_text(move):` (line 29) and its four lines (30 to 33). It turns a move tuple into UCI text such as `e7e8q`, the same steps that `uci.py` takes today for `bestmove`. Remus3 needs the text in three places: the `bestmove` answer, the opening book, and the line of moves the engine expects.
+At the end of the file, below `parse_fen()`, type `def move_text(move):` (line 45) and its four lines (46 to 49). It turns a move tuple into UCI text such as `e7e8q`, the same steps that `uci.py` takes today for `bestmove`. Remus3 needs the text in three places: the `bestmove` answer, the opening book, and the line of moves the engine expects.
 
 ### `evaluation.py`
 

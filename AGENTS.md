@@ -182,7 +182,7 @@ explanations and slide 18 models plots and program output.
   Student-facing documents must neither mention nor link private solution folders.
 - Minimize student typing while keeping clarity, playing strength, and performance.
   Exclude supplied verifiers and data from every typing or runtime code-count table.
-  Remus1 to Remus4 have 189, 300, 484, and 630 runtime lines of code.
+  Remus1 to Remus4 have 189, 323, 508, and 654 runtime lines of code.
 - On Day 1 student pairs create runtime modules in the Day 1 Remus1 folder. On Days
   2 to 4 they copy only the previous runtime modules, excluding its verifier, into
   the next engine folder and type the changes. Keep the destination's guide,
@@ -321,6 +321,11 @@ explanations and slide 18 models plots and program output.
     movetime retain the ordinary hit floor. Preserve these confidence signals
     across Lucas stop/go restarts and record the allowance in ponder diagnostics.
 
+Every engine except Remus1 answers a pending `go` before an error stops it, because
+Lucas Chess waits for `bestmove` and never notices an engine that has exited. Python
+wraps `main()` in a guard at the end of `uci.py`; Rust and Niram install a panic hook in
+`main()`. Both print `info string error ...` and `bestmove 0000`.
+
 Diagnostic output is opt-in. `SearchDiagnostics` and `PonderDiagnostics` default
 to false wherever offered, in both advertised UCI options and runtime state. A GUI
 can explicitly enable them for a tournament; saved GUI values override defaults.
@@ -345,9 +350,11 @@ concurrent processes never append to a shared diagnostic file. Preserve old logs
 - Moves: the tuple `(from_square, to_square, promotion)`, with promotion 0 or a piece
   kind.
 - The engines read and write only UCI moves (`e2e4`, `e7e8q`), and only at the UCI
-  boundary. They hold no SAN. Workshop Python engines hold no FEN: Lucas Chess
-  sends `position startpos moves ...` for every game. Native Python code uses the position tuple. Rust
-  retains its `position fen` UCI input for designer checks; `tablebase.rs` serializes
+  boundary. They hold no SAN. Lucas Chess sends `position startpos moves ...` for a
+  game from the normal start and `position fen <six fields> moves ...` for a set-up
+  position. Remus2 to Remus4 read FEN only in `parse_fen()` in `board.py` (Day 2);
+  Remus1 reads only `startpos`. Native Python code uses the position tuple. Rust and
+  Niram read `position fen` too; `tablebase.rs` serializes
   outbound API FEN. The API fullmove number is 1 because it does not affect a probe.
 
 ### Architecture boundaries
@@ -355,7 +362,7 @@ concurrent processes never append to a shared diagnostic file. Preserve old logs
 | Part | Responsibility |
 | --- | --- |
 | Native Python engine | Board, rules, moves, search, evaluation, move choice |
-| UCI adapter, `uci.py` | `uci`, `isready`, `position startpos moves ...`, `go`, `quit`; only protocol lines on stdout; `bestmove 0000` only with no legal move |
+| UCI adapter, `uci.py` | `uci`, `isready`, `position startpos moves ...`, `position fen ... moves ...` (Remus2 to Remus4), `go`, `quit`; only protocol lines on stdout; `bestmove 0000` with no legal move, or after an error stops the engine |
 | Tablebase adapter, Remus6 through Remus8 | Root advice from Lichess over HTTPS; FEN/JSON boundary, cache, cooldown, bounded wait, native legality validation, and search fallback |
 | GUI | Lucas Chess starts day-local Python `remusN.bat` launchers or `rust_engines/RemusN/remusN.exe` and hosts Remus over UCI |
 | Checks | `admin/verify_engines.py`, outside the engines |

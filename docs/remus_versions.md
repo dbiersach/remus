@@ -40,13 +40,13 @@ explains saved GUI overrides and resource use.
 | Engine | ELO | Rank | Language | TLOC | Search threads | Transposition table | Ponder | Diagnostics |
 | --- | ---: | --- | --- | ---: | --- | --- | --- | --- |
 | [Remus1](../Day%201%20-%20Remus1%20plays%20legal%20chess/Remus1/Remus1.md) | 300 | Below Class D | Python | 189 | 1 | None | Not supported | No persistent logs |
-| [Remus2](../Day%202%20-%20Remus2%20searches%20ahead/Remus2/Remus2.md) | 1840 | Class A player | Python | 300 | 1 | None | Not supported | No persistent logs |
-| [Remus3](../Day%203%20-%20Remus3%20adds%20the%20biggest%20gains/Remus3/Remus3.md) | 2086 | Expert | Python | 484 | 1 | 500 MiB | Not supported | No persistent logs |
-| [Remus4](../Day%204%20-%20Remus4%20adds%20everything%20else/Remus4/Remus4.md) | 2195 | Expert | Python | 630 | 1 | 500 MiB | Not supported | No persistent logs |
-| [Remus5](../rust_engines/Remus5/remus5.md) | 2738 | Super Grandmaster | Rust | 1,849 | 1 | 512 MiB | Not supported | Set `SearchDiagnostics` = True |
-| [Remus6](../rust_engines/Remus6/remus6.md) | 2824 | Super Grandmaster | Rust | 2,911 | 1 | 512 MiB | Set `Ponder` = True | Set `SearchDiagnostics` or `PonderDiagnostics` = True |
-| [Remus7](../rust_engines/Remus7/remus7.md) | 3026 | Super Grandmaster | Rust | 3,330 | 4 | 512 MiB | Set `Ponder` = True | Set `SearchDiagnostics` or `PonderDiagnostics` = True |
-| [Remus8](../rust_engines/Remus8/remus8.md) | 3099 | Super Grandmaster | Rust | 3,941 | 4 | 512 MiB | Set `Ponder` = True | Set `SearchDiagnostics` or `PonderDiagnostics` = True |
+| [Remus2](../Day%202%20-%20Remus2%20searches%20ahead/Remus2/Remus2.md) | 1840 | Class A player | Python | 323 | 1 | None | Not supported | No persistent logs |
+| [Remus3](../Day%203%20-%20Remus3%20adds%20the%20biggest%20gains/Remus3/Remus3.md) | 2086 | Expert | Python | 508 | 1 | 500 MiB | Not supported | No persistent logs |
+| [Remus4](../Day%204%20-%20Remus4%20adds%20everything%20else/Remus4/Remus4.md) | 2195 | Expert | Python | 654 | 1 | 500 MiB | Not supported | No persistent logs |
+| [Remus5](../rust_engines/Remus5/remus5.md) | 2738 | Super Grandmaster | Rust | 1,854 | 1 | 512 MiB | Not supported | Set `SearchDiagnostics` = True |
+| [Remus6](../rust_engines/Remus6/remus6.md) | 2824 | Super Grandmaster | Rust | 2,916 | 1 | 512 MiB | Set `Ponder` = True | Set `SearchDiagnostics` or `PonderDiagnostics` = True |
+| [Remus7](../rust_engines/Remus7/remus7.md) | 3026 | Super Grandmaster | Rust | 3,335 | 4 | 512 MiB | Set `Ponder` = True | Set `SearchDiagnostics` or `PonderDiagnostics` = True |
+| [Remus8](../rust_engines/Remus8/remus8.md) | 3099 | Super Grandmaster | Rust | 3,946 | 4 | 512 MiB | Set `Ponder` = True | Set `SearchDiagnostics` or `PonderDiagnostics` = True |
 
 See [benchmark conditions and confidence intervals](#about-the-remus-elo-estimates)
 for the scope of the rating estimates. Remus1's figure is a rough estimate.
@@ -61,9 +61,9 @@ folder. They keep that folder's supplied guide, launcher, verifier, and data.
 | Version | What it adds | New lines to type | Lines of code |
 | --- | --- | ---: | ---: |
 | [Remus1](../Day%201%20-%20Remus1%20plays%20legal%20chess/Remus1/Remus1.md) | Legal chess, a random legal move with no search | 189 | 189 |
-| [Remus2](../Day%202%20-%20Remus2%20searches%20ahead/Remus2/Remus2.md) | The evaluation, alpha-beta, quiescence, MVV-LVA ordering, a check extension, and iterative deepening | 123 | 300 |
-| [Remus3](../Day%203%20-%20Remus3%20adds%20the%20biggest%20gains/Remus3/Remus3.md) | Killer moves, pawn structure, a transposition table, an opening book, aspiration windows, time management, null-move pruning, the principal variation, the bishop pair, and the rook table | 184 | 484 |
-| [Remus4](../Day%204%20-%20Remus4%20adds%20everything%20else/Remus4/Remus4.md) | Every other enhancement: draw sense, the endgame terms, late move reductions, principal variation search, pruning margins, static exchange evaluation, and the last evaluation terms | 146 | 630 |
+| [Remus2](../Day%202%20-%20Remus2%20searches%20ahead/Remus2/Remus2.md) | The evaluation, alpha-beta, quiescence, MVV-LVA ordering, a check extension, iterative deepening, and set-up positions from FEN | 146 | 323 |
+| [Remus3](../Day%203%20-%20Remus3%20adds%20the%20biggest%20gains/Remus3/Remus3.md) | Killer moves, pawn structure, a transposition table, an opening book, aspiration windows, time management, null-move pruning, the principal variation, the bishop pair, and the rook table | 185 | 508 |
+| [Remus4](../Day%204%20-%20Remus4%20adds%20everything%20else/Remus4/Remus4.md) | Every other enhancement: draw sense, the endgame terms, late move reductions, principal variation search, pruning margins, static exchange evaluation, and the last evaluation terms | 146 | 654 |
 
 New lines are the lines a student pair types for that version, and total lines count the
 whole engine. Both leave out blank lines, comments, and docstrings. Before Remus2 the
@@ -107,6 +107,7 @@ the random choice with a score and a search, in the order Day 2 types them:
 | Alpha-beta | `alpha_beta()` looks ahead, assumes both sides play their best, and skips the moves that cannot change the result | The heart of the engine: the same best move as minimax, from far fewer positions |
 | Check extension | A side in check searches one ply deeper | A search never stops on a position where the king is in check |
 | Iterative deepening | `think()` searches to depth 1, then 2, then 3, until its time runs out | The engine always has a move ready, and each search starts with the best move of the one before |
+| Set-up positions | `parse_fen()` reads a FEN record, and `uci.py` accepts `position fen ... moves ...` | Lucas Chess can then start Remus from a position set up by hand or loaded from a PGN, not only from the normal start |
 
 The parts change the files of Remus1 like this:
 
@@ -114,9 +115,10 @@ The parts change the files of Remus1 like this:
 | --- | ---: | ---: | --- |
 | `evaluation.py` | 0 | 30 | New: load four supplied piece-square tables from JSON, set piece values, and define `evaluate()` |
 | `search.py` | 12 | 93 | Replaced: the random `think()` gives way to `ordered_moves()`, `count_node()`, `quiescence()`, `alpha_beta()`, and a `think()` that deepens one ply at a time |
-| `uci.py` | 44 | 44 | The name line reads `id name Remus2` |
-| `board.py`, `make_move.py`, `attacks.py`, `move_generation.py` | 133 | 133 | Unchanged |
-| **Total** | **189** | **300** | |
+| `board.py` | 15 | 29 | New: `parse_fen()` turns the six FEN fields into a position |
+| `uci.py` | 44 | 53 | The name line reads `id name Remus2`, `position fen` starts from a set-up position, and an error still answers `bestmove 0000` |
+| `make_move.py`, `attacks.py`, `move_generation.py` | 118 | 118 | Unchanged |
+| **Total** | **189** | **323** | |
 
 ### Remus3: the biggest gains for the fewest lines
 
@@ -142,14 +144,14 @@ The steps change the files of Remus2 like this:
 
 | File | Remus2 | Remus3 | What changes |
 | --- | ---: | ---: | --- |
-| `board.py` | 15 | 23 | `MATE_SCORE`, `position_key()`, and `move_text()` |
+| `board.py` | 29 | 37 | `MATE_SCORE`, `position_key()`, and `move_text()` |
 | `evaluation.py` | 30 | 68 | `pawn_terms()`: doubled, isolated, and passed pawns; the rook table and the bishop pair |
 | `search.py` | 93 | 173 | Killer moves, the table probe and store, null-move pruning, the principal variation in the info line, the aspiration window, and the time that grows when the best move changes |
-| `uci.py` | 44 | 59 | The opening book, and a planned time with a hard limit |
+| `uci.py` | 53 | 69 | The opening book, used only from the starting position, and a planned time with a hard limit |
 | `transposition_table.py` | 0 | 22 | New: `store()` and `probe()` |
 | `opening_book.py` | 0 | 21 | New: `load_book()` and `book_moves()`, with `opening_book.txt` |
 | `make_move.py`, `attacks.py`, `move_generation.py` | 118 | 118 | Unchanged |
-| **Total** | **300** | **484** | |
+| **Total** | **323** | **508** | |
 
 ### Remus4: everything else
 
@@ -168,14 +170,14 @@ Remus4 adds the other twelve steps, in the order a class can type them:
 
 | File | Remus3 | Remus4 | What changes |
 | --- | ---: | ---: | --- |
-| `board.py` | 23 | 23 | The halfmove clock in the starting position |
+| `board.py` | 37 | 37 | The halfmove clock in the starting position and in `parse_fen()` |
 | `make_move.py` | 23 | 24 | The halfmove clock counts toward the fifty-move rule |
 | `evaluation.py` | 68 | 135 | The endgame king table and taper, mobility, rooks on open files, the pawn race, king safety, the mating bonus, and insufficient material |
 | `search.py` | 173 | 212 | Draw sense and its history around the null move, late move reductions, PVS, futility and delta pruning, and static exchange in quiescence |
-| `uci.py` | 59 | 62 | The history of position keys for draw sense |
+| `uci.py` | 69 | 72 | The history of position keys for draw sense |
 | `exchange.py` | 0 | 36 | New: `cheapest_attacker()` and `exchange_score()` |
 | `attacks.py`, `move_generation.py`, `transposition_table.py`, `opening_book.py` | 138 | 138 | Unchanged |
-| **Total** | **484** | **630** | |
+| **Total** | **508** | **654** | |
 
 The main themes are evaluation (what makes a position desirable), search (which
 continuations deserve attention), reuse (remembering previous work), and game
@@ -608,7 +610,7 @@ here once, while the earlier sections explain when and why it enters the engine.
 ### How to read the tables
 
 - **Python lines in the feature catalog** are estimates for an individual enhancement; each may differ by up to a third. The overview table uses counted TLOC, rather than these per-enhancement estimates.
-- **New lines to type** differs from the net change in lines of code. Remus2 replaces 12 search lines and adds 123 lines, increasing the total by 111. Engine-guide file tables show current and preceding line counts and the net change.
+- **New lines to type** differs from the net change in lines of code. Remus2 replaces 12 search lines and adds 146 lines, increasing the total by 134. Engine-guide file tables show current and preceding line counts and the net change.
 - **Elo** in the feature catalog is an estimated gain for one enhancement, not a
   measured Remus result or a target for a student test. Whole-version match results
   do not isolate a feature's effect. Gains overlap as the engine grows and cannot

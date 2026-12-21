@@ -1,7 +1,7 @@
 {
   "full_elk": {
-    "nodes": 35,
-    "arrows": 56,
+    "nodes": 36,
+    "arrows": 58,
     "layout": "elk"
   },
   "modules": {
@@ -10,8 +10,8 @@
     "layout": "elk"
   },
   "uci": {
-    "nodes": 13,
-    "arrows": 14,
+    "nodes": 14,
+    "arrows": 15,
     "layout": "elk"
   },
   "search": {

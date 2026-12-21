@@ -30,7 +30,7 @@ Play stops at 4:30, the end of the period, even in the middle of a game.
 | File | New or edited | What the student pair does | Lines in your file |
 | --- | --- | --- | --- |
 | `evaluation.py` | Edited (begun in Period 3) | Add the pawn race, rooks on open files, and `king_safety()` | 31 to 54, 75 to 89, 112, 133 to 134, 148 |
-| `uci.py` | Edited (begun in Period 1) | Change the engine's name to Remus4 | 36 |
+| `uci.py` | Edited (begun in Period 1) | Change the engine's name to Remus4 | 37 |
 | All other files | Unchanged since Period 3 | No edits this period | Unchanged |
 
 Type the code shown in the screenshots. The line numbers refer to your own file at this point in the lesson. Work from the top down and preserve the displayed spacing.
@@ -62,9 +62,9 @@ Type the code shown in the screenshots. The line numbers refer to your own file 
 
 ### `uci.py`
 
-![uci.py, line 36](../utils/images/Day4/period4_uci_line_36.png)
+![uci.py, line 37](../utils/images/Day4/period4_uci_line_37.png)
 
-Change the name line to `print("id name Remus4")` (line 36). Remus4 is complete, and every file in `Day 4 - Remus4 adds everything else/Remus4` now contains the completed code shown in the screenshots.
+Change the name line to `print("id name Remus4")` (line 37). Remus4 is complete, and every file in `Day 4 - Remus4 adds everything else/Remus4` now contains the completed code shown in the screenshots.
 
 The terminal prints actual results beside `(expected ...)` references. A `PROBLEM:` message or a traceback means the run has not passed; fix the reported problem and rerun. Continue only after the final success line named in the schedule. These checks cover the listed reference cases, not every position or code branch.
 

@@ -2,17 +2,17 @@
   "source_sha256": {
     "attacks.rs": "a603a0e200d148fe4f24c53173ae0059ec52fc4080f05789fc6714355d287965",
     "board.rs": "f270d32c8b7f79bc95d1487a35d6996936ee6f461f375036a5cbdcee0751f537",
-    "diagnostics.rs": "3900baff04a1a5c0fdb77392ecb2afecd71f96b3ccdb9127a638ef5180344c8c",
+    "diagnostics.rs": "3e31666228aa6dd233fb48d1f1bd3ef9914a6da81892115b1951a310de949e08",
     "evaluation.rs": "f17631363f0026923bf69659a0d722c3a1d2accda5f30a0894cbd5406ac5905a",
     "exchange.rs": "c1b1fe90c897dccafcf28744abb1b2d127397f0c073ea0051bf75cf76b50e892",
-    "main.rs": "2c1b8f6a55386082af8e8d46dfd1d371964bcb83fec874dbfd78439efde728ba",
+    "main.rs": "68494a32b34ceeb1c3130a76f6587cee7545e05d35124d1beec2a5f2298dfa89",
     "make_move.rs": "4938de91a0a73b973c936fe698821881b85f50b11e0475eecff0668379bf9957",
     "move_generation.rs": "f66d5bf0e3e2ad3bd248df7c47aad3f6f4c9d84f7cc569dc5a8376f5f33e7db3",
     "opening_book.rs": "37dbe9750c830b6a4132d199555ffe06fd63d834303ceb874866dd821e69f865",
     "search.rs": "40f1cf64d25eddf9dff4f919fc28fcb37a58cbd9e697128bc1eb0e0647e582cb",
     "search_control.rs": "c53dad5571d24f344779dc5b4ec0fa05b27332a4af807b00201b047affccded2",
     "table_metrics.rs": "29bd32f01788a3e8a749a45f97f802cb02ebd81806bfca55b09870cbed2e4eb9",
-    "tablebase.rs": "6caef7d60624150c7962350c577e5c6491df0bd2b315df5900a8e0ec7dd52164",
+    "tablebase.rs": "ef54f96bfeffd7494d5490d5ed335a7a59c55acc3033f691d3f927e6a6c2fe1b",
     "transposition_table.rs": "b90902d06380ffdc39b61484f3cd37b8a3ab0dae451843615aecf3c6bffab823"
   },
   "views": {

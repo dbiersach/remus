@@ -1,7 +1,7 @@
 import sys
 
 from attacks import in_check
-from board import START_POSITION, move_text, parse_square
+from board import START_POSITION, move_text, parse_fen, parse_square
 from make_move import make_move
 from move_generation import generate_moves
 from opening_book import book_moves, load_book
@@ -27,6 +27,7 @@ def main():
     load_book()
     position = START_POSITION
     played = []
+    use_book = True
     for line in sys.stdin:
         words = line.split()
         if not words:
@@ -39,6 +40,10 @@ def main():
         elif words[0] == "position":
             position = START_POSITION
             played = words[3:]
+            use_book = words[1] == "startpos"
+            if words[1] == "fen":
+                position = parse_fen(words[2:8])
+                played = words[9:]
             for text in played:
                 promotion = ".pnbrqk".index(text[4]) if len(text) > 4 else 0
                 move = (parse_square(text[0:2]), parse_square(text[2:4]), promotion)
@@ -53,7 +58,7 @@ def main():
                 longest = min(3 * seconds, clock_left / 5000)
             if "movetime" in words:
                 seconds = longest = read_time(words, "movetime") / 1000
-            move = legal_book_move(position, played)
+            move = legal_book_move(position, played) if use_book else None
             if move is None:
                 move = think(position, seconds, longest)
             text = "0000"
@@ -65,4 +70,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        print("info string error " + repr(error))
+        print("bestmove 0000", flush=True)
+        raise

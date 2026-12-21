@@ -6,7 +6,8 @@ Remus2 is [Remus1](../../Day%201%20-%20Remus1%20plays%20legal%20chess/Remus1/Rem
 Day 1, with `evaluation.py` and a real `search.py` in place of Remus1's random one. It
 plays legal chess with an alpha-beta search, a quiescence search that plays out the
 captures at the end of each line, MVV-LVA move ordering (most valuable victim, least
-valuable attacker), a check extension, and iterative deepening. Remus2 uses UCI (Universal Chess Interface) to communicate with Lucas
+valuable attacker), a check extension, and iterative deepening. It can also start from
+a set-up position that Lucas Chess sends as FEN. Remus2 uses UCI (Universal Chess Interface) to communicate with Lucas
 Chess through `remus2.bat` and uses only the standard library.
 
 [Remus3](../../Day%203%20-%20Remus3%20adds%20the%20biggest%20gains/Remus3/Remus3.md) adds the biggest gains for the fewest lines, and
@@ -17,9 +18,9 @@ holds it.
 ## Enhancements over the previous version
 
 Remus2 adds evaluation, alpha-beta search, capture quiescence, MVV-LVA ordering, a check
-extension, and iterative deepening. It replaces the 12-line random search with 93 search
-lines and adds 30 evaluation lines: 123 new lines to type, but a net increase of 111
-lines of code.
+extension, iterative deepening, and set-up positions from FEN. It replaces the 12-line
+random search with 93 search lines and adds 30 evaluation lines, 14 lines of `parse_fen()`,
+and 9 lines in `uci.py`: 146 new lines to type, but a net increase of 134 lines of code.
 
 ## Source files and lines of code
 
@@ -31,14 +32,14 @@ absent from that version. Supporting files and external checks are excluded.
 
 | File | Remus2 lines of code | Remus1 lines of code | Change | Responsibility |
 | --- | ---: | ---: | ---: | --- |
-| `board.py` | 15 | 15 | 0 | The piece numbers, the starting position, and square names |
+| `board.py` | 29 | 15 | +14 | The piece numbers, the starting position, square names, and FEN positions; `parse_fen()` |
 | `make_move.py` | 23 | 23 | 0 | Play a move on a copy of the board |
 | `attacks.py` | 38 | 38 | 0 | Is a square attacked? Is a king in check? |
 | `move_generation.py` | 57 | 57 | 0 | List the moves of the side to move, castling included |
 | `evaluation.py` | 30 | 0 | +30 | Material plus four piece-square tables |
 | `search.py` | 93 | 12 | +81 | Move ordering, quiescence, alpha-beta, iterative deepening |
-| `uci.py` | 44 | 44 | 0 | The UCI loop: `uci`, `isready`, `position`, `go`, `quit` |
-| **Total** | **300** | **189** | **+111** | |
+| `uci.py` | 53 | 44 | +9 | The UCI loop: `uci`, `isready`, `position startpos` or `position fen`, `go`, `quit`, and `bestmove 0000` after an error |
+| **Total** | **323** | **189** | **+134** | |
 
 ### Supporting files
 
@@ -64,7 +65,10 @@ This engine advertises no configurable UCI options.
 ### Supported commands
 
 `uci`, `isready`, `position startpos moves ...`, timed `go`, and `quit` form the
-normal GUI conversation. The Python UCI adapter does not accept arbitrary FEN positions.
+normal GUI conversation. `position fen <six fields> moves ...` starts from a set-up
+position, such as one Lucas Chess loads from a PGN with a `[FEN]` tag; `parse_fen()` in
+`board.py` reads the six fields. If an error stops the engine, `uci.py` first prints
+`info string error ...` and `bestmove 0000`, so Lucas Chess is not left waiting for a move.
 
 ## Architecture and call diagrams
 
@@ -75,8 +79,7 @@ not Rust call graphs or a trace of one particular search.
 The diagrams use Mermaid's ELK layout. Each module has a stable box color across Python and Rust: `uci.py` and `main.rs`
 share blue, and both search modules use orange. Colors identify source modules,
 not execution frequency. An arrow
-points from the function making a call to the function being called. A loop marks
-recursion, where a function calls itself. A small bridge at a
+points from a caller to a callee, and a loop marks recursion. A small bridge at a
 crossing means the lines cross without joining. Arrows show possible calls, not
 execution order or call frequency.
 
@@ -98,9 +101,9 @@ than the focused views.
 
 | View | Boxes | Arrows | Editable source |
 | --- | ---: | ---: | --- |
-| [Complete function graph](../../utils/mermaid/Remus2/full_elk.svg) | 20 | 29 | [Mermaid](../../utils/mermaid/Remus2/full_elk.mmd) |
+| [Complete function graph](../../utils/mermaid/Remus2/full_elk.svg) | 21 | 31 | [Mermaid](../../utils/mermaid/Remus2/full_elk.mmd) |
 | [Module overview](../../utils/mermaid/Remus2/modules.svg) | 7 | 9 | [Mermaid](../../utils/mermaid/Remus2/modules.mmd) |
-| [UCI and move selection](../../utils/mermaid/Remus2/uci.svg) | 7 | 6 | [Mermaid](../../utils/mermaid/Remus2/uci.mmd) |
+| [UCI and move selection](../../utils/mermaid/Remus2/uci.svg) | 8 | 7 | [Mermaid](../../utils/mermaid/Remus2/uci.mmd) |
 | [Search](../../utils/mermaid/Remus2/search.svg) | 9 | 14 | [Mermaid](../../utils/mermaid/Remus2/search.mmd) |
 
 ### Viewing and editing
@@ -185,7 +188,9 @@ independent reference sets for nine legal histories: `1. e4`, castling available
 and played, en passant available and played, promotion available, underpromotion
 played, checkmate, and stalemate. Terminal positions require `0000`; other positions
 reject it. Any legal reply is accepted, without requiring the engine to prefer a
-special move. This does not cover every position, protocol exchange, or book choice.
+special move. Remus2 to Remus4 also answer three set-up positions sent as `position fen`, a
+king and pawn ending, a castled middlegame with moves after the FEN, and a stalemate,
+and must answer `bestmove 0000` after an unreadable FEN. This does not cover every position, protocol exchange, or book choice.
 
 Expect `Verifying` followed by actual and expected results. Success ends with
 `Remus2 passes every test` and elapsed time. A mismatch prints `PROBLEM:`;
@@ -194,8 +199,9 @@ rerun. Passing covers these reference cases, not every position or code branch,
 and does not measure playing strength. Games in Lucas Chess run the student pair's code, but a game does not replace the reference checks.
 
 Remus2 has no repetition or fifty-move search logic and reports no principal
-variation. Its UCI input supports games from the starting position, not arbitrary
-FEN positions. The verifier constructs its reference positions outside that adapter.
+variation. Its UCI input supports games from the starting position or from a FEN position. The
+verifier builds its perft and search positions with its own FEN reader and sends three
+set-up positions through `uci.py` as `position fen`.
 
 ## Further reading
 
@@ -386,7 +392,7 @@ Move ordering changes how quickly bounds are found; it does not replace legality
 
 ### uci.py
 
-The adapter is synchronous and implements a limited UCI subset. It assumes position startpos with a complete legal move list, uses incoming tokens without comprehensive validation, and does not parse runtime FEN or implement asynchronous stop. It does not advance the live position when emitting bestmove; the GUI supplies the subsequent position command. Unknown commands are ignored by the if/elif chain.
+The adapter is synchronous and implements a limited UCI subset. It accepts `position startpos` or `position fen` with all six FEN fields, followed by a complete legal move list, and uses incoming tokens without comprehensive validation; an invalid FEN or move raises an error that the guard at the end of `uci.py` answers with `bestmove 0000` before the engine stops. It does not implement asynchronous stop: a search always ends within its own time limit. It does not advance the live position when emitting bestmove; the GUI supplies the subsequent position command. Unknown commands are ignored by the if/elif chain.
 
 <a id="remus-bat"></a>
 

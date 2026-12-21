@@ -1,6 +1,6 @@
 # Remus
 
-Remus4 plays chess with 630 lines of Python. It generates legal moves, scores
+Remus4 plays chess with 654 lines of Python. It generates legal moves, scores
 positions, and searches ahead with alpha-beta, which skips branches that cannot
 change the best move. An opening book supplies stored opening lines. Playing
 strength depends on the position, time control, and hardware.
@@ -41,7 +41,7 @@ rebuilt in modern Python.
 ## A strong chess engine in surprisingly little code
 
 Build an opponent that can beat you. Remus starts with 189 lines of Python that
-play legal chess. At 300 lines it searches ahead; at 630 lines it combines the
+play legal chess. At 323 lines it searches ahead; at 654 lines it combines the
 workshop's search and evaluation techniques with a recorded ELO estimate of 2195.
 You can understand every part of an engine whose moves may be stronger than your own.
 
@@ -52,13 +52,13 @@ The supplied data files do not have to be typed and don't represent code.
 | Engine | ELO | Rank | Language | TLOC | What to explore |
 | --- | ---: | --- | --- | ---: | --- |
 | [Remus1](Day%201%20-%20Remus1%20plays%20legal%20chess/Remus1/Remus1.md) | 300 | Below Class D | Python | 189 | Legal moves and a random choice: the starting point |
-| [Remus2](Day%202%20-%20Remus2%20searches%20ahead/Remus2/Remus2.md) | 1840 | Class A player | Python | 300 | Evaluation and alpha-beta search turn rules into decisions |
-| [Remus3](Day%203%20-%20Remus3%20adds%20the%20biggest%20gains/Remus3/Remus3.md) | 2086 | Expert | Python | 484 | Remember positions, order moves, and use an opening book |
-| [Remus4](Day%204%20-%20Remus4%20adds%20everything%20else/Remus4/Remus4.md) | 2195 | Expert | Python | 630 | Refine search, recognize draws, and improve endgame play |
-| [Remus5](rust_engines/Remus5/remus5.md) | 2738 | Super Grandmaster | Rust | 1,849 | Run Remus4's core algorithms as compiled code with a larger table |
-| [Remus6](rust_engines/Remus6/remus6.md) | 2824 | Super Grandmaster | Rust | 2,911 | Add positional terms, speed techniques, pondering, and tablebase advice |
-| [Remus7](rust_engines/Remus7/remus7.md) | 3026 | Super Grandmaster | Rust | 3,330 | Use Lazy SMP (symmetric multiprocessing): search threads share a table |
-| [Remus8](rust_engines/Remus8/remus8.md) | 3099 | Super Grandmaster | Rust | 3,941 | Use Young Brothers Wait Concept (YBWC): search the first move before splitting work |
+| [Remus2](Day%202%20-%20Remus2%20searches%20ahead/Remus2/Remus2.md) | 1840 | Class A player | Python | 323 | Evaluation and alpha-beta search turn rules into decisions |
+| [Remus3](Day%203%20-%20Remus3%20adds%20the%20biggest%20gains/Remus3/Remus3.md) | 2086 | Expert | Python | 508 | Remember positions, order moves, and use an opening book |
+| [Remus4](Day%204%20-%20Remus4%20adds%20everything%20else/Remus4/Remus4.md) | 2195 | Expert | Python | 654 | Refine search, recognize draws, and improve endgame play |
+| [Remus5](rust_engines/Remus5/remus5.md) | 2738 | Super Grandmaster | Rust | 1,854 | Run Remus4's core algorithms as compiled code with a larger table |
+| [Remus6](rust_engines/Remus6/remus6.md) | 2824 | Super Grandmaster | Rust | 2,916 | Add positional terms, speed techniques, pondering, and tablebase advice |
+| [Remus7](rust_engines/Remus7/remus7.md) | 3026 | Super Grandmaster | Rust | 3,335 | Use Lazy SMP (symmetric multiprocessing): search threads share a table |
+| [Remus8](rust_engines/Remus8/remus8.md) | 3099 | Super Grandmaster | Rust | 3,946 | Use Young Brothers Wait Concept (YBWC): search the first move before splitting work |
 
 ELO values estimate playing strength from benchmarks; Remus1 is a rough estimate.
 Rank compares those numbers with human rating bands. These labels are not FIDE

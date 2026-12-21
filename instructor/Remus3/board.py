@@ -65,6 +65,49 @@ def square_name(square: int) -> str:
     return "abcdefgh"[square % 8] + "87654321"[square // 8]
 
 
+def parse_fen(fields: list[str]) -> Position:
+    """
+    Return the position that the fields of a FEN record describe.
+
+    FEN (Forsyth-Edwards Notation) writes a position as six fields, such as
+    "8/8/8/4k3/8/8/4P3/4K3 w - - 0 1": the pieces from a8 to h1, the side
+    to move, the castling rights, the en passant square, and two move counts.
+
+    Parameters
+    ----------
+    fields : list[str]
+        The six fields of the FEN record, in order.
+
+    Returns
+    -------
+    Position
+        The position the fields describe, in the same form as START_POSITION.
+    """
+    board = []
+    # The pieces run from a8 to h1, the same order as squares 0 to 63. A
+    # digit counts empty squares, such as "8" for an empty rank, and "/"
+    # ends a rank
+    for letter in fields[0]:
+        if letter.isdigit():
+            board += [EMPTY] * int(letter)
+        elif letter != "/":
+            # The letter's place in ".pnbrqk" is the kind of piece, and an
+            # upper-case letter is a White piece: "N" is WHITE + KNIGHT, 10
+            kind = ".pnbrqk".index(letter.lower())
+            board.append(WHITE + kind if letter.isupper() else kind)
+    # "KQkq" lists all four rights. A letter's place in "KQkq" picks its bit:
+    # "K" is 2 ** 0 = 1, "Q" is 2 ** 1 = 2, "k" is 4, and "q" is 8. A "-"
+    # means no side can castle
+    castling = 0
+    for letter in fields[2]:
+        if letter in "KQkq":
+            castling += 2 ** "KQkq".index(letter)
+    # fields[3] is the square a pawn just skipped over, or "-" for none
+    en_passant = -1 if fields[3] == "-" else parse_square(fields[3])
+    # fields[1] is "w" when White is to move
+    return (board, fields[1] == "w", castling, en_passant)
+
+
 def move_text(move: Move) -> str:
     """
     Return the UCI text of a move, such as "e7e8q". The promotion

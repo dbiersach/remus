@@ -21,93 +21,96 @@ flowchart TB
     n1["attacks.py<br/>is_attacked()"]:::module_attacks
     n2["board.py<br/>is_own()"]:::module_board
     n3["board.py<br/>move_text()"]:::module_board
-    n4["board.py<br/>parse_square()"]:::module_board
-    n5["board.py<br/>position_key()"]:::module_board
-    n6["board.py<br/>square_name()"]:::module_board
-    n7["evaluation.py<br/>evaluate()"]:::module_evaluation
-    n8["evaluation.py<br/>king_safety()"]:::module_evaluation
-    n9["evaluation.py<br/>mating_bonus()"]:::module_evaluation
-    n10["evaluation.py<br/>pawn_terms()"]:::module_evaluation
-    n11["exchange.py<br/>cheapest_attacker()"]:::module_exchange
-    n12["exchange.py<br/>exchange_score()"]:::module_exchange
-    n13["make_move.py<br/>make_move()"]:::module_make_move
-    n14["move_generation.py<br/>add_pawn_move()"]:::module_move_generation
-    n15["move_generation.py<br/>castling_moves()"]:::module_move_generation
-    n16["move_generation.py<br/>generate_moves()"]:::module_move_generation
-    n17["move_generation.py<br/>pawn_moves()"]:::module_move_generation
-    n18["move_generation.py<br/>piece_moves()"]:::module_move_generation
-    n19["opening_book.py<br/>book_moves()"]:::module_opening_book
-    n20["opening_book.py<br/>load_book()"]:::module_opening_book
-    n21["search.py<br/>alpha_beta()"]:::module_search
-    n22["search.py<br/>count_node()"]:::module_search
-    n23["search.py<br/>has_pieces()"]:::module_search
-    n24["search.py<br/>is_draw()"]:::module_search
-    n25["search.py<br/>ordered_moves()"]:::module_search
-    n26["search.py<br/>principal_variation()"]:::module_search
-    n27["search.py<br/>quiescence()"]:::module_search
-    n28["search.py<br/>think()"]:::module_search
-    n29["transposition_table.py<br/>probe()"]:::module_transposition_table
-    n30["transposition_table.py<br/>store()"]:::module_transposition_table
-    n31["uci.py<br/>module initialization"]:::module_uci
-    n32["uci.py<br/>legal_book_move()"]:::module_uci
-    n33["uci.py<br/>main()"]:::module_uci
-    n34["uci.py<br/>read_time()"]:::module_uci
+    n4["board.py<br/>parse_fen()"]:::module_board
+    n5["board.py<br/>parse_square()"]:::module_board
+    n6["board.py<br/>position_key()"]:::module_board
+    n7["board.py<br/>square_name()"]:::module_board
+    n8["evaluation.py<br/>evaluate()"]:::module_evaluation
+    n9["evaluation.py<br/>king_safety()"]:::module_evaluation
+    n10["evaluation.py<br/>mating_bonus()"]:::module_evaluation
+    n11["evaluation.py<br/>pawn_terms()"]:::module_evaluation
+    n12["exchange.py<br/>cheapest_attacker()"]:::module_exchange
+    n13["exchange.py<br/>exchange_score()"]:::module_exchange
+    n14["make_move.py<br/>make_move()"]:::module_make_move
+    n15["move_generation.py<br/>add_pawn_move()"]:::module_move_generation
+    n16["move_generation.py<br/>castling_moves()"]:::module_move_generation
+    n17["move_generation.py<br/>generate_moves()"]:::module_move_generation
+    n18["move_generation.py<br/>pawn_moves()"]:::module_move_generation
+    n19["move_generation.py<br/>piece_moves()"]:::module_move_generation
+    n20["opening_book.py<br/>book_moves()"]:::module_opening_book
+    n21["opening_book.py<br/>load_book()"]:::module_opening_book
+    n22["search.py<br/>alpha_beta()"]:::module_search
+    n23["search.py<br/>count_node()"]:::module_search
+    n24["search.py<br/>has_pieces()"]:::module_search
+    n25["search.py<br/>is_draw()"]:::module_search
+    n26["search.py<br/>ordered_moves()"]:::module_search
+    n27["search.py<br/>principal_variation()"]:::module_search
+    n28["search.py<br/>quiescence()"]:::module_search
+    n29["search.py<br/>think()"]:::module_search
+    n30["transposition_table.py<br/>probe()"]:::module_transposition_table
+    n31["transposition_table.py<br/>store()"]:::module_transposition_table
+    n32["uci.py<br/>module initialization"]:::module_uci
+    n33["uci.py<br/>legal_book_move()"]:::module_uci
+    n34["uci.py<br/>main()"]:::module_uci
+    n35["uci.py<br/>read_time()"]:::module_uci
     n0 --> n1
-    n3 --> n6
-    n7 --> n9
-    n7 --> n10
-    n7 --> n18
-    n10 --> n8
-    n11 --> n16
-    n12 --> n11
-    n15 --> n1
-    n16 --> n2
-    n16 --> n15
-    n16 --> n17
-    n16 --> n18
+    n3 --> n7
+    n4 --> n5
+    n8 --> n10
+    n8 --> n11
+    n8 --> n19
+    n11 --> n9
+    n12 --> n17
+    n13 --> n12
+    n16 --> n1
     n17 --> n2
-    n17 --> n14
+    n17 --> n16
+    n17 --> n18
+    n17 --> n19
     n18 --> n2
-    n21 --> n0
-    n21 --> n5
-    n21 --> n7
-    n21 --> n13
-    n21 --> n22
-    n21 --> n23
-    n21 --> n24
-    n21 --> n25
-    n21 --> n27
-    n21 --> n29
-    n21 --> n30
-    n25 --> n16
-    n26 --> n3
-    n26 --> n5
-    n26 --> n13
-    n26 --> n29
-    n27 --> n0
-    n27 --> n7
-    n27 --> n12
-    n27 --> n13
-    n27 --> n22
-    n27 --> n25
-    n28 --> n21
+    n18 --> n15
+    n19 --> n2
+    n22 --> n0
+    n22 --> n6
+    n22 --> n8
+    n22 --> n14
+    n22 --> n23
+    n22 --> n24
+    n22 --> n25
+    n22 --> n26
+    n22 --> n28
+    n22 --> n30
+    n22 --> n31
+    n26 --> n17
+    n27 --> n3
+    n27 --> n6
+    n27 --> n14
+    n27 --> n30
+    n28 --> n0
+    n28 --> n8
+    n28 --> n13
+    n28 --> n14
+    n28 --> n23
     n28 --> n26
-    n31 --> n33
-    n32 --> n0
-    n32 --> n3
-    n32 --> n13
-    n32 --> n16
-    n32 --> n19
+    n29 --> n22
+    n29 --> n27
+    n32 --> n34
+    n33 --> n0
     n33 --> n3
-    n33 --> n4
-    n33 --> n5
-    n33 --> n13
+    n33 --> n14
+    n33 --> n17
     n33 --> n20
-    n33 --> n28
-    n33 --> n32
-    n33 --> n34
-    n21 --> n21
-    n27 --> n27
+    n34 --> n3
+    n34 --> n4
+    n34 --> n5
+    n34 --> n6
+    n34 --> n14
+    n34 --> n21
+    n34 --> n29
+    n34 --> n33
+    n34 --> n35
+    n22 --> n22
+    n28 --> n28
     classDef module_attacks fill:#fadcec,stroke:#475569,stroke-width:1px,color:#172033;
     classDef module_board fill:#e2e5f3,stroke:#475569,stroke-width:1px,color:#172033;
     classDef module_evaluation fill:#fbd9d9,stroke:#475569,stroke-width:1px,color:#172033;

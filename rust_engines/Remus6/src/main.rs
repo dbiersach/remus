@@ -374,6 +374,13 @@ fn run() {
 }
 
 fn main() {
+    // A panic must not leave the GUI waiting for a move forever: report the
+    // error, answer the pending "go", and end the process
+    std::panic::set_hook(Box::new(|info| {
+        println!("info string error {info}");
+        println!("bestmove 0000");
+        std::process::exit(1);
+    }));
     // The search calls itself once per ply, so it runs on a thread with a large stack
     let worker = std::thread::Builder::new()
         .stack_size(STACK_BYTES)

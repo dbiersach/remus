@@ -92,8 +92,8 @@ excluded.
 | `src/table_metrics.rs` | 34 | 34 | 0 | Transposition-table probes, hits, cutoffs, stores, and replacements |
 | `src/diagnostics.rs` | 61 | 61 | 0 | Independent persistent search and ponder log writers |
 | `src/tablebase.rs` | 0 | 253 | -253 | FEN, HTTPS, JSON validation, cache, cooldown, and bounded wait |
-| `src/main.rs` | 420 | 345 | +75 | UCI options, legal predictions, pondering before the reply, the `planscores` command, and search control |
-| **Total** | **3,521** | **2,911** | **+610** | |
+| `src/main.rs` | 425 | 350 | +75 | UCI options, legal predictions, pondering before the reply, the `planscores` command, and search control |
+| **Total** | **3,526** | **2,916** | **+610** | |
 
 ### Supporting files
 
@@ -160,6 +160,10 @@ and options. It also supports `go infinite`, `go ponder`, `ponderhit`, and live 
 `isready` remains responsive during search. A FEN-only position has no repetition
 history before that FEN, and no record of a capture to take back. Wait for `bestmove`
 before starting another search or sending `quit`.
+
+Lucas Chess sends `position fen` for a game that starts from a set-up position. If
+the engine panics, a panic hook prints `info string error ...` and `bestmove 0000`
+before the process ends, so Lucas Chess is not left waiting for a move.
 
 `go depth N` ranks the candidates to depth N and applies no time limit. The engine
 still draws the kind of turn at depth 6, so two runs of the same fixed-depth search

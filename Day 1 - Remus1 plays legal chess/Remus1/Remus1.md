@@ -70,8 +70,7 @@ not Rust call graphs or a trace of one particular search.
 The diagrams use Mermaid's ELK layout. Each module has a stable box color across Python and Rust: `uci.py` and `main.rs`
 share blue, and both search modules use orange. Colors identify source modules,
 not execution frequency. An arrow
-points from the function making a call to the function being called. A loop marks
-recursion, where a function calls itself. A small bridge at a
+points from a caller to a callee, and a loop marks recursion. A small bridge at a
 crossing means the lines cross without joining. Arrows show possible calls, not
 execution order or call frequency.
 

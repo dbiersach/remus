@@ -20,7 +20,7 @@ Two changes control the search time. `uci.py` now gives `think()` two times: the
 | --- | --- |
 | 1:00 to 1:10 | An opening book is a list of good first moves in UCI text. In File Explorer, confirm that `opening_book.txt` is already in `Day 3 - Remus3 adds the biggest gains/Remus3`. The supplied data files do not have to be typed and don't represent code. |
 | 1:10 to 1:35 | Type `opening_book.py` (21 code lines): `load_book()` and `book_moves()`. |
-| 1:35 to 2:25 | In `think()`, add the aspiration window and the time that grows when the best move changes; in `uci.py`, add `legal_book_move()`, the game's moves, and the hard time limit (about 30 code lines). |
+| 1:35 to 2:25 | In `think()`, add the aspiration window and the time that grows when the best move changes; in `uci.py`, add `legal_book_move()`, the book switch for set-up positions, and the hard time limit (about 27 code lines). |
 | 2:25 to 2:30 | Change the name line in `uci.py` to `id name Remus3`. |
 
 ## What changes this period
@@ -30,7 +30,7 @@ Two changes control the search time. `uci.py` now gives `think()` two times: the
 | `opening_book.txt` | Supplied | Keep the existing file in the Remus3 folder; type nothing | Data, not code |
 | `opening_book.py` | New | Type the whole file: `load_book()` and `book_moves()` | 1 to 26 |
 | `search.py` | Edited (begun in Period 1) | Add the aspiration window and the time that grows when the best move changes, in `think()` | 20, 150 to 178 |
-| `uci.py` | Copied from `Day 2 - Remus2 searches ahead/Remus2`, edited | Add `legal_book_move()`, the game's moves, the hard time limit, and the name Remus3 | 3 to 7, 17 to 23, 27, 29, 35, 41 to 42, 47 to 61 |
+| `uci.py` | Copied from `Day 2 - Remus2 searches ahead/Remus2`, edited | Add `legal_book_move()`, the book switch, the hard time limit, and the name Remus3 | 3 to 7, 17 to 23, 27, 29 to 30, 36, 43, 52 to 66 |
 | All other files | Unchanged since Period 1 | No edits this period | Unchanged |
 
 Type the code shown in the screenshots. The line numbers refer to your own file at this point in the lesson. Work from the top down and preserve the displayed spacing.
@@ -78,26 +78,26 @@ In `think()`, from the top down:
 
 ![uci.py, line 27](../utils/images/Day3/period3_uci_line_27.png)
 
-![uci.py, line 29](../utils/images/Day3/period3_uci_line_29.png)
+![uci.py, lines 29 to 30](../utils/images/Day3/period3_uci_lines_29_to_30.png)
 
-![uci.py, line 35](../utils/images/Day3/period3_uci_line_35.png)
+![uci.py, line 36](../utils/images/Day3/period3_uci_line_36.png)
 
-![uci.py, lines 41 to 42](../utils/images/Day3/period3_uci_lines_41_to_42.png)
+![uci.py, line 43](../utils/images/Day3/period3_uci_line_43.png)
 
-![uci.py, lines 47 to 61](../utils/images/Day3/period3_uci_lines_47_to_61.png)
+![uci.py, lines 52 to 66](../utils/images/Day3/period3_uci_lines_52_to_66.png)
 
-`uci.py` grows from 51 lines to 68. The edits, from the top down:
+`uci.py` grows from 60 lines to 78. The edits, from the top down:
 
-1. Replace the import `from board import START_POSITION, parse_square, square_name` with two lines, `from attacks import in_check` and `from board import START_POSITION, move_text, parse_square` (lines 3 and 4).
+1. Replace the import `from board import START_POSITION, parse_fen, parse_square, square_name` with two lines, `from attacks import in_check` and `from board import START_POSITION, move_text, parse_fen, parse_square` (lines 3 and 4).
 2. Type `from move_generation import generate_moves` and `from opening_book import book_moves, load_book` (lines 6 and 7) under the `make_move` import.
 3. Type `def legal_book_move(position, played):` (lines 17 to 23) between `read_time()` and `main()`. It returns the first book move that the move generator also lists and that leaves the king safe, or `None`.
-4. At the top of `main()`, type `load_book()` (line 27), and under `position = START_POSITION` type `played = []` (line 29).
-5. Change the name line to `print("id name Remus3")` (line 35).
-6. In the `position` branch, replace `for text in words[3:]:` with `played = words[3:]` and `for text in played:` (lines 41 and 42), so the engine remembers the game's moves for the book.
-7. At the top of the `go` branch, replace the three lines from `clock_left = read_time(words, "wtime" if position[1] else "btime")` to `seconds = 2.0` with the four lines from `white = position[1]` to `seconds = longest = 2.0` (lines 47 to 50).
-8. Under `seconds = (clock_left / 30 + increment / 2) / 1000`, type `longest = min(3 * seconds, clock_left / 5000)` (line 53): at most three times the planned time, and never more than a fifth of the clock.
-9. Change the `movetime` line to `seconds = longest = read_time(words, "movetime") / 1000` (line 55), and replace `move = think(position, seconds)` with the three lines from `move = legal_book_move(position, played)` to `move = think(position, seconds, longest)` (lines 56 to 58).
-10. Replace the three lines that build the move's text, from `text = square_name(move[0]) + square_name(move[1])` to `text += ".pnbrqk"[move[2]]`, with the one line `text = move_text(move)` (line 61).
+4. At the top of `main()`, type `load_book()` (line 27), and under `position = START_POSITION` type `played = []` and `use_book = True` (lines 29 and 30).
+5. Change the name line to `print("id name Remus3")` (line 36).
+6. In the `position` branch, under `played = words[3:]`, type `use_book = words[1] == "startpos"` (line 43). The book's lines begin at the normal starting position, so after `position fen` the engine searches every move instead of looking in the book.
+7. At the top of the `go` branch, replace the three lines from `clock_left = read_time(words, "wtime" if position[1] else "btime")` to `seconds = 2.0` with the four lines from `white = position[1]` to `seconds = longest = 2.0` (lines 52 to 55).
+8. Under `seconds = (clock_left / 30 + increment / 2) / 1000`, type `longest = min(3 * seconds, clock_left / 5000)` (line 58): at most three times the planned time, and never more than a fifth of the clock.
+9. Change the `movetime` line to `seconds = longest = read_time(words, "movetime") / 1000` (line 60), and replace `move = think(position, seconds)` with the three lines from `move = legal_book_move(position, played) if use_book else None` to `move = think(position, seconds, longest)` (lines 61 to 63).
+10. Replace the three lines that build the move's text, from `text = square_name(move[0]) + square_name(move[1])` to `text += ".pnbrqk"[move[2]]`, with the one line `text = move_text(move)` (line 66).
 
 ## Done when
 

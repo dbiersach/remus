@@ -57,8 +57,8 @@ excluded.
 | `src/table_metrics.rs` | 34 | 34 | 0 | Transposition-table probes, hits, cutoffs, stores, and replacements |
 | `src/diagnostics.rs` | 61 | 72 | -11 | Independent persistent search and ponder log writers |
 | `src/tablebase.rs` | 253 | 0 | +253 | FEN, HTTPS, JSON validation, cache, cooldown, and bounded wait |
-| `src/main.rs` | 345 | 191 | +154 | UCI options, legal predictions, root lookup, pondering before the reply, and search control |
-| **Total** | **2,911** | **1,849** | **+1,062** | |
+| `src/main.rs` | 350 | 196 | +154 | UCI options, legal predictions, root lookup, pondering before the reply, and search control |
+| **Total** | **2,916** | **1,854** | **+1,062** | |
 
 ### Supporting files
 
@@ -119,6 +119,10 @@ Fixed-depth and perft commands bypass book and tablebase selection. A FEN-only p
 has no repetition history before that FEN. Wait for `bestmove` before starting another
 search or sending `quit` . It also supports `go infinite` , `go ponder` , `ponderhit` ,
 and live `stop` ; `isready` remains responsive during native search.
+
+Lucas Chess sends `position fen` for a game that starts from a set-up position. If
+the engine panics, a panic hook prints `info string error ...` and `bestmove 0000`
+before the process ends, so Lucas Chess is not left waiting for a move.
 
 For maintainer analysis, `uci` returns identity/options and ends with `uciok`;
 `isready` returns `readyok`. Neither command searches a position. `position` normally

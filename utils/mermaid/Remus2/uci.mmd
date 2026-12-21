@@ -17,19 +17,21 @@ config:
     padding: 10
 ---
 flowchart TB
-    n0["board.py<br/>parse_square()"]:::module_board
-    n1["board.py<br/>square_name()"]:::module_board
-    n2["make_move.py<br/>make_move()"]:::module_make_move
-    n3["search.py<br/>think()"]:::module_search
-    n4["uci.py<br/>module initialization"]:::module_uci
-    n5["uci.py<br/>main()"]:::module_uci
-    n6["uci.py<br/>read_time()"]:::module_uci
-    n4 --> n5
-    n5 --> n0
-    n5 --> n1
-    n5 --> n2
-    n5 --> n3
+    n0["board.py<br/>parse_fen()"]:::module_board
+    n1["board.py<br/>parse_square()"]:::module_board
+    n2["board.py<br/>square_name()"]:::module_board
+    n3["make_move.py<br/>make_move()"]:::module_make_move
+    n4["search.py<br/>think()"]:::module_search
+    n5["uci.py<br/>module initialization"]:::module_uci
+    n6["uci.py<br/>main()"]:::module_uci
+    n7["uci.py<br/>read_time()"]:::module_uci
     n5 --> n6
+    n6 --> n0
+    n6 --> n1
+    n6 --> n2
+    n6 --> n3
+    n6 --> n4
+    n6 --> n7
     classDef module_board fill:#e2e5f3,stroke:#475569,stroke-width:1px,color:#172033;
     classDef module_make_move fill:#ece4d6,stroke:#475569,stroke-width:1px,color:#172033;
     classDef module_search fill:#fde2cf,stroke:#475569,stroke-width:1px,color:#172033;

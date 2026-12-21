@@ -14,7 +14,7 @@ experience, and know how to play chess. See the
 | | 10:00 to 10:30 | Break |
 | P2 | 10:30 to 12:00 | [Move ordering and quiescence](Day_2_Period_2_Syllabus.md) |
 | | 12:00 to 1:00 | Lunch |
-| P3 | 1:00 to 2:30 | [Alpha-beta and iterative deepening](Day_2_Period_3_Syllabus.md) |
+| P3 | 1:00 to 2:30 | [Alpha-beta, iterative deepening, and set-up positions](Day_2_Period_3_Syllabus.md) |
 | | 2:30 to 3:00 | Break |
 | P4 | 3:00 to 4:30 | [Remus2 against Remus1 and the student pair](Day_2_Period_4_Syllabus.md) |
 
@@ -39,13 +39,14 @@ experience, and know how to play chess. See the
 
 [`Day_2_Period_2_Syllabus.md`](Day_2_Period_2_Syllabus.md) gives the goal, typing instructions, file and line references, and completion checks for this period.
 
-## Period 3, 1:00 to 2:30: Alpha-beta and iterative deepening
+## Period 3, 1:00 to 2:30: Alpha-beta, iterative deepening, and set-up positions
 
 | Time | Activity |
 | --- | --- |
 | 1:00 to 1:10 | Reminder of checkmate and stalemate: a side with no legal move has lost if in check, and draws if not. |
-| 1:10 to 2:10 | Type `alpha_beta()` and `think()` (about 43 code lines), which finish `search.py`. Change the name line in `uci.py` to `id name Remus2`. |
-| 2:10 to 2:30 | Press Run Python File in `Day 2 - Remus2 searches ahead/Remus2/verify_remus2.py` and fix any file it names until the terminal prints `Remus2 passes every test`. |
+| 1:10 to 2:00 | Type `alpha_beta()` and `think()` (about 43 code lines), which finish `search.py`. |
+| 2:00 to 2:15 | Type `parse_fen()` in `board.py` (14 code lines), then the `position fen` lines and the error guard in `uci.py`. Change the name line in `uci.py` to `id name Remus2`. |
+| 2:15 to 2:30 | Press Run Python File in `Day 2 - Remus2 searches ahead/Remus2/verify_remus2.py` and fix any file it names until the terminal prints `Remus2 passes every test`. |
 
 [`Day_2_Period_3_Syllabus.md`](Day_2_Period_3_Syllabus.md) gives the goal, typing instructions, file and line references, and completion checks for this period.
 
@@ -61,4 +62,4 @@ experience, and know how to play chess. See the
 
 ## By the end of the day
 
-**Checkpoint:** Remus2 is complete, 300 code lines, and it passes every test in `verify_remus2.py`.
+**Checkpoint:** Remus2 is complete, 323 code lines, and it passes every test in `verify_remus2.py`.

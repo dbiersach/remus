@@ -21,8 +21,8 @@ P3 1:00 to 2:30, and P4 3:00 to 4:30.
 | Day | What the student pairs build | Code lines typed | Ends with |
 | --- | --- | ---: | --- |
 | 1 | Remus1: the board, moves, attacks, move generation, a random mover, and the UCI loop | 189 | Remus1 plays legal chess in Lucas Chess |
-| 2 | Remus2: the evaluation and the search | 123 | Remus2 plays Remus1 and the student pair in Lucas Chess |
-| 3 | Remus3: pawn structure, the table, killers, the null move, the book, the clock | 184 | Remus3 plays Remus2 and the student pair |
+| 2 | Remus2: the evaluation, the search, and set-up positions | 146 | Remus2 plays Remus1 and the student pair in Lucas Chess |
+| 3 | Remus3: pawn structure, the table, killers, the null move, the book, the clock | 185 | Remus3 plays Remus2 and the student pair |
 | 4 | Remus4: draw sense, pruning, exchanges, the full evaluation | 146 | Remus4 plays Remus3 and Remus5 |
 | 5 | The science project: where to measure, and which crystals | 57 | Science results and the take-home copy |
 
@@ -117,13 +117,14 @@ The games use the student pair's completed engines. Run the corresponding verifi
 | 10:50 to 11:55 | In `Day 2 - Remus2 searches ahead/Remus2`, keep the three import lines of Remus1's `search.py`, change `import random` to `import time`, delete Remus1's random-move `think()`, and type the rest of the top of Remus2's `search.py` (about 50 code lines): the imports and constants, `ordered_moves()`, `count_node()`, and `quiescence()`. |
 | 11:55 to 12:00 | Swap driver and navigator. |
 
-### P3, 1:00 to 2:30: Alpha-beta and iterative deepening
+### P3, 1:00 to 2:30: Alpha-beta, iterative deepening, and set-up positions
 
 | Time | Activity |
 | --- | --- |
 | 1:00 to 1:10 | Reminder of checkmate and stalemate: a side with no legal move has lost if in check, and draws if not. |
-| 1:10 to 2:10 | Type `alpha_beta()` and `think()` (about 43 code lines), which finish `search.py`. Change the name line in `uci.py` to `id name Remus2`. |
-| 2:10 to 2:30 | Press Run Python File in `Day 2 - Remus2 searches ahead/Remus2/verify_remus2.py` and fix any file it names until the terminal prints `Remus2 passes every test`. |
+| 1:10 to 2:00 | Type `alpha_beta()` and `think()` (about 43 code lines), which finish `search.py`. |
+| 2:00 to 2:15 | Type `parse_fen()` in `board.py` (14 code lines), then the `position fen` lines and the error guard in `uci.py`. Change the name line in `uci.py` to `id name Remus2`. |
+| 2:15 to 2:30 | Press Run Python File in `Day 2 - Remus2 searches ahead/Remus2/verify_remus2.py` and fix any file it names until the terminal prints `Remus2 passes every test`. |
 
 ### P4, 3:00 to 4:30: Remus2 against Remus1 and the student pair
 
@@ -133,11 +134,11 @@ The games use the student pair's completed engines. Run the corresponding verifi
 | 3:25 to 4:05 | The student pair plays together as a team in one 10+0 game against its Remus2: 10 minutes per side, with no increment. The student pair chooses White or Black and agrees on each move (Part 3 of the guide). |
 | 4:05 to 4:30, if time remains | One round of the student pair's Remus2 against Stockfish 1500, two 10-minute games played at once in two Lucas workers. |
 
-**Checkpoint:** Remus2 is complete, 300 code lines, and it passes every test in `verify_remusN.py` (with your version number in place of N).
+**Checkpoint:** Remus2 is complete, 323 code lines, and it passes every test in `verify_remusN.py` (with your version number in place of N).
 
 ## Day 3: Remus3
 
-**Goal for the day:** the student pair turns its Remus2 into Remus3 by typing the 184
+**Goal for the day:** the student pair turns its Remus2 into Remus3 by typing the 185
 new lines, then tests it in P4. The code at each checkpoint includes the functions needed to start the engine. Successful startup alone does not test chess behavior.
 
 ### P1, 8:30 to 10:00: Pawn structure, the bishop pair, and the rook table
@@ -179,7 +180,7 @@ new lines, then tests it in P4. The code at each checkpoint includes the functio
 
 Play stops at 4:30, the end of the period, even in the middle of a game.
 
-**Checkpoint:** Remus3 is complete, 484 code lines, and it passes every test in `verify_remusN.py` (with your version number in place of N).
+**Checkpoint:** Remus3 is complete, 508 code lines, and it passes every test in `verify_remusN.py` (with your version number in place of N).
 
 ## Day 4: Remus4
 
@@ -221,7 +222,7 @@ Play stops at 4:30, the end of the period, even in the middle of a game.
 
 Play stops at 4:30, the end of the period, even in the middle of a game.
 
-**Checkpoint:** Remus4 is complete, 630 code lines, and it passes every test in `verify_remusN.py` (with your version number in place of N).
+**Checkpoint:** Remus4 is complete, 654 code lines, and it passes every test in `verify_remusN.py` (with your version number in place of N).
 
 ## Day 5: The science project
 

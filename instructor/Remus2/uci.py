@@ -9,7 +9,7 @@ promotion letter's place in ".pnbrqk" is the kind of piece.
 
 import sys
 
-from board import START_POSITION, parse_square, square_name
+from board import START_POSITION, parse_fen, parse_square, square_name
 from make_move import make_move
 from search import think
 
@@ -37,7 +37,14 @@ def main():
             # then the moves played since. words[3:] is every word from
             # the fourth on (words[0] is "position"), so just the moves
             position = START_POSITION
-            for text in words[3:]:
+            played = words[3:]
+            # "position fen <six fields> moves e2e4": a set-up position,
+            # such as one loaded from a PGN. words[2:8] are the six FEN
+            # fields, and the moves start at words[9], after "moves"
+            if words[1] == "fen":
+                position = parse_fen(words[2:8])
+                played = words[9:]
+            for text in played:
                 # A move such as "e7e8q" has a fifth letter only for a
                 # promotion. Its place in ".pnbrqk" is the piece kind:
                 # "q" is at 5, QUEEN. With no fifth letter, promotion is 0
@@ -75,4 +82,12 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # A mistake in the engine must not leave the GUI waiting for a move
+    # forever: report the error, answer the pending "go", then let the
+    # error stop the engine as usual
+    try:
+        main()
+    except Exception as error:
+        print("info string error " + repr(error))
+        print("bestmove 0000", flush=True)
+        raise

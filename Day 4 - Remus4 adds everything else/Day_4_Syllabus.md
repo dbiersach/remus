@@ -64,4 +64,4 @@ Play stops at 4:30, the end of the period, even in the middle of a game.
 
 ## By the end of the day
 
-**Checkpoint:** Remus4 is complete, 630 code lines, and it passes every test in `verify_remus4.py`.
+**Checkpoint:** Remus4 is complete, 654 code lines, and it passes every test in `verify_remus4.py`.

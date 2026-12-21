@@ -4,7 +4,7 @@
 experience, and know how to play chess. See the
 [prerequisites for the week](../docs/workshop_syllabus.md#prerequisites).
 
-**Goal for the day:** the student pair turns its Remus2 into Remus3 by typing the 184 new lines, then tests it in P4. The code at each checkpoint includes the functions needed to start the engine. Successful startup alone does not test chess behavior.
+**Goal for the day:** the student pair turns its Remus2 into Remus3 by typing the 185 new lines, then tests it in P4. The code at each checkpoint includes the functions needed to start the engine. Successful startup alone does not test chess behavior.
 
 ## The day at a glance
 
@@ -67,4 +67,4 @@ Play stops at 4:30, the end of the period, even in the middle of a game.
 
 ## By the end of the day
 
-**Checkpoint:** Remus3 is complete, 484 code lines, and it passes every test in `verify_remus3.py`.
+**Checkpoint:** Remus3 is complete, 508 code lines, and it passes every test in `verify_remus3.py`.

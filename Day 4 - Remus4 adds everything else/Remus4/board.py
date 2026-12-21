@@ -26,6 +26,22 @@ def square_name(square):
     return "abcdefgh"[square % 8] + "87654321"[square // 8]
 
 
+def parse_fen(fields):
+    board = []
+    for letter in fields[0]:
+        if letter.isdigit():
+            board += [EMPTY] * int(letter)
+        elif letter != "/":
+            kind = ".pnbrqk".index(letter.lower())
+            board.append(WHITE + kind if letter.isupper() else kind)
+    castling = 0
+    for letter in fields[2]:
+        if letter in "KQkq":
+            castling += 2 ** "KQkq".index(letter)
+    en_passant = -1 if fields[3] == "-" else parse_square(fields[3])
+    return (board, fields[1] == "w", castling, en_passant, int(fields[4]))
+
+
 def move_text(move):
     text = square_name(move[0]) + square_name(move[1])
     if move[2]:

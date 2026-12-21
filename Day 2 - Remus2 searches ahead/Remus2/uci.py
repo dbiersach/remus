@@ -1,6 +1,6 @@
 import sys
 
-from board import START_POSITION, parse_square, square_name
+from board import START_POSITION, parse_fen, parse_square, square_name
 from make_move import make_move
 from search import think
 
@@ -24,7 +24,11 @@ def main():
             print("readyok", flush=True)
         elif words[0] == "position":
             position = START_POSITION
-            for text in words[3:]:
+            played = words[3:]
+            if words[1] == "fen":
+                position = parse_fen(words[2:8])
+                played = words[9:]
+            for text in played:
                 promotion = ".pnbrqk".index(text[4]) if len(text) > 4 else 0
                 move = (parse_square(text[0:2]), parse_square(text[2:4]), promotion)
                 position = make_move(position, move)
@@ -48,4 +52,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        print("info string error " + repr(error))
+        print("bestmove 0000", flush=True)
+        raise

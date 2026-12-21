@@ -225,6 +225,20 @@ playing strength.
 
 ![Remus5 points to the supplied Rust executable](../utils/images/lucas_chess/18_remus5_path.jpg)
 
+## Start Remus from a set-up position
+
+Remus2 to Remus8 and Niram can play on from any position, not only the normal start.
+Load a PGN in Lucas Chess, or set up a position in its position editor, then start a
+game against the engine from that position. A PGN that begins from the normal start
+reaches Remus as `position startpos moves ...`. A PGN with a `[FEN]` tag, or a
+position set up by hand, reaches Remus as `position fen` followed by the six FEN
+fields, which Remus reads with `parse_fen()`. Remus3 and Remus4 skip their opening
+book after a set-up position, because the book's lines begin at the normal start.
+Remus1 plays only from the normal start.
+
+If an error stops Remus2 to Remus8 or Niram, the engine still answers Lucas Chess
+with `bestmove 0000` before it ends, so Lucas does not freeze waiting for a move.
+
 ## Lucas Chess at home
 
 Lucas Chess is free. To use it on your own computer at home, download the installer
@@ -251,7 +265,7 @@ your own copy through Lucas Chess for that game.
 | What you see | What to check |
 | --- | --- |
 | Lucas shows an error when you add a workshop Python engine | Open `uci.py` beside the selected `remusN.bat` and press Run Python File. A load error shows a traceback naming the file and line. Successful startup waits silently for commands; it does not test chess functions. Close that run's terminal before retrying in Lucas. |
-| A workshop Python engine never moves | Open `verify_remusN.py` (with your version number in place of N) in the engine folder selected by Lucas and press Run Python File. Require its success line; fix any `PROBLEM:` or traceback. Its UCI check looks for the name and handshake replies, then checks nine move histories against independent legal-reply references, including castling, en passant, promotion, checkmate, and stalemate. Terminal cases require `0000`; other cases reject it. It does not test every position or book choice. If it passes but Lucas still fails, check the saved engine path and project setup; the verifier launches `uci.py` directly and does not test `remusN.bat` or Lucas's configuration. |
+| A workshop Python engine never moves | Open `verify_remusN.py` (with your version number in place of N) in the engine folder selected by Lucas and press Run Python File. Require its success line; fix any `PROBLEM:` or traceback. Its UCI check looks for the name and handshake replies, then checks nine move histories against independent legal-reply references, including castling, en passant, promotion, checkmate, and stalemate. Remus2 to Remus4 also answer three set-up positions sent as FEN and answer `bestmove 0000` after an unreadable FEN. Terminal cases require `0000`; other cases reject it. It does not test every position or book choice. If it passes but Lucas still fails, check the saved engine path and project setup; the verifier launches `uci.py` directly and does not test `remusN.bat` or Lucas's configuration. |
 | Remus5 cannot start | Confirm the entry points to `rust_engines/Remus5/remus5.exe`, not a Python launcher. The workshop Python verifier does not test this executable. Report a persistent startup error to the teacher; opening a console window alone is not a chess test. |
 | **Launch workers** does nothing | Quit Lucas Chess and start it again from the Start menu or the desktop icon, then reopen the queued tournament. Launching workers should open board windows and advance the move lists. If it does not, the games have not started; this is not a failed chess result. |
 

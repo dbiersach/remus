@@ -22,18 +22,18 @@ The name line in `uci.py` stays `id name Remus3` until Period 4. No new file is 
 | --- | --- |
 | 8:30 to 8:35 | In File Explorer, copy only the engine `.py` modules from `Day 3 - Remus3 adds the biggest gains/Remus3` into `Day 4 - Remus4 adds everything else/Remus4`, excluding the verifier. Keep the destination guide, verifier, launcher, and supplied data. |
 | 8:35 to 8:45 | Reminder of threefold repetition and the fifty-move rule. Late move reductions, principal variation search, and futility pruning: three ways to spend less time on moves that are probably bad. |
-| 8:45 to 9:55 | The halfmove clock in `board.py` and `make_move.py`, the game history in `uci.py`, then `is_draw()`, the history list, futility pruning, late move reductions, and PVS in `search.py` (about 36 code lines). Press Run Python File in `Day 4 - Remus4 adds everything else/Remus4/verify_remus4.py` until the terminal prints `Remus4 after Period 1 passes every test`. |
+| 8:45 to 9:55 | The halfmove clock in `board.py` and `make_move.py`, the game history in `uci.py`, then `is_draw()`, the history list, futility pruning, late move reductions, and PVS in `search.py` (about 37 code lines). Press Run Python File in `Day 4 - Remus4 adds everything else/Remus4/verify_remus4.py` until the terminal prints `Remus4 after Period 1 passes every test`. |
 | 9:55 to 10:00 | Swap driver and navigator. |
 
 ## What changes this period
 
 | File | New or edited | What the student pair does | Lines in your file |
 | --- | --- | --- | --- |
-| `board.py` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3`, edited | Add the halfmove clock to the starting position | 10 |
+| `board.py` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3`, edited | Add the halfmove clock to the starting position and to `parse_fen()` | 10, 42 |
 | `make_move.py` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3`, edited | Count the halfmove clock | 7, 13, 27 |
 | `move_generation.py` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3`, edited | Read only the first four parts of the position | 54 |
 | `search.py` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3`, edited | Add `is_draw()`, the history, futility pruning, late move reductions, and principal variation search | 20, 32, 85 to 87, 102 to 104, 123 to 170, 192 to 193, 206 |
-| `uci.py` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3`, edited | Record the game's positions and pass them to `think()` | 4, 30, 43, 45, 61 |
+| `uci.py` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3`, edited | Record the game's positions and pass them to `think()` | 4, 31, 48, 50, 66 |
 | `attacks.py`, `evaluation.py`, `transposition_table.py`, `opening_book.py`, `opening_book.txt`, `remus4.bat` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3` | No edits this period | Unchanged |
 
 Type the code shown in the screenshots. The line numbers refer to your own file at this point in the lesson. Work from the top down and preserve the displayed spacing.
@@ -44,7 +44,11 @@ Type the code shown in the screenshots. The line numbers refer to your own file 
 
 ![board.py, line 10](../utils/images/Day4/period1_board_line_10.png)
 
+![board.py, line 42](../utils/images/Day4/period1_board_line_42.png)
+
 Change the starting position to `START_POSITION = (START_BOARD, True, 15, -1, 0)` (line 10). The fifth part, 0, is the halfmove clock: no move has been played yet.
+
+At the end of `parse_fen()`, change the return line to `return (board, fields[1] == "w", castling, en_passant, int(fields[4]))` (line 42). The fifth FEN field is the halfmove clock of the set-up position, such as 12 when the last capture or pawn move came twelve moves ago.
 
 ### `make_move.py`
 
@@ -100,20 +104,20 @@ Change the first line of `generate_moves()`'s body to `board, white, castling, e
 
 ![uci.py, line 4](../utils/images/Day4/period1_uci_line_4.png)
 
-![uci.py, line 30](../utils/images/Day4/period1_uci_line_30.png)
+![uci.py, line 31](../utils/images/Day4/period1_uci_line_31.png)
 
-![uci.py, line 43](../utils/images/Day4/period1_uci_line_43.png)
+![uci.py, line 48](../utils/images/Day4/period1_uci_line_48.png)
 
-![uci.py, line 45](../utils/images/Day4/period1_uci_line_45.png)
+![uci.py, line 50](../utils/images/Day4/period1_uci_line_50.png)
 
-![uci.py, line 61](../utils/images/Day4/period1_uci_line_61.png)
+![uci.py, line 66](../utils/images/Day4/period1_uci_line_66.png)
 
-`uci.py` grows from 68 lines to 71.
+`uci.py` grows from 78 lines to 81.
 
-1. Add `position_key` to the board import: `from board import START_POSITION, move_text, parse_square, position_key` (line 4).
-2. Type `game_history = []` (line 30) under `played = []`.
-3. In the `position` branch, type `game_history = []` (line 43) under `played = words[3:]`, and type `game_history.append(position_key(position))` (line 45) as the first line inside the loop `for text in played:`. Each position of the game goes into the history before its move is played.
-4. Pass the history to the search: `move = think(position, game_history, seconds, longest)` (line 61).
+1. Add `position_key` to the board import: `from board import START_POSITION, move_text, parse_fen, parse_square, position_key` (line 4).
+2. Type `game_history = []` (line 31) under `use_book = True`.
+3. In the `position` branch, type `game_history = []` (line 48) above `for text in played:`, and type `game_history.append(position_key(position))` (line 50) as the first line inside the loop `for text in played:`. Each position of the game goes into the history before its move is played.
+4. Pass the history to the search: `move = think(position, game_history, seconds, longest)` (line 66).
 
 The terminal prints actual results beside `(expected ...)` references. A `PROBLEM:` message or a traceback means the run has not passed; fix the reported problem and rerun. Continue only after the final success line named in the schedule. These checks cover the listed reference cases, not every position or code branch.
 

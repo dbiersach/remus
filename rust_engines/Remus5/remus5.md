@@ -55,8 +55,8 @@ excluded.
 | `src/search.rs` | 387 | Not applicable | Not applicable | Move selection, search, ordering, and evaluation integration |
 | `src/table_metrics.rs` | 34 | Not applicable | Not applicable | Transposition-table probes, hits, cutoffs, stores, and replacements |
 | `src/diagnostics.rs` | 72 | Not applicable | Not applicable | Persistent search diagnostics and timing |
-| `src/main.rs` | 191 | Not applicable | Not applicable | UCI commands, configuration, root selection, and engine orchestration |
-| **Total** | **1,849** | Not applicable | Not applicable | |
+| `src/main.rs` | 196 | Not applicable | Not applicable | UCI commands, configuration, root selection, and engine orchestration |
+| **Total** | **1,854** | Not applicable | Not applicable | |
 
 ### Supporting files
 
@@ -69,11 +69,11 @@ excluded.
 
 ## Python Remus4 versus Rust Remus5 code size
 
-Remus5 has 1,849 Total Lines of Code (TLOC), compared with 630 for
+Remus5 has 1,854 Total Lines of Code (TLOC), compared with 654 for
 [Python Remus4](../../Day%204%20-%20Remus4%20adds%20everything%20else/Remus4/Remus4.md).
 It is nearly three times as long because it makes performance-related machinery
 explicit, adds diagnostic features, and uses more verbose syntax. It preserves
-Remus4's core search and evaluation design; the additional 1,219 lines do not
+Remus4's core search and evaluation design; the additional 1,200 lines do not
 represent three times as much chess knowledge.
 
 The module comparison shows where those lines go. These totals exclude supplied
@@ -81,15 +81,15 @@ verifiers and external checking tools.
 
 | Responsibility | Remus4 Python TLOC | Remus5 Rust TLOC | Increase |
 | --- | ---: | ---: | ---: |
-| Board representation | 23 | 204 | 181 |
+| Board representation | 37 | 204 | 167 |
 | Applying moves, attacks, move generation | 119 | 377 | 258 |
 | Evaluation | 135 | 311 | 176 |
 | Search | 212 | 387 | 175 |
 | Transposition table | 22 | 130 | 108 |
 | Exchange evaluation and opening book | 57 | 143 | 86 |
-| UCI interface | 62 | 191 | 129 |
+| UCI interface | 72 | 196 | 124 |
 | Diagnostic logging and table metrics | 0 | 106 | 106 |
-| **Total** | **630** | **1,849** | **1,219** |
+| **Total** | **654** | **1,854** | **1,200** |
 
 ### Python supplies machinery in very little code
 
@@ -117,8 +117,8 @@ make frequent search operations cheaper, at the cost of more source code.
 ### The totals include different amounts of supplied data
 
 Python's piece-square values live in the supplied `piece_square_tables.json`,
-outside its 630-line count. Rust declares the corresponding values inside
-`evaluation.rs`, so those source lines count toward 1,849. Students type neither
+outside its 654-line count. Rust declares the corresponding values inside
+`evaluation.rs`, so those source lines count toward 1,854. Students type neither
 set of values. This difference makes the totals an imperfect measure of the
 relative amount of engine logic.
 
@@ -190,6 +190,10 @@ The engine accepts `position startpos moves ...` , `position fen ...` , timed `g
 Fixed-depth and perft commands bypass book and tablebase selection. A FEN-only position
 has no repetition history before that FEN. Wait for `bestmove` before starting another
 search or sending `quit` .
+
+Lucas Chess sends `position fen` for a game that starts from a set-up position. If
+the engine panics, a panic hook prints `info string error ...` and `bestmove 0000`
+before the process ends, so Lucas Chess is not left waiting for a move.
 
 For maintainer analysis, `uci` returns identity/options and ends with `uciok`;
 `isready` returns `readyok`. Neither command searches a position. `position` normally

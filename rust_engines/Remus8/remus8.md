@@ -58,8 +58,8 @@ excluded.
 | `src/search_metrics.rs` | 72 | 57 | +15 | Per-worker timing, nodes, re-search costs, and scheduling counters |
 | `src/table_metrics.rs` | 39 | 39 | 0 | Transposition-table probes, hits, cutoffs, stores, and replacements |
 | `src/tablebase.rs` | 253 | 253 | 0 | Bounded root advice, native legality validation, response cache, and network fallback |
-| `src/main.rs` | 382 | 372 | +10 | UCI commands, configuration, root selection, and engine orchestration |
-| **Total** | **3,941** | **3,330** | **+611** | |
+| `src/main.rs` | 387 | 377 | +10 | UCI commands, configuration, root selection, and engine orchestration |
+| **Total** | **3,946** | **3,335** | **+611** | |
 
 ### Supporting files
 
@@ -129,6 +129,10 @@ The engine supports `position startpos moves ...` , `position fen ...` , timed `
 `go depth N` , `go perft N` , `go infinite` , `go ponder` , `ponderhit` , `stop` , and
 `eval` . A fixed-depth search bypasses both opening-book and tablebase selection. Only
 UCI protocol output is written to stdout.
+
+Lucas Chess sends `position fen` for a game that starts from a set-up position. If
+the engine panics, a panic hook prints `info string error ...` and `bestmove 0000`
+before the process ends, so Lucas Chess is not left waiting for a move.
 
 For a single-worker native search, start a fresh engine process so cached results
 and search history from earlier requests do not affect the comparison. The following

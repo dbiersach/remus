@@ -1721,14 +1721,21 @@ Read UCI commands, maintain game state, choose legal root moves, and report resu
 | 403 | <code>}</code> | Close the preceding block, expression, call, or collection. |
 | 404 | <code></code> | Blank line separating related declarations or steps. |
 | 405 | <code>fn main() {</code> | Declare main(); its parameters and return type define the interface. |
-| 406 | <code>    // The search calls itself once per ply, so it runs on a thread with a large stack</code> | Source explanation: The search calls itself once per ply, so it runs on a thread with a large stack |
-| 407 | <code>    let worker = std::thread::Builder::new()</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 408 | <code>        .stack&#95;size(STACK&#95;BYTES)</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 409 | <code>        .spawn(run);</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
-| 410 | <code>    if let Ok(handle) = worker {</code> | Test the condition and execute this branch only when it matches. |
-| 411 | <code>        let &#95; = handle.join();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
-| 412 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
-| 413 | <code>}</code> | Close the preceding block, expression, call, or collection. |
+| 406 | <code>    // A panic must not leave the GUI waiting for a move forever: report the</code> | Source explanation: A panic must not leave the GUI waiting for a move forever: report the |
+| 407 | <code>    // error, answer the pending &quot;go&quot;, and end the process</code> | Source explanation: error, answer the pending &quot;go&quot;, and end the process |
+| 408 | <code>    std::panic::set&#95;hook(Box::new(&#124;info&#124; {</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 409 | <code>        println!(&quot;info string error {info}&quot;);</code> | Format and send text to the output destination shown. |
+| 410 | <code>        println!(&quot;bestmove 0000&quot;);</code> | Format and send text to the output destination shown. |
+| 411 | <code>        std::process::exit(1);</code> | Specify this field, argument, or element&#x27;s type or value in the enclosing declaration. |
+| 412 | <code>    }));</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 413 | <code>    // The search calls itself once per ply, so it runs on a thread with a large stack</code> | Source explanation: The search calls itself once per ply, so it runs on a thread with a large stack |
+| 414 | <code>    let worker = std::thread::Builder::new()</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 415 | <code>        .stack&#95;size(STACK&#95;BYTES)</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 416 | <code>        .spawn(run);</code> | Evaluate or continue this expression in main(); a final expression without a semicolon supplies its block&#x27;s value. |
+| 417 | <code>    if let Ok(handle) = worker {</code> | Test the condition and execute this branch only when it matches. |
+| 418 | <code>        let &#95; = handle.join();</code> | Bind the local name or destructured fields to the expression; mut permits later reassignment. |
+| 419 | <code>    }</code> | Close the preceding block, expression, call, or collection. |
+| 420 | <code>}</code> | Close the preceding block, expression, call, or collection. |
 
 ### make_move.rs
 
@@ -4193,7 +4200,7 @@ Store and retrieve bounded search results using position keys.
 
 ## Source coverage and identity
 
-The reference covers all 14 runtime Rust modules and all 3,877 physical source lines. These are source-reference line numbers, not student typing totals. The overview's Lines of code count excludes blank and comment lines. SHA-256 identifies exact source bytes, including line endings.
+The reference covers all 14 runtime Rust modules and all 3,884 physical source lines. These are source-reference line numbers, not student typing totals. The overview's Lines of code count excludes blank and comment lines. SHA-256 identifies exact source bytes, including line endings.
 
 | Source | SHA-256 |
 | --- | --- |
@@ -4201,13 +4208,13 @@ The reference covers all 14 runtime Rust modules and all 3,877 physical source l
 | [src/board.rs](src/board.rs) | `f270d32c8b7f79bc95d1487a35d6996936ee6f461f375036a5cbdcee0751f537` |
 | [src/evaluation.rs](src/evaluation.rs) | `f17631363f0026923bf69659a0d722c3a1d2accda5f30a0894cbd5406ac5905a` |
 | [src/exchange.rs](src/exchange.rs) | `c1b1fe90c897dccafcf28744abb1b2d127397f0c073ea0051bf75cf76b50e892` |
-| [src/main.rs](src/main.rs) | `026bd0ed925406c513c663d953d25e1fe342a0b4f456fec3b96e9175b6fed593` |
+| [src/main.rs](src/main.rs) | `345bc45a00440c4c47a73792de061d2da6dfa591bc5699b13dd47f0878b35253` |
 | [src/make_move.rs](src/make_move.rs) | `4938de91a0a73b973c936fe698821881b85f50b11e0475eecff0668379bf9957` |
 | [src/move_generation.rs](src/move_generation.rs) | `f66d5bf0e3e2ad3bd248df7c47aad3f6f4c9d84f7cc569dc5a8376f5f33e7db3` |
 | [src/opening_book.rs](src/opening_book.rs) | `37dbe9750c830b6a4132d199555ffe06fd63d834303ceb874866dd821e69f865` |
 | [src/search.rs](src/search.rs) | `a3ce55028f6912c610ec71f338ef68677f52e8349cc5df30255b5512d7a1131e` |
-| [src/search_control.rs](src/search_control.rs) | `6c3ecffa46f4da253c3e602de5c33f022693ab86d9b21ebf17f5da029140e137` |
+| [src/search_control.rs](src/search_control.rs) | `609131c51994ad14d3f26ca73d6afa8bc267173c975f25cb22f3cd91676b4237` |
 | [src/search_metrics.rs](src/search_metrics.rs) | `82c662283120de97f88b28c613ada0e124dec91bd7e46fdd8a5eeb59882dd601` |
-| [src/table_metrics.rs](src/table_metrics.rs) | `17a22b54527c25bd5d24e3a3e615b36d7f96732ce3a0dbf93af30b73ddd8f9e9` |
-| [src/tablebase.rs](src/tablebase.rs) | `084f32ecf0d76c8de4a529b433976ae337548b98eb47921c998da81ae7d31c33` |
+| [src/table_metrics.rs](src/table_metrics.rs) | `0c2a237a738efeef7d100fd3dfd9d2023f4025d88086065192380080ce951688` |
+| [src/tablebase.rs](src/tablebase.rs) | `16f8a2882ceaa65ab700458ecc0da9a97922bb886f0cff834a2b18854a1819c5` |
 | [src/transposition_table.rs](src/transposition_table.rs) | `ccd78022c360b4eb97cdb14333242c328978d2b2ff4216e4baa3ee0bec402698` |

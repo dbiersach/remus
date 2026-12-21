@@ -30,7 +30,9 @@ the result against independent references for nine legal histories: `1. e4`,
 castling available and played, en passant available and played, promotion available,
 underpromotion played, checkmate, and stalemate. The last two require `0000`; all
 other cases reject it. It accepts any legal reply, so the engine need not choose
-a special move just because one is available. These cases do not establish
+a special move just because one is available. Remus2 to Remus4 also answer three
+set-up positions sent as `position fen`, and must answer `bestmove 0000` after an
+unreadable FEN. These cases do not establish
 legality in every position or test every book choice. The verifier starts `uci.py` directly, so it does not check
 `remusN.bat` or Lucas Chess's configuration. Workshop games in Lucas Chess use the
 registered student engines from the day folders.
@@ -71,8 +73,11 @@ Lucas Chess -> quit
 3. `isready` requests synchronization. Remus answers `readyok`. Like `uciok`, this
    confirms a protocol response; it does not test move generation or search.
 4. `position startpos moves e2e4 e7e5 ...` names the game so far. Remus starts from
-   `START_POSITION` and plays every move after the word `moves`. Lucas Chess sends
-   every game from the starting position, so the workshop Python engines need no Forsyth-Edwards Notation (FEN) input, which describes a position as text.
+   `START_POSITION` and plays every move after the word `moves`. A game that starts
+   from a set-up position, such as a PGN with a `[FEN]` tag, arrives instead as
+   `position fen <six fields> moves ...`. Forsyth-Edwards Notation (FEN) describes a
+   position as text, such as `8/8/8/4k3/8/8/4P3/4K3 w - - 0 1`. Remus2 to Remus4 read
+   it with `parse_fen()`; Remus1 reads only the starting position.
 5. In Remus2, `go` starts the search. `read_time()` reads the clock (`wtime` or `btime`) and the
    increment (`winc` or `binc`) of the side to move. Remus plans to spend a thirtieth
    of its clock plus half its increment, or uses `movetime` as its budget when Lucas sends one. That is a time allowance,
@@ -90,6 +95,12 @@ Lucas Chess -> quit
 Remus prints only UCI lines, and the last line of each answer passes `flush=True` to
 `print()`, so the answer reaches Lucas Chess right away instead of waiting in a
 buffer.
+
+Lucas Chess waits for `bestmove` after every `go`, and it does not notice an engine
+that has stopped. If an error stops Remus2 to Remus8 or Niram, such as an unreadable
+FEN, the engine first prints `info string error ...` and `bestmove 0000`. Lucas Chess
+then stops waiting instead of freezing with Cancel grayed out. Remus1 has no such
+guard.
 
 ## What Remus3 and Remus4 add
 
@@ -149,8 +160,8 @@ reference or announce that a correctness test passed.
 The remaining protocol examples cover experimental engines. Pondering, live `stop`
 and `ponderhit` handling belong to Remus6 through Remus8; the workshop
 Python Remus1 to Remus4 engines do not implement that controller. Rust-only analysis
-commands such as `position fen`, `go depth`, `go perft`, and `eval` are not supported
-by the workshop Python adapters. These are reference examples, not additional
+commands such as `go depth`, `go perft`, and `eval` are not supported by the
+workshop Python adapters. These are reference examples, not additional
 student exercises.
 
 ## Remus6 to Remus8: optional online endgame advice
@@ -171,9 +182,9 @@ not a test of every network failure or endgame position.
 
 The network adapter converts the current position to FEN text before sending it
 to Lichess. The
-workshop Python UCI adapters accept `position startpos moves ...` and have no
-tablebase service or `position fen` input. Rust supports the analysis commands
-`position fen`, `go depth`,
+workshop Python UCI adapters have no tablebase service; Remus2 to Remus4 accept
+`position fen` as well as `position startpos moves ...`. Rust supports `position fen`
+and the analysis commands `go depth`,
 `go perft`, and `eval`. Fixed-depth and perft requests do not query Lichess.
 These analysis commands report results; they do not compare them with a reference:
 
@@ -411,10 +422,10 @@ Such waiting reports zero native search nodes and earns no native ponder credit.
 ## A searched turn and a standard ponder hit
 
 The next examples use Remus as Black after White's e4. For a compact native-search
-example, the Rust-only `position fen` form bypasses the start-position book.
+example, the `position fen` form bypasses the start-position book.
 Lucas's ordinary game messages use `position startpos moves ...` with the whole
 move history; the ponder command sequence works the same way outside the book.
-Python Remus uses that start-position form and does not accept FEN input.
+Python Remus4 uses the same two forms, without pondering.
 
 First, Remus chooses Black's move and predicts White's reply:
 

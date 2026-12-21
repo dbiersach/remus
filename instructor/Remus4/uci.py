@@ -10,7 +10,7 @@ place in ".pnbrqk" is the kind of piece.
 import sys
 
 from attacks import in_check
-from board import START_POSITION, move_text, parse_square, position_key
+from board import START_POSITION, move_text, parse_fen, parse_square, position_key
 from make_move import make_move
 from move_generation import generate_moves
 from opening_book import book_moves, load_book
@@ -38,6 +38,7 @@ def main():
     load_book()
     position = START_POSITION
     played = []  # The moves of the game, as UCI text
+    use_book = True  # False after "position fen", where the book does not apply
     game_history = []  # The keys of the positions before this one
     for line in sys.stdin:
         words = line.split()
@@ -54,6 +55,14 @@ def main():
             # the fourth on (words[0] is "position"), so just the moves
             position = START_POSITION
             played = words[3:]
+            # "position fen <six fields> moves e2e4": a set-up position,
+            # such as one loaded from a PGN. words[2:8] are the six FEN
+            # fields, and the moves start at words[9], after "moves".
+            # The opening book's lines begin at the starting position
+            use_book = words[1] == "startpos"
+            if words[1] == "fen":
+                position = parse_fen(words[2:8])
+                played = words[9:]
             game_history = []
             for text in played:
                 game_history.append(position_key(position))
@@ -77,7 +86,7 @@ def main():
                 longest = min(3 * seconds, clock_left / 5000)
             if "movetime" in words:
                 seconds = longest = read_time(words, "movetime") / 1000
-            move = legal_book_move(position, played)
+            move = legal_book_move(position, played) if use_book else None
             if move is None:
                 move = think(position, game_history, seconds, longest)
             # think() returns None when the side to move has no legal
@@ -91,4 +100,12 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # A mistake in the engine must not leave the GUI waiting for a move
+    # forever: report the error, answer the pending "go", then let the
+    # error stop the engine as usual
+    try:
+        main()
+    except Exception as error:
+        print("info string error " + repr(error))
+        print("bestmove 0000", flush=True)
+        raise

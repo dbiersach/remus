@@ -15,7 +15,9 @@ to look at:
 4. Search (Remus2 to Remus4): a search four moves deep finds the same move, the
    same score, and the same number of positions as the instructor's engine.
 5. UCI: uci.py returns legal replies for nine reference histories, including
-   castling, en passant, promotion, checkmate, and stalemate.
+   castling, en passant, promotion, checkmate, and stalemate. Remus2 to Remus4
+   also return legal replies from three set-up positions sent as FEN, and
+   answer bestmove 0000 when an error stops the engine.
 
 The supplied verifier sits beside the engine modules in each day's Remus folder. It reads the name of its
 own folder to know which version it tests. Remus4 grows over the four periods of
@@ -244,6 +246,32 @@ UCI_CASES = (
     ),
 )
 
+# (name, position in FEN, moves played after it, every legal reply). Remus2 to
+# Remus4 read "position fen", which Lucas Chess sends for a set-up position.
+FEN_CASES = (
+    (
+        "king and pawn ending",
+        "8/8/8/4k3/8/8/4P3/4K3 w - - 0 1",
+        "",
+        "e1d1 e1d2 e1f1 e1f2 e2e3 e2e4",
+    ),
+    (
+        "set-up castling",
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+        "e1g1 e8c8",
+        (
+            "a1b1 a1c1 a1d1 a1e1 a2a3 a2a4 b2b3 c3a4 c3b1 c3b5 c3d1 d2c1 d2e1 d2e3 "
+            "d2f4 d2g5 d2h6 d5d6 d5e6 e2a6 e2b5 e2c4 e2d1 e2d3 e5c4 e5c6 e5d3 e5d7 "
+            "e5f7 e5g4 e5g6 f1b1 f1c1 f1d1 f1e1 f3d3 f3e3 f3f4 f3f5 f3f6 f3g3 f3g4 "
+            "f3h3 f3h5 g1h1 g2g3 g2g4 g2h3"
+        ),
+    ),
+    ("set-up stalemate", "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", "", ""),
+)
+
+# A FEN that no engine can read: "o" is not a piece letter
+BROKEN_FEN = "not-a-fen w - - 0 1"
+
 
 def fail(message: str):
     """Print what went wrong and stop the test."""
@@ -370,7 +398,9 @@ def search_to_depth(position, engine) -> tuple[str, int, int]:
 def verify_files(stage: str):
     """Step 1: every file of this version is in the folder."""
     if stage not in FILES:
-        fail(f"this file must sit in a day-local Remus1 to Remus4 folder, not in {VERSION}")
+        fail(
+            f"this file must sit in a day-local Remus1 to Remus4 folder, not in {VERSION}"
+        )
     missing = []
     for name in FILES[stage]:
         if not (FOLDER / name).exists():
@@ -483,6 +513,41 @@ def verify_uci(stage: str):
         move = check_uci_reply(answer, name, label, legal_moves)
         expected = "a legal move" if legal_moves else "0000 (no legal moves)"
         print(f"   {label}: {move} (expected {expected})")
+    if VERSION == "Remus1":
+        return
+    print("   Independent legal replies from three set-up positions (FEN):")
+    for label, fen, moves, legal_moves in FEN_CASES:
+        commands = (
+            f"uci\nisready\nposition fen {fen} moves {moves}\ngo movetime 500\nquit\n"
+        )
+        answer = subprocess.run(
+            [sys.executable, "uci.py"],
+            cwd=FOLDER,
+            input=commands,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        move = check_uci_reply(answer, name, label, legal_moves)
+        expected = "a legal move" if legal_moves else "0000 (no legal moves)"
+        print(f"   {label}: {move} (expected {expected})")
+    # An error inside the engine still answers "go", so the GUI never waits
+    answer = subprocess.run(
+        [sys.executable, "uci.py"],
+        cwd=FOLDER,
+        input=f"uci\nisready\nposition fen {BROKEN_FEN} moves\ngo movetime 500\n",
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    last = answer.stdout.strip().split("\n")[-1]
+    print(f"   broken FEN: {last} (expected bestmove 0000)")
+    if last != "bestmove 0000":
+        fail(
+            "uci.py does not answer 'bestmove 0000' after an error. Look at the end of uci.py"
+        )
 
 
 def main():
