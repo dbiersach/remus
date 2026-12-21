@@ -82,6 +82,17 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
 - Open a deck's teaching sequence with a topics slide. Begin each topics
   bullet with an active verb such as compare, review, learn, type, run, or
   create, and name what student pairs will actually do, in teaching order.
+- Teach each file students type in three parts, in this order (David,
+  2026-12-21). First, an introduction slide titled with the filename and its
+  job, such as "board.py: The Board and Its Pieces". Its first bullet names the
+  folder where the file is created: "Create **board.py** in the **Remus1**
+  folder inside **Day 1 - Remus1 plays legal chess**". Its other bullets give
+  a high-level overview of what the file does and why the engine needs it.
+  Second, the concept and code-highlight slides for that file. Third, the Type
+  slide: it restates the file's goal ("Goal for **board.py**: define the board
+  list, the piece numbers, and square names"), gives the screenshot line range
+  to type, says how to run the file, and links the full screenshot. Never show
+  code from a file before its introduction slide.
 - Close the teaching sequence with a recap slide just before any tasks.
   Summarize what student pairs learned in concrete bullets that revisit the
   topics in teaching order, stated in the language of the lesson.
