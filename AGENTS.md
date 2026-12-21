@@ -177,6 +177,33 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   than gaudy, usually one or two marked phrases per bullet, and emphasize
   meaning, such as a file to open, a value to notice, or the idea the slide
   teaches. A slide whose bullets are all plain black needs this pass.
+- Give each distinct idea in a bullet its own emphasis, so two techniques never
+  blur into one. Day 1 Period 1 slide 3, as David revised it, is the model:
+  **score positions** in bold green and **look ahead** in bold red name the two
+  tools of Days 2 to 4.
+- Keep one meaning for a color when a kind of term recurs across the workshop.
+  Engine names such as **Remus1** and **Remus2** are always bold purple, the
+  evaluation idea (scoring positions) is green, the search idea (looking ahead)
+  is red, and a Day 5 science goal, such as **which crystals are in a powder**,
+  is bold blue so the science stands apart from the chess.
+- Bold parallel terms alike, such as **Days 2 to 4** and **Day 5**. Underline
+  sparingly, for a term the following slides develop, such as "beamline"
+  before "From Chess to a Beamline".
+
+#### Slide voice
+
+- Speak to the student pair directly. Preview bullets use the future tense:
+  "you will give the engine a way to score positions", and "we will" for work
+  the instructor does alongside them, such as the Day 5 science.
+- Say when a weakness is deliberate, so students expect it: Remus1 "will pick a
+  legal move at *random*, so it is not yet a very good opponent".
+- Name the payoff of a preview: new ideas "greatly strengthen the play of
+  **Remus2** to **Remus4**", not merely "change its play".
+- Tie the chess back to the Brookhaven science where a slide previews Day 5,
+  such as using the *chess search methods* to position a sample in an NSLS-II
+  X-ray beamline.
+- Use the correct preposition and wording for time: "On Day 5" for a single day,
+  "In Days 2 to 4" for a span.
 
 #### Spelling and punctuation
 
