@@ -68,6 +68,13 @@ as the formatting references for new and revised Remus decks. Session 20,
 and program output. The reference deck is the authority when a detail below is
 ambiguous. Read the QIS101 decks for reference only and never edit them.
 
+Before outlining or revising a deck, read
+[`instructor/slide_storytelling_guide.md`](instructor/slide_storytelling_guide.md).
+It describes how David builds a story, paces an idea, and speaks to students
+across all 25 QIS101 decks, and how to apply those habits to a workshop period.
+The guide covers story, pacing, and depth. The rules below cover format and
+wording, and they win where the two differ.
+
 - Keep planned start times, time ranges, and per-topic timestamps out of
   student-facing slides on every workshop day. Show the order of activities.
   Keep rough scheduling guidance in the syllabus or speaker notes. Keep
