@@ -44,3 +44,14 @@ dist/
 
 # Local setup-state markers
 /.workshop-student.json
+
+# In instructor, track only the science folder and what the engines need
+/instructor/**
+!/instructor/**/
+!/instructor/**/*.py
+!/instructor/**/*.bat
+!/instructor/**/*.json
+!/instructor/**/opening_book.txt
+!/instructor/**/Remus*_details.md
+!/instructor/science/**
+__pycache__/

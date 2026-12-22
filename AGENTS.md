@@ -2,7 +2,7 @@
 
 Remus is a teaching chess project for the **Turning a Chess Engine into Science SI**
 workshop. Student pairs type Remus1 to Remus4 in Python from screenshots. Annotated
-solutions live privately under `instructor/Remus1` through `Remus4`; testing copies
+solutions live under `instructor/Remus1` through `Remus4`; testing copies
 live in each Day folder's `RemusN` subfolder. Remus5 through Remus8 are Rust-only
 engines under `rust_engines`, with all their engine documentation beside their source.
 [`docs/remus_versions.md`](docs/remus_versions.md) describes the versions and
@@ -412,7 +412,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   Four 90-minute periods run 8:30 to 10:00, 10:30 to 12:00, 1:00 to 2:30, and 3:00 to 4:30.
 - Windows 11, VS Code, and Lucas Chess are the workshop platform. No GUI is built.
 - Student pairs type Python from period screenshots, never from instructor source.
-  Student-facing documents must neither mention nor link private solution folders.
+  Student-facing documents must neither mention nor link the solution folders.
 - Minimize student typing while keeping clarity, playing strength, and performance.
   Exclude supplied verifiers and data from every typing or runtime code-count table.
   Remus1 to Remus4 have 189, 323, 508, and 654 runtime lines of code.
@@ -646,7 +646,10 @@ also play without internet access or a successful tablebase response.
 - Python 3.14 is managed by uv. `.venv` is the sole workshop environment.
   matplotlib supplies science graphs; python-chess and Ruff are designer/verifier
   dependencies. Engines import only standard-library and sibling engine modules.
-- `instructor/Remus1` through `Remus4` hold annotated solutions. Each private
+- `instructor/Remus1` through `Remus4` hold annotated solutions and are
+  public (David, 2026-12-21). Track only what the engines need there: Python scripts,
+  `.bat` and `.json` files, `opening_book.txt`, and each `RemusN_details.md`. The
+  whole `instructor/science` folder is public too. Each
   RemusN_details.md begins with consistently named instructor sections covering
   learning goals, the period-by-period teaching sequence, data structures, state
   ownership and Python scope, control flow and call trees, design tradeoffs,
