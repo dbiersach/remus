@@ -435,16 +435,21 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   in its default location under
   `%LOCALAPPDATA%\Programs\LucasChessR`. Complete any first-run prompts, wait for
   its main window so configuration files exist, then close it.
-- From the cloned Remus folder in PowerShell, run
-  `.\utils\setup_student.ps1 -StudentCopy`. It installs extensions through
-  `utils/install_vscode_extensions.ps1`, runs `uv sync`, and automatically runs
-  `utils/install_lucas_engines.py`. Registration must succeed before cleanup.
+- The regular installers are `.\utils\install.ps1` on Windows and
+  `bash utils/linux/install.sh` on x86-64 Linux. They install VS Code
+  extensions, run `uv sync`, and register all eight engines with Lucas Chess.
+  Linux also verifies or builds the native Rust executables.
+- In a fresh classroom clone, preview with `.\utils\setup_student.ps1 -WhatIf`
+  and run `.\utils\setup_student.ps1`. On Linux use
+  `bash utils/linux/setup_student.sh --dry-run` and then omit `--dry-run`.
+  Each calls its platform's regular installer. Registration must succeed before cleanup.
   Missing, uninitialized, or open Lucas Chess stops setup with instructions.
 - Setup removes Git metadata, private solutions, designer tools, and temporary
   runtime Python modules in the four Day engine folders. It keeps each
   `verify_remusN.py`, engine guide, launcher, supplied data, Day 5 starter program,
-  Rust engine, and asset folder. It deletes itself only on success. Never run it
-  on the author checkout or over completed student work.
+  Rust engine, and asset folder. Successful cleanup removes both student setup
+  scripts. No flag, author check, or previous setup marker protects local work.
+  Never run it on the author checkout or over completed student work.
 - After `Workshop setup complete`, open `Remus.code-workspace` and reopen Lucas
   Chess to confirm Remus1 through Remus8 under External engines. If entries need
   repair, close Lucas Chess and run `utils/install_lucas_engines.py` from VS Code.
@@ -681,9 +686,9 @@ also play without internet access or a successful tablebase response.
 - `docs` is flat and contains only Markdown and PDF files, including
   `docs/workshop_syllabus.md`, shared guides, and briefs. Day and period
   syllabuses remain in their Day folders.
-- `utils` contains `setup_student.ps1`, `install_vscode_extensions.ps1`, and
-  `install_lucas_engines.py`, plus the `images` and `mermaid` asset folders.
-  Setup derives the workspace root from the parent of its own directory; keep
+- `utils` contains the Windows installation and student setup scripts, the
+  `linux` directory with their Bash counterparts, and the `images` and
+  `mermaid` asset folders. Setup derives the workspace root from its script path. Keep
   all helper, cleanup, and self-deletion paths relative to that root.
 - The Lucas installer registers day-local Python launchers and Rust executables,
   with GUI opening books disabled. It reuses a matching executable path or updates

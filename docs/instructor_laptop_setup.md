@@ -7,10 +7,12 @@ working, offline environment; they do not install tools or create online account
 in class.
 
 The [main README](../README.md#setup) describes home use with completed engine
-source. This guide adds the instructor's checks and the student cleanup step.
+source. Student setup runs the same installer and then cleans the classroom copy.
 Cleanup removes the completed Python solutions so student pairs can write their
-own modules from the lesson screenshots. Do not use it on your development
-checkout or on a folder containing students' work.
+own modules from the lesson screenshots. **Use a fresh clone.** Both student scripts run without confirmation, even on a
+development checkout or a copy containing students' work. Cleanup deletes the
+local `.git` folder, including unpushed commits. Other clones and GitHub are
+unaffected.
 
 ## 1. Prepare the Windows account and laptop
 
@@ -103,7 +105,10 @@ configuration onto a classroom laptop.
 
 ## 5. Check the supplied programs before cleanup
 
-Prepare this laptop's Python environment:
+The student installer handles Python, extensions, and registration in one run.
+Run `uv sync` separately here so you can test the completed engines before
+student setup removes the Python modules. Leave the regular installer for
+copies where you want to keep the completed code.
 
 ```powershell
 uv sync
@@ -150,7 +155,7 @@ printed count. The engines run sequentially and exit on `quit`.
 Keep Lucas Chess closed. Preview the planned cleanup first:
 
 ```powershell
-.\utils\setup_student.ps1 -StudentCopy -WhatIf
+.\utils\setup_student.ps1 -WhatIf
 ```
 
 Expect a list of paths that would be removed and a description of the setup
@@ -161,22 +166,22 @@ paths belong to this classroom copy.
 Then run:
 
 ```powershell
-.\utils\setup_student.ps1 -StudentCopy
+.\utils\setup_student.ps1
 ```
 
-The script performs these operations in order:
+Run this command once. You do not need to run `.\utils\install.ps1` first.
+Student setup performs these operations in order.
 
 1. Checks required workspace files, engine launch paths, and cleanup boundaries.
-2. Requires Lucas Chess to be installed, initialized, and closed.
-3. Runs `install_vscode_extensions.ps1` for the classroom account.
-4. Runs `uv sync` again to ensure the environment matches the project.
-5. Runs `install_lucas_engines.py` and requires registration to succeed.
-6. Removes temporary runtime `.py` files from the four Day engine folders,
-   keeping each `verify_remusN.py`.
-7. Recursively removes `instructor`, Git metadata, archives, and private designer
-   material that is present in the copy.
-8. Writes `.workshop-student.json`, prints `Workshop setup complete`, and deletes
-   `setup_student.ps1` itself on success.
+2. Calls `utils/install.ps1`. It requires Lucas Chess to be installed, initialized,
+   and closed, installs the VS Code extensions, runs `uv sync`, and registers all
+   eight engines. Any installation error stops setup before cleanup.
+3. Removes every `.py` file in each Day 1 to 4 engine folder except its
+   `verify_remusN.py`, including any local work. It clears Python caches there.
+4. Removes Git metadata, completed solutions, local archives, and designer tools.
+5. Writes `.workshop-student.json` as a receipt and removes both
+   `utils/linux/setup_student.sh` and `utils/setup_student.ps1`. Look for
+   `Workshop setup complete` before handing over the laptop.
 
 Registration messages name the engines and end with `Saved ... engines in ...`
 or `Nothing changed: every engine is already registered`. Registration saves
@@ -189,6 +194,16 @@ remains and preparation is incomplete. Do not call a failed run complete because
 some extensions installed. The cleanup phase is not a rollback transaction:
 if deletion itself fails, inspect what remains before retrying. Never restore
 and rerun cleanup over student work.
+
+### Linux classroom copies
+
+For x86-64 Linux, follow the [README prerequisites](../README.md#prerequisites).
+From a fresh clone, preview with `bash utils/linux/setup_student.sh --dry-run`.
+Run `bash utils/linux/setup_student.sh` to call the regular Linux installer
+and perform the same cleanup. Both Linux scripts accept `--lucas-dir PATH`
+and `--lucas-config-dir PATH`. The Python launchers end in `.sh`, and the
+native Rust executables live under `rust_engines/linux/RemusN`. The checks
+below describe the Windows workshop laptops.
 
 ## 7. Inspect the classroom workspace and editor
 
@@ -207,14 +222,14 @@ Check the following files and folders in Explorer:
 
 | Location | Expected contents after setup |
 | --- | --- |
-| Each Day 1 to Day 4 `RemusN` folder | `RemusN.md`, `remusN.bat`, and `verify_remusN.py`; no completed engine modules |
+| Each Day 1 to Day 4 `RemusN` folder | `RemusN.md`, `remusN.bat`, `remusN.sh`, and `verify_remusN.py`; no completed engine modules |
 | Remus2 through Remus4 | Supplied `piece_square_tables.json` |
 | Remus3 and Remus4 | Supplied `opening_book.txt` |
 | Day 5 | `hidden_peak.py` and `phase_hunt.py` starter programs, plus syllabuses |
 | `rust_engines/Remus5` through `Remus8` | Executables, Rust source, and documentation |
 | `utils/images` and `utils/mermaid` | Lesson screenshots and diagram assets |
 | Workspace root | `.venv`, `Remus.code-workspace`, and `.workshop-student.json` |
-| Removed items | `instructor`, `.git`, and `utils/setup_student.ps1` are absent |
+| Removed items | `.git`, both student setup scripts, and completed Python solutions are absent |
 
 Open the Day 1 period syllabus in Markdown preview and check its code screenshot.
 Open the guides for the other days and a PDF brief. Follow their local links to

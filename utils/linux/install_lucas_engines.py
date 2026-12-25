@@ -1,7 +1,7 @@
 """install_lucas_engines.py
 
 Register the day-local Python engines and supplied Rust executables in Lucas Chess.
-Run directly or let the Linux student setup script call this helper. The default
+Run directly or let the Linux installer call this helper. The default
 installation is ~/LucasChessR; a missing folder prompts for another location.
 Use --lucas-dir to select a location explicitly. The supplied shell launchers
 are ready before student setup runs.

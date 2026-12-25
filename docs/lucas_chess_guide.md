@@ -245,21 +245,17 @@ with `bestmove 0000` before it ends, so Lucas does not freeze waiting for a move
 Lucas Chess is free. To use it on your own computer at home, download the installer
 from the official site, [lucaschess.pythonanywhere.com/downloads](https://lucaschess.pythonanywhere.com/downloads),
 and run the installer. Lucas Chess includes Stockfish,
-so every tournament in Part 4 works the same way at home. Remus and its `remusN.bat`
-launcher run on Windows only.
+so every tournament in Part 4 works the same way at home.
 
-To play your own Remus at home, copy the Remus folder from your USB drive to a Windows
-computer, install `uv`, and run `uv sync` once in the Remus folder, as described
-in the [README setup instructions](../README.md#setup). In Lucas Chess, click **Engines**,
-**External engines**, and **New**. The window that opens shows only `.exe` files, so
-paste the full path of your `remusN.bat` into the **File name** box and click **Open**.
-Choose the file in the student pair's own folder, for example
-`Remus/Day 4 - Remus4 adds everything else/Remus4/remus4.bat`. Give the entry
-a distinct name such as **My Remus4**, then click **Accept**. Expect that entry in
-**External engines**. Adding the entry does not test how the engine plays. First
-run `verify_remusN.py` (with your version number in place of N) in the same student engine folder and check its success line.
-Then select **My Remus4** in Part 3: the moves should appear on the board, exercising
-your own copy through Lucas Chess for that game.
+To play your own Remus on Windows, copy your Remus folder from the USB drive
+without its `.venv` folder. Follow the [README setup instructions](../README.md#setup)
+for an existing copy. Close Lucas Chess and run `.\utils\install.ps1` in the
+copied folder. It sets up Python and registers your Day folder launchers.
+**Keep your code by using the regular installer. Student setup deletes it.**
+
+Run the matching `verify_remusN.py` in the Day folder. Once it passes, reopen
+Lucas Chess and choose your engine under **Engines > External engines**.
+For example, select **Remus4** in Part 3 to play your Day 4 engine.
 
 ## When something goes wrong
 

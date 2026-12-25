@@ -110,94 +110,97 @@ receive `opening_book.txt`. Student pairs do not type those data files.
 
 ## Setup
 
-To try Remus on your own Windows 11 PC, follow these steps. The repository includes
-working Python engines and compiled Windows versions of the Rust engines, so you
-can play them without typing the lessons or installing a Rust compiler.
+Use **install** to play or develop Remus. It keeps your source files and Git
+repository. For a classroom laptop, follow the
+[instructor preparation guide](docs/instructor_laptop_setup.md) before Day 1.
 
-1. Install Git, VS Code, and uv in PowerShell if they are not already installed:
+| Platform | Regular installation | Classroom copy only |
+| --- | --- | --- |
+| Windows PowerShell | `.\utils\install.ps1` | `.\utils\setup_student.ps1` |
+| x86-64 Linux | `bash utils/linux/install.sh` | `bash utils/linux/setup_student.sh` |
 
-   ```powershell
-   winget install --id Git.Git -e
-   winget install --id Microsoft.VisualStudioCode -e
-   winget install --id astral-sh.uv -e
-   ```
+**Student setup deletes local work.** It runs the regular installer, then removes
+the Day 1 to 4 Python engine modules, including your edits, the local `.git`
+folder, private materials, and both student setup scripts. It runs without a
+confirmation prompt, even in a development checkout. Use a separate fresh clone.
 
-   Expect installation progress and completion messages. Resolve errors, then close
-   and reopen PowerShell so it finds the installed commands. This installs tools;
-   it does not test Remus.
+### Prerequisites
 
-2. Download the repository and enter its folder. Git calls this download a clone.
-   No GitHub account is required:
+On Windows 11, install Git, VS Code, and uv if needed. In PowerShell, run
 
-   ```powershell
-   git clone https://github.com/dbiersach/remus.git Remus
-   cd Remus
-   ```
+```powershell
+winget install --id Git.Git -e
+winget install --id Microsoft.VisualStudioCode -e
+winget install --id astral-sh.uv -e
+```
 
-   Expect download progress and a new Remus folder. Run the remaining commands
-   from this folder. Keep the supplied engine source and data files in place.
+Reopen PowerShell so it finds the installed commands. On x86-64 Linux, install
+Git, Bash, uv, VS Code with the `code` command, and `pgrep` (Debian's `procps`).
+The repository supplies compiled engines for both platforms. Linux needs Cargo
+and a C toolchain only to build missing [native engines](rust_engines/linux/README.md).
 
-3. Prepare Python and the editor extensions:
+Install [Lucas Chess](https://lucaschess.pythonanywhere.com/downloads) for your
+platform. Use `%LOCALAPPDATA%\Programs\LucasChessR` on Windows or
+`~/LucasChessR` on Linux. Open it once, complete the prompts, wait for the main
+window, then **close Lucas Chess** so the installer can update its settings.
 
-   ```powershell
-   uv sync
-   .\utils\install_vscode_extensions.ps1
-   ```
+### Install Remus
 
-   `uv sync` installs Python 3.14 if needed and creates the project's `.venv`
-   environment with its dependencies. The extension installer prints progress
-   messages for the VS Code tools used by this project. Neither command tests
-   chess behavior. If PowerShell blocks the extension script, run
-   `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` and retry it.
+Clone the repository where you plan to keep it. Skip the clone if you already
+have a copy and open a terminal in its root folder.
 
-4. Install Lucas Chess from its [official download page](https://lucaschess.pythonanywhere.com/downloads)
-   if it is not already installed. Use its default location under
-   `%LOCALAPPDATA%\Programs\LucasChessR`. Open it, complete any first-run prompts,
-   and wait for its main window so it creates its configuration files. Then close
-   it before registering the engines:
+```sh
+git clone https://github.com/dbiersach/remus.git Remus
+cd Remus
+```
 
-   ```powershell
-   uv run utils/install_lucas_engines.py
-   ```
+Run **one** command for your platform. On Windows, run
 
-   Expect messages saying each Remus engine was added, updated, or already
-   registered. The script connects Lucas Chess to the Python launchers in the Day
-   folders and the executables under `rust_engines`. It disables Lucas Chess's
-   external opening books for Remus so each engine uses its own opening choices.
-   For Remus7 and Remus8, it sets Hash to 512 MiB and Threads to 4, replacing older
-   saved values in their external-engine entries. Other saved options are kept;
-   existing tournament entries have separate settings. Registration checks launch
-   paths, not playing strength or chess correctness.
+```powershell
+.\utils\install.ps1
+```
 
-5. Open the workspace:
+On Linux, run
 
-   ```powershell
-   code Remus.code-workspace
-   ```
+```bash
+bash utils/linux/install.sh
+```
 
-   VS Code opens with the project interpreter and formatting settings. Open a Python
-   file and confirm the Run Python File button is available. This checks editor setup.
+For a different Linux installation, append `--lucas-dir "/path/to/LucasChessR"`.
+For custom user data, also pass `--lucas-config-dir "/path/to/__Config__"`.
 
-6. Check Remus1 before playing:
+The installer installs the workshop extensions in your VS Code profile, runs
+`uv sync` to prepare Python 3.14 and dependencies in `.venv`, and registers
+Remus1 through Remus8. The extension helpers also remove `ms-python.isort` and
+`ms-python.vscode-python-envs` if detected. Linux checks the native engines'
+startup replies and makes the Day folder launchers executable.
 
-   ```powershell
-   uv run "Day 1 - Remus1 plays legal chess/Remus1/verify_remus1.py"
-   ```
+Expect `Remus installation complete`. If a step fails, fix the reported problem
+and rerun the same installer. Lucas Chess uses the engines' own opening choices.
+Registration sets Remus7 and Remus8 to 512 MiB of Hash and 4 Threads, replacing
+saved values for those options. Existing tournament entries are separate.
 
-   Expect actual and expected results, followed by `Remus1 passes every test` and
-   elapsed time. This checks reference move counts and legal UCI replies; it does
-   not establish an Elo rating or prove every possible position correct. If it
-   prints `PROBLEM:` or a traceback, resolve that error before playing.
+### Check the installation
 
-7. Reopen Lucas Chess and confirm Remus1 through Remus8 under **External engines**.
-   Select Remus1 as your opponent to try a game. Follow the
-   [Lucas Chess guide](docs/lucas_chess_guide.md) for the game controls and engine
-   settings. If an entry is missing, close Lucas Chess and rerun the registration
-   command in step 4.
+Open the workspace and check the supplied Remus1 engine from the repository root.
 
-The supplied Python launchers run uv automatically. Keep the repository in the
-same location after registration. If you move it, close Lucas Chess and rerun
-`uv run utils/install_lucas_engines.py` from the new location to update the paths.
+```sh
+code Remus.code-workspace
+uv run "Day 1 - Remus1 plays legal chess/Remus1/verify_remus1.py"
+```
+
+In VS Code, open a Python file and check for the Run Python File button. The
+verifier checks reference move counts and legal UCI replies. Look for
+`Remus1 passes every test` and elapsed time. Resolve any `PROBLEM:` or traceback
+before playing.
+
+Reopen Lucas Chess and check **Engines > External engines** for Remus1 through
+Remus8. Follow the [Lucas Chess guide](docs/lucas_chess_guide.md) to play.
+If you move the repository or an entry is missing, close Lucas Chess and rerun
+the regular installer. To repair only the engine paths and settings, use
+`uv run utils/install_lucas_engines.py` on Windows or
+`bash utils/linux/install_lucas_engines.sh` on Linux. The Linux repair command
+uses `--lucas-dir` and `--config-dir` for custom paths.
 
 ## Explore and modify the engines
 

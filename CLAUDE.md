@@ -10,7 +10,7 @@ current layout and student setup workflow are maintained in
 [AGENTS.md](AGENTS.md#project-setup-and-layout) and [README.md](README.md#setup).
 Keep shared project, style, and formatting rules in `AGENTS.md`; add rules here only
 when they are specific to Claude Code. Both instruction files belong to the author
-checkout and are removed from prepared student copies by `utils/setup_student.ps1`.
+checkout and are removed by either platform's student setup script.
 
 ## Terminal commands and screen access
 

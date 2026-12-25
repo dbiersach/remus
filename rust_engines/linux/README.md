@@ -20,6 +20,10 @@ allocator. There are no Windows API calls or conditional platform branches.
 The chess algorithms match the corresponding Windows versions. Maintain
 algorithm changes in both source trees.
 
-The optional setup utilities live in `utils/linux`. Run them with `bash` and
-`--help` for usage. Student cleanup is only for a fresh disposable clone;
-experimenters who want completed examples should keep their engine modules.
+Follow the [installation instructions](../../README.md#setup) and run
+`bash utils/linux/install.sh` from the repository root. It runs `uv sync`,
+installs VS Code extensions, checks the supplied Linux executables, builds
+missing engines, and registers all eight engines with Lucas Chess.
+Use `bash utils/linux/install.sh --help` for custom paths. Reserve
+`setup_student.sh` for disposable classroom clones. It also deletes local
+Python engine code, Git metadata, and both student setup scripts.

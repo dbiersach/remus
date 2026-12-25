@@ -6,7 +6,15 @@ set -euo pipefail
 
 export NODE_NO_WARNINGS=1
 command -v code >/dev/null || { printf '%s\n' 'VS Code command "code" is missing from PATH.' >&2; exit 1; }
-installed=$(code "$@" --list-extensions)
+if ! installed=$(code "$@" --list-extensions 2>&1); then
+    printf '%s\n' "$installed" >&2
+    exit 1
+fi
+# Some remote VS Code commands silently fall back to the current profile.
+if (($#)) && grep -Eqi 'ignoring option|not supported|unknown option' <<< "$installed"; then
+    printf '%s\n' 'VS Code rejected the requested profile options. No extensions were changed.' >&2
+    exit 1
+fi
 
 install_extension() {
     code "$@" --install-extension "$extension" --force
