@@ -1,0 +1,24 @@
+[Event "World Computer Chess Championship - playoff"]
+[Site "Linz, Austria"]
+[Date "1980.09.29"]
+[Round "5"]
+[White "Belle"]
+[Black "CHAOS"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "5rk1/p1p1B3/4K2Q/4Pp2/2PRb3/1P6/P5BP/6R1 w - - 1 41"]
+
+{White to move. Find both mates in one. The failed lines below fail
+to mate immediately; this does not mean that White cannot win later.}
+41. Bf3# {Belle's move. The bishop opens the g-file for the rook on g1
+and blocks the black bishop's path from e4 to g2.}
+(41. Bxe4# {Same discovered rook check, but the potential blocker is captured.})
+(41. Bxf8 {Capture-order score 4700. This takes a rook but gives no check.}
+41... Bxg2 {One legal reply.})
+(41. Qxf8+ {Capture-order score 4100. This gives check but is not mate.}
+41... Kh7 {The king escapes to h7.})
+(41. Rxe4 {Capture-order score 2500. This does not give check.}
+41... fxe4 {The f5-pawn recaptures.})
+{The mating capture Bxe4# scores 2700; the quiet Bf3# gets no capture
+bonus. These are Remus2 move-ordering scores, not position evaluations.}
+1-0
