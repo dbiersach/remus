@@ -110,9 +110,9 @@ receive `opening_book.txt`. Student pairs do not type those data files.
 
 ## Setup
 
-Use **install** to play or develop Remus. It keeps your source files and Git
-repository. For a classroom laptop, follow the
-[instructor preparation guide](docs/instructor_laptop_setup.md) before Day 1.
+Choose **one installer** for your platform. Use the regular installer to play
+or develop Remus with the completed engines. Use student setup only on a fresh
+classroom clone.
 
 | Platform | Regular installation | Classroom copy only |
 | --- | --- | --- |
@@ -144,17 +144,34 @@ platform. Use `%LOCALAPPDATA%\Programs\LucasChessR` on Windows or
 `~/LucasChessR` on Linux. Open it once, complete the prompts, wait for the main
 window, then **close Lucas Chess** so the installer can update its settings.
 
-### Install Remus
+### Clone the repository
 
-Clone the repository where you plan to keep it. Skip the clone if you already
-have a copy and open a terminal in its root folder.
+Choose a permanent location for the Remus folder. For regular installation,
+you can also open a terminal in an existing copy and skip this step.
 
 ```sh
 git clone https://github.com/dbiersach/remus.git Remus
 cd Remus
 ```
 
-Run **one** command for your platform. On Windows, run
+### Student laptops
+
+On a Windows student laptop, keep Lucas Chess closed. From the fresh `Remus`
+folder, run **only this setup command** in PowerShell.
+
+```powershell
+.\utils\setup_student.ps1
+```
+
+Student setup calls `install.ps1` automatically. You do not need to run
+`install.ps1`, `uv sync`, or either installation helper separately. Wait for
+`Workshop setup complete`, then follow the
+[instructor guide](docs/instructor_laptop_setup.md#6-inspect-the-classroom-workspace-and-editor)
+to check the laptop. Skip the regular installation and Remus1 test below.
+
+### Regular installation for home use or development
+
+On Windows, run
 
 ```powershell
 .\utils\install.ps1
@@ -180,7 +197,7 @@ and rerun the same installer. Lucas Chess uses the engines' own opening choices.
 Registration sets Remus7 and Remus8 to 512 MiB of Hash and 4 Threads, replacing
 saved values for those options. Existing tournament entries are separate.
 
-### Check the installation
+### Check the regular installation
 
 Open the workspace and check the supplied Remus1 engine from the repository root.
 
@@ -229,4 +246,31 @@ that computer's Python environment rather than copying `.venv`.
 
 ## License
 
-See [LICENSE](LICENSE).
+[BSD 3-Clause License](LICENSE.md)
+
+Copyright (c) 2026, David Biersach
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

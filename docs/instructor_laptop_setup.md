@@ -6,13 +6,16 @@ have some coding experience and know how to play chess. Students arrive to a
 working, offline environment; they do not install tools or create online accounts
 in class.
 
-The [main README](../README.md#setup) describes home use with completed engine
-source. Student setup runs the same installer and then cleans the classroom copy.
-Cleanup removes the completed Python solutions so student pairs can write their
-own modules from the lesson screenshots. **Use a fresh clone.** Both student scripts run without confirmation, even on a
-development checkout or a copy containing students' work. Cleanup deletes the
-local `.git` folder, including unpushed commits. Other clones and GitHub are
-unaffected.
+**On each Windows student laptop, run only `.\utils\setup_student.ps1`**
+after installing the prerequisites and cloning Remus. The script calls
+`install.ps1` automatically. It installs the VS Code extensions, runs `uv sync`,
+and registers all eight engines in Lucas Chess before cleanup.
+
+**Use a fresh classroom clone.** Cleanup runs without confirmation and removes
+the completed Python engines, including local edits, so student pairs can write
+their own modules. It also deletes the local `.git` folder, including unpushed
+commits. Other clones and GitHub are unaffected. For home use or development,
+follow the [regular installation instructions](../README.md#regular-installation-for-home-use-or-development).
 
 ## 1. Prepare the Windows account and laptop
 
@@ -89,13 +92,11 @@ In PowerShell, change to the parent folder you chose, then run:
 ```powershell
 git clone https://github.com/dbiersach/remus.git Remus
 cd Remus
-git rev-parse HEAD
 ```
 
-Expect Git download progress and a new `Remus` folder. The last command prints
-the revision identifier; record it with the laptop details before cleanup
-removes Git metadata. No GitHub account is required for this public download.
-Use the same approved revision on all classroom laptops.
+Use the same approved revision on all classroom laptops. If you need its
+identifier for your records, run `git rev-parse HEAD` before cleanup removes
+the Git metadata. No GitHub account is required for this public download.
 
 Run the remaining commands from this `Remus` folder. The download includes
 completed Python testing copies and compiled Rust executables. The student setup
@@ -103,74 +104,26 @@ step removes the completed Python modules after installation and registration.
 Do not copy your author workspace, virtual environment, or personal Lucas
 configuration onto a classroom laptop.
 
-## 5. Check the supplied programs before cleanup
+## 5. Run student setup once
 
-The student installer handles Python, extensions, and registration in one run.
-Run `uv sync` separately here so you can test the completed engines before
-student setup removes the Python modules. Leave the regular installer for
-copies where you want to keep the completed code.
-
-```powershell
-uv sync
-```
-
-Expect dependency installation and a local `.venv` folder. uv obtains Python
-3.14 if needed. This downloads the science and verification dependencies as well
-as preparing the interpreter; it does not test chess behavior.
-
-While the completed Python copies are present, check all four versions:
-
-```powershell
-uv run "Day 1 - Remus1 plays legal chess/Remus1/verify_remus1.py"
-uv run "Day 2 - Remus2 searches ahead/Remus2/verify_remus2.py"
-uv run "Day 3 - Remus3 adds the biggest gains/Remus3/verify_remus3.py"
-uv run "Day 4 - Remus4 adds everything else/Remus4/verify_remus4.py"
-```
-
-Each command prints actual and expected results, then `RemusN passes every test`
-and elapsed time. Require the success line for each version. A `PROBLEM:` message
-or traceback needs investigation before cleanup. These checks exercise reference
-move counts, legal UCI replies, and version-appropriate evaluation/search cases.
-They do not test the Lucas launcher or establish an Elo rating. Keep the results
-with your instructor records outside this disposable preparation folder.
-
-Check each supplied Rust executable without starting games:
-
-```powershell
-foreach ($number in 5..8) {
-    Write-Host "Checking Remus$number: expect its name, uciok, readyok, and perft 400"
-    $enginePath = ".\rust_engines\Remus$number\remus$number.exe"
-    @('uci', 'isready', 'position startpos', 'go perft 2', 'quit') | & $enginePath
-    if ($LASTEXITCODE -ne 0) { throw "Remus$number did not exit successfully." }
-}
-```
-
-Inspect each result for the expected identity and replies. `perft 400` counts the
-starting position's legal two-ply continuations. This is a small rules check,
-not a full search test; the loop's exit-code check does not itself compare the
-printed count. The engines run sequentially and exit on `quit`.
-
-## 6. Run student setup
-
-Keep Lucas Chess closed. Preview the planned cleanup first:
-
-```powershell
-.\utils\setup_student.ps1 -WhatIf
-```
-
-Expect a list of paths that would be removed and a description of the setup
-steps. This preview does not install tools, register engines, or delete files;
-it also does not verify the actual Lucas installation. Confirm that the displayed
-paths belong to this classroom copy.
-
-Then run:
+Keep Lucas Chess closed. From the fresh `Remus` folder, run this single
+PowerShell command.
 
 ```powershell
 .\utils\setup_student.ps1
 ```
 
-Run this command once. You do not need to run `.\utils\install.ps1` first.
-Student setup performs these operations in order.
+**Do not run `install.ps1` first.** Student setup handles the entire installation.
+You can skip the separate `uv sync`, extension installation, and engine
+registration commands. Wait for `Workshop setup complete` before reopening
+Lucas Chess. The earlier `Remus installation complete` message means cleanup
+is about to begin.
+
+If you want to preview the cleanup before running the command above, use
+`.\utils\setup_student.ps1 -WhatIf`. This optional preview lists the files and
+folders to remove. It does not install anything or check Lucas Chess.
+
+### What student setup does
 
 1. Checks required workspace files, engine launch paths, and cleanup boundaries.
 2. Calls `utils/install.ps1`. It requires Lucas Chess to be installed, initialized,
@@ -205,7 +158,7 @@ and `--lucas-config-dir PATH`. The Python launchers end in `.sh`, and the
 native Rust executables live under `rust_engines/linux/RemusN`. The checks
 below describe the Windows workshop laptops.
 
-## 7. Inspect the classroom workspace and editor
+## 6. Inspect the classroom workspace and editor
 
 Open the workspace:
 
@@ -240,7 +193,7 @@ After cleanup, running `verify_remus1.py` cannot pass until students create the
 engine modules. Missing-module feedback at this point is expected. Do not restore
 solutions just to make that verifier pass on the prepared classroom copy.
 
-## 8. Check Lucas registration and classroom settings
+## 7. Check Lucas registration and classroom settings
 
 Reopen Lucas Chess and choose **Engines > External engines**. Confirm all eight
 Remus names and inspect their program paths:
@@ -275,7 +228,7 @@ or Black. Engine comparisons use the scheduled opposite-color games. These
 settings prepare future classroom games; installation checks do not require a
 tournament or an Elo measurement.
 
-## 9. Check offline readiness and hand over the laptop
+## 8. Check offline readiness and hand over the laptop
 
 Disconnect the laptop from the network temporarily and run:
 
@@ -286,7 +239,7 @@ uv run --offline python -c "import sys, chess, matplotlib; print(sys.executable)
 Expect the interpreter path inside this workspace's `.venv` and the printed
 success message. This checks offline dependency availability, not chess or
 science answers. Reopen the workspace and Lucas Chess while offline, inspect
-lesson images, and repeat the Rust protocol check from step 5 if needed.
+lesson images, and run the [optional Rust check](#rust-engines) if needed.
 Resolve any missing-download prompt while internet is available, then repeat
 the affected offline check.
 
@@ -300,3 +253,47 @@ If a registered path needs repair later, close Lucas Chess and run
 messages, then reopen Lucas to inspect the entries. This repairs paths without
 removing students' code. Home users who want completed examples should follow
 the main README instead of the student cleanup procedure.
+
+## Optional engine checks
+
+These tests are optional and separate from laptop setup. To check the supplied
+engines before preparing a group of laptops, use a separate copy of the same
+revision on your own computer.
+
+### Python engines
+
+Run these checks from a copy that still has the completed Python modules.
+Each `uv run` command prepares the Python environment as needed.
+
+```powershell
+uv run "Day 1 - Remus1 plays legal chess/Remus1/verify_remus1.py"
+uv run "Day 2 - Remus2 searches ahead/Remus2/verify_remus2.py"
+uv run "Day 3 - Remus3 adds the biggest gains/Remus3/verify_remus3.py"
+uv run "Day 4 - Remus4 adds everything else/Remus4/verify_remus4.py"
+```
+
+Each command prints actual and expected results, then `RemusN passes every test`
+and elapsed time. Require the success line for each version. A `PROBLEM:` message
+or traceback needs investigation before class. These checks exercise reference
+move counts, legal UCI replies, and version-appropriate evaluation/search cases.
+They do not test the Lucas launcher or establish an Elo rating. Keep the results
+with your instructor records.
+
+### Rust engines
+
+The Rust executables remain available after student setup. To check them
+without starting games, run the following commands from the Remus folder.
+
+```powershell
+foreach ($number in 5..8) {
+    Write-Host "Checking Remus$number: expect its name, uciok, readyok, and perft 400"
+    $enginePath = ".\rust_engines\Remus$number\remus$number.exe"
+    @('uci', 'isready', 'position startpos', 'go perft 2', 'quit') | & $enginePath
+    if ($LASTEXITCODE -ne 0) { throw "Remus$number did not exit successfully." }
+}
+```
+
+Inspect each result for the expected identity and replies. `perft 400` counts the
+starting position's legal two-ply continuations. This is a small rules check,
+not a full search test; the loop's exit-code check does not itself compare the
+printed count. The engines run sequentially and exit on `quit`.
