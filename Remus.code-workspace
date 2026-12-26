@@ -18,6 +18,7 @@
         "files.autoSave": "afterDelay",
         "files.exclude": { "**/__pycache__": true },
         "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+        "python.useEnvironmentsExtension": false,
         "python.analysis.typeCheckingMode": "basic",
         "python.analysis.exclude": [
             ".archive",

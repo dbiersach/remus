@@ -186,11 +186,16 @@ bash utils/linux/install.sh
 For a different Linux installation, append `--lucas-dir "/path/to/LucasChessR"`.
 For custom user data, also pass `--lucas-config-dir "/path/to/__Config__"`.
 
-The installer installs the workshop extensions in your VS Code profile, runs
+The installer sets up the workshop extensions in your VS Code profile, runs
 `uv sync` to prepare Python 3.14 and dependencies in `.venv`, and registers
-Remus1 through Remus8. The extension helpers also remove `ms-python.isort` and
-`ms-python.vscode-python-envs` if detected. Linux checks the native engines'
-startup replies and makes the Day folder launchers executable.
+Remus1 through Remus8. Linux also checks the native engines' startup replies
+and makes the Day folder launchers executable.
+
+Both installers remove `ms-python.isort` if detected. After installing the
+extensions, they remove Microsoft's Python Environments
+(`ms-python.vscode-python-envs`) even if the Python extension installed it
+automatically. Setup stops if the extension remains installed. Remus uses
+the project's `.venv` with Python, Pylance, and Python Debugger.
 
 Expect `Remus installation complete`. If a step fails, fix the reported problem
 and rerun the same installer. Lucas Chess uses the engines' own opening choices.

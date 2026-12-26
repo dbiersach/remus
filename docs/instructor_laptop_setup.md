@@ -167,7 +167,12 @@ code Remus.code-workspace
 ```
 
 VS Code should open the full workspace with its `.venv` interpreter. Confirm
-that Python, Pylance, Ruff, Markdown preview, and PDF viewing are available.
+that Python, Python Debugger, Pylance, Ruff, Markdown preview, and PDF viewing
+are available. Setup removes Microsoft's **Python Environments** extension
+after installing Python and verifies that it is absent. If a later update
+adds it back, run `code --uninstall-extension ms-python.vscode-python-envs`
+under the classroom account and reopen the workspace. Do not repeat student setup.
+
 The extension list also includes optional SI tooling; no SI account or sign-in
 is required for the workshop. Student pairs type the displayed lessons themselves.
 

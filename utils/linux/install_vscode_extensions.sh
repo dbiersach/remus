@@ -21,7 +21,7 @@ install_extension() {
 }
 
 remove_extension_if_present() {
-    if grep -Fxiq -- "$extension" <<< "$installed"; then
+    if grep -Fxiq -- "$extension" <<< "${installed//$'\r'/}"; then
         code "$@" --uninstall-extension "$extension" --force
     fi
 }
@@ -31,12 +31,18 @@ for extension in anthropic.claude-code charliermarsh.ruff davidanson.vscode-mark
 done
 extension=ms-python.isort
 remove_extension_if_present "$@"
-for extension in ms-python.python ms-python.vscode-pylance; do
+for extension in ms-python.python ms-python.vscode-pylance oderwat.indent-rainbow \
+    streetsidesoftware.code-spell-checker tomoki1207.pdf usernamehw.errorlens; do
     install_extension "$@"
 done
-installed=$(code "$@" --list-extensions)
+
+# The Python extension pack can add Python Environments during installation.
 extension=ms-python.vscode-python-envs
+installed=$(code "$@" --list-extensions)
 remove_extension_if_present "$@"
-for extension in oderwat.indent-rainbow streetsidesoftware.code-spell-checker tomoki1207.pdf usernamehw.errorlens; do
-    install_extension "$@"
-done
+installed=$(code "$@" --list-extensions)
+if grep -Fxiq -- "$extension" <<< "${installed//$'\r'/}"; then
+    printf '%s\n' 'Python Environments is still installed.' >&2
+    exit 1
+fi
+printf '%s\n' 'Verified that Python Environments is absent from the VS Code profile.'
