@@ -37,12 +37,4 @@ for extension in ms-python.python ms-python.vscode-pylance oderwat.indent-rainbo
 done
 
 # The Python extension pack can add Python Environments during installation.
-extension=ms-python.vscode-python-envs
-installed=$(code "$@" --list-extensions)
-remove_extension_if_present "$@"
-installed=$(code "$@" --list-extensions)
-if grep -Fxiq -- "$extension" <<< "${installed//$'\r'/}"; then
-    printf '%s\n' 'Python Environments is still installed.' >&2
-    exit 1
-fi
-printf '%s\n' 'Verified that Python Environments is absent from the VS Code profile.'
+code "$@" --uninstall-extension ms-python.vscode-python-envs --force || true

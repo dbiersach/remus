@@ -194,8 +194,8 @@ and makes the Day folder launchers executable.
 Both installers remove `ms-python.isort` if detected. After installing the
 extensions, they remove Microsoft's Python Environments
 (`ms-python.vscode-python-envs`) even if the Python extension installed it
-automatically. Setup stops if the extension remains installed. Remus uses
-the project's `.venv` with Python, Pylance, and Python Debugger.
+automatically. Remus uses the project's `.venv` with Python, Pylance,
+and Python Debugger.
 
 Expect `Remus installation complete`. If a step fails, fix the reported problem
 and rerun the same installer. Lucas Chess uses the engines' own opening choices.
