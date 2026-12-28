@@ -4,7 +4,7 @@ description = "Native Rust chess with YBWC parallel alpha-beta search"
 version = "1.0.0"
 edition = "2024"
 
-# HTTPS and JSON belong only to the tablebase boundary.
+# HTTPS and JSON belong only to the tablebase boundary
 [dependencies]
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls", "query"] }
 serde_json = "1"

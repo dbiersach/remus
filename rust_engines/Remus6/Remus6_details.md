@@ -127,20 +127,20 @@ requests never occur inside recursive search and are not used while pondering.
 The lookup waits at most one second and one quarter of the move budget; elapsed
 lookup time reduces the remaining native-search allowance.
 
-Pondering is computation on the opponent's time, requested by the GUI with
-`go ponder`, not merely an enabled checkbox. For a replayed predicted reply,
-this implementation prepares the position before that reply, covering other
-replies too. On a hit it ends that search and searches the reached position on
-its own clock using the prepared table. Depth credit is reduced by one and must
-be recovered. A book answer waits for hit or stop without doing native ponder work.
-See [time management](remus6.md#time-management-and-pondering) for the timing rules.
+Pondering is computation on the opponent's time, which the GUI requests with `go
+ponder`. Enabling the checkbox alone does not start it. For a replayed predicted reply,
+this implementation prepares the position before that reply, covering other replies too.
+On a hit it ends that search and searches the reached position on its own clock using
+the prepared table. Depth credit is reduced by one and must be recovered. A book answer
+waits for hit or stop without doing native ponder work. See [time
+management](remus6.md#time-management-and-pondering) for the timing rules.
 
 ## Design rationale and tradeoffs
 
 | Choice | What it saves or makes clear | Cost or boundary to explain |
 | --- | --- | --- |
 | Check-aware quiescence and legal-move existence | Prevents standing pat or pruning from replacing a required check response or hiding a terminal result. | Terminal checks add work; the fast existence path must satisfy its non-check and pawn-line conditions. |
-| Checkmate from the evasion loop | A checked quiescence position generates and makes its moves once. The loop that searches the evasions also records whether one was legal. | The draw return and the 128-ply return come before the loop, so each asks `has_legal_move()` first to keep checkmate ahead of a draw or static score. |
+| Checkmate from the evasion loop | A checked quiescence position generates and makes its moves once. The loop that searches the evasions also records whether one was legal. | The draw return and the 128-ply return come before the loop, so each calls `has_legal_move()` first to keep checkmate ahead of a draw or static score. |
 | Explicit child storage in move loops | The caller copies into its child slot and `play_move()` mutates that child. This avoids the return-value transfer observed with `make_move()` in the measured build. | The source does not guarantee a fixed machine-level copy count across compilers. `make_move()` remains available elsewhere; passing a parent directly to `play_move()` would break the ownership contract. |
 | Exchange evaluation only when the capturing piece is worth more | Outside check, after legality and delta tests, a non-promotion capture with attacker value no greater than victim value skips SEE. Even an immediate recapture cannot make that isolated exchange negative. | This is a statement about the single-square exchange model, not every tactic or the whole position. King value is 0 in `PIECE_VALUES`; prior king-safety filtering makes legal king captures safe to skip. |
 | Explicit en passant victim detection | Gives capture ordering and material accounting the actual captured pawn. | An empty destination cannot be used as the sole capture test. |
@@ -151,21 +151,20 @@ See [time management](remus6.md#time-management-and-pondering) for the timing ru
 | Channel-based input | Separates blocking input from the search's recursive work. | Commands are noticed at polling points, not at every CPU instruction. A separate input thread is not parallel chess search. |
 | Root-only tablebase adapter | Keeps HTTP/JSON and failure handling outside the native chess recursion. | Eligibility, response category, legal moves, repetition, and remaining time still need native checks. |
 
-The board and native search remain usable without the optional service. The
-`reqwest`, `serde_json`, and `httpdate` dependencies serve the network boundary;
-they are not hidden move generators. HTTP 429 creates a cooldown of at least
-60 seconds, honoring a longer Retry-After value. Failed or uncertain advice
-falls back to native selection.
+The board and native search remain usable without the optional service. The `reqwest`,
+`serde_json`, and `httpdate` dependencies serve only the network boundary. HTTP 429
+creates a cooldown of at least 60 seconds, honoring a longer Retry-After value. Failed
+or uncertain advice falls back to native selection.
 
 ## Worked example to teach at the board
 
-Consider a checked king at the nominal depth boundary. Ask whether a favorable
-material score permits "do nothing." It does not. In check, `quiescence()`
-generates evasion candidates, filters king safety, and searches legal ones until
-a cutoff or interruption, returning mate if none is legal. Before an early draw
-or 128-ply return, it still checks for mate explicitly. Out of check, it first
-asks `has_legal_move()` and scores stalemate as zero. Its ordinary
-standing-pat and capture-pruning shortcuts apply only outside check.
+Consider a checked king at the nominal depth boundary. Ask whether a favorable material
+score permits "do nothing." It does not. In check, `quiescence()` generates evasion
+candidates, filters king safety, and searches legal ones until a cutoff or interruption,
+returning mate if none is legal. Before an early draw or 128-ply return, it still checks
+for mate explicitly. Out of check, it first calls `has_legal_move()` and scores
+stalemate as zero. Its ordinary standing-pat and capture-pruning shortcuts apply only
+outside check.
 
 On the ordinary checked path that reaches the move loop, one evasion-generation
 pass is enough: the loop sets `has_evasion` when a move leaves the king safe.

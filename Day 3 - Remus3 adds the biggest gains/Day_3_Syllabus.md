@@ -25,7 +25,7 @@ experience, and know how to play chess. See the
 | 8:30 to 8:35 | In File Explorer, copy only the engine `.py` modules from `Day 2 - Remus2 searches ahead/Remus2` into `Day 3 - Remus3 adds the biggest gains/Remus3`, excluding the verifier. Keep the destination guide, verifier, launcher, and supplied data. |
 | 8:35 to 8:45 | Doubled, isolated, and passed pawns, on a position the teacher shows in Lucas Chess. Why two bishops together are worth more than a bishop and a knight. |
 | 8:45 to 9:00 | Move `MATE_SCORE` from `search.py` to `board.py`, and add `position_key()` and `move_text()` (8 code lines in `board.py`). |
-| 9:00 to 9:55 | In `evaluation.py`, load the supplied rook table, add `pawn_terms()`, the bishop pair, and the lines of `evaluate()` that collect the pawns (38 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. No text is expected while it waits for UCI commands; starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
+| 9:00 to 9:55 | In `evaluation.py`, load the supplied rook table, add `pawn_terms()`, the bishop pair, and the lines of `evaluate()` that collect the pawns (38 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. It prints nothing while it waits for UCI commands, and starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
 | 9:55 to 10:00 | Swap driver and navigator. |
 
 [`Day_3_Period_1_Syllabus.md`](Day_3_Period_1_Syllabus.md) gives the goal, typing instructions, file and line references, and completion checks for this period.
@@ -36,7 +36,7 @@ experience, and know how to play chess. See the
 | --- | --- |
 | 10:30 to 10:45 | Why move order matters to alpha-beta, and why the same position appears by many move orders: e4 e5 Nf3 and Nf3 e5 e4 reach one position. The null move: let the opponent move twice; if the side to move still stands above beta, cut off. |
 | 10:45 to 11:00 | Type `transposition_table.py` (22 code lines): `store()` and `probe()`. |
-| 11:00 to 11:55 | In `search.py`, add the killer moves and the table probe and store, then `has_pieces()` and null-move pruning in `alpha_beta()` (about 52 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. No text is expected while it waits for UCI commands; starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
+| 11:00 to 11:55 | In `search.py`, add the killer moves and the table probe and store, then `has_pieces()` and null-move pruning in `alpha_beta()` (about 52 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. It prints nothing while it waits for UCI commands, and starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
 | 11:55 to 12:00 | Swap driver and navigator. |
 
 [`Day_3_Period_2_Syllabus.md`](Day_3_Period_2_Syllabus.md) gives the goal, typing instructions, file and line references, and completion checks for this period.
@@ -45,7 +45,7 @@ experience, and know how to play chess. See the
 
 | Time | Activity |
 | --- | --- |
-| 1:00 to 1:10 | An opening book is a list of good first moves in UCI text. In File Explorer, confirm that `opening_book.txt` is already in `Day 3 - Remus3 adds the biggest gains/Remus3`. The supplied data files do not have to be typed and don't represent code. |
+| 1:00 to 1:10 | An opening book is a list of good first moves in UCI text. In File Explorer, confirm that `opening_book.txt` is already in `Day 3 - Remus3 adds the biggest gains/Remus3`. You do not type the supplied data files, and they do not count as code. |
 | 1:10 to 1:35 | Type `opening_book.py` (21 code lines): `load_book()` and `book_moves()`. |
 | 1:35 to 2:25 | In `think()`, add the aspiration window and the time that grows when the best move changes; in `uci.py`, add `legal_book_move()`, the game's moves, and the hard time limit (about 30 code lines). |
 | 2:25 to 2:30 | Change the name line in `uci.py` to `id name Remus3`. |

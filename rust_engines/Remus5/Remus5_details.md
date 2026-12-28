@@ -30,10 +30,10 @@ compilation alone is not evidence that every visited node remains identical.
 | 5. Reuse the search | Map Python search globals to `Search`, then trace ordering, quiescence, alpha-beta, and iterative deepening. | The algorithm is familiar; ownership and error propagation are the new ideas. | What replaces the Python timeout exception? |
 | 6. Bound memory and expose the engine | Explain four-entry table buckets, replacement, the embedded book, and UCI. | Storage and external behavior become understandable after the native search. | Why does a larger table change reuse without changing the evaluator? |
 
-Teach one square mask before a whole attack table and one table bucket before
-512 MiB of storage. Return to the full request path only after students can trace
-the small examples. Rust keywords should answer a concrete ownership or storage
-question rather than become a separate vocabulary lesson.
+Teach one square mask before a whole attack table and one table bucket before 512 MiB of
+storage. Return to the full request path only after students can trace the small
+examples. Introduce each Rust keyword when it answers a concrete ownership or storage
+question.
 
 Before introducing [Remus6](../Remus6/Remus6_details.md), require a trace showing
 that the board, masks, and key agree after a capture and that the parent is
@@ -83,12 +83,12 @@ not claim that every interrupted frame restores its path automatically.
 `Option<Instant>` distinguishes a timed deadline from an absent one without a
 special numerical sentinel.
 
-`const fn` builds attack, rights, and key tables during compilation where used
-in constant/static initialization. `static` tables are shared read-only data.
-Compiler inlining attributes are implementation hints; they are not proof of a
-speedup. The small `unsafe` allocation boundary in the table needs explicit
-alignment, initialization, and ownership reasoning that ordinary safe code does
-not discharge for it.
+`const fn` builds attack, rights, and key tables during compilation where used in
+constant/static initialization. `static` tables are shared read-only data. Compiler
+inlining attributes are implementation hints; they are not proof of a speedup. The
+table's small `unsafe` allocation boundary needs explicit reasoning about alignment,
+initialization, and ownership, because the compiler does not check those obligations
+there.
 
 ## Control flow and function call tree
 
@@ -121,8 +121,8 @@ main() -> run() on a thread with an explicit stack size
 
 A move drawn from the book still passes native generation and king-safety
 checks. `go depth N` bypasses the book for native-search comparisons. The UCI
-boundary also accepts FEN positions for checks, whereas the workshop Python
-adapter uses start-position move lists. Parsing input is separate from proving
+boundary also accepts FEN positions, as the Python adapters of Remus2 to Remus4
+do. Parsing input is separate from proving
 that arbitrary input describes a valid chess game.
 
 ## Design rationale and tradeoffs

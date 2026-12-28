@@ -48,7 +48,7 @@ SILVER_POWDER = 12  # A benchmark powder of anatase and silver, a look-alike cas
 # The four strongest peaks of each phase, as 2-theta in degrees for copper X-rays
 # (wavelength 1.5406 angstrom). Bragg's law turns each phase's published lattice
 # size into these angles. Gold and silver have almost the same lattice size, so
-# their peaks land less than 0.3 degrees apart.
+# their peaks land less than 0.3 degrees apart
 LIBRARY = {
     "silicon": [28.4, 47.3, 56.1, 69.1],
     "halite": [31.7, 45.4, 56.5, 66.2],

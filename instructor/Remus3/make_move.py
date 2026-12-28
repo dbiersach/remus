@@ -44,7 +44,7 @@ def make_move(position: Position, move: Move) -> Position:
     board[target] = piece
     board[start] = EMPTY
     # A move from or to e1, h1, a1, e8, h8, or a8 turns off the rights of that
-    # square. Turning off a right that is already off changes nothing.
+    # square. Turning off a right that is already off changes nothing
     for square in (start, target):
         castling &= ~RIGHTS_OF_SQUARE.get(square, 0)
     return board, not white, castling, en_passant

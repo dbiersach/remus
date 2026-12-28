@@ -10,32 +10,30 @@ Remus8 offer `Hash`; Remus5 and Remus6 use fixed 512 MiB tables.
 
 `Hash` is a UCI combo option. Its numbers are binary mebibytes: 1024 MiB is 1 GiB,
 and 2048 MiB is 2 GiB. Set it in the engine options for the intended Lucas Chess
-entry, including the tournament's separate engine entry. No engine restart is
-needed for an idle process to accept this command:
+entry, including the tournament's separate engine entry. An idle engine accepts this
+command without a restart:
 
 ```text
 setoption name Hash value 1024
 isready
 ```
 
-Resizing in Remus7 and Remus8 occurs between searches. They cancel and
+Remus7 and Remus8 resize the table between searches. They cancel and
 drain an active search before processing the option. Remus5 and Remus6 ignore Hash
 commands and retain their fixed allocations. Changing size clears the cache;
 selecting the current effective size preserves it. Unsupported values are ignored.
-The old allocation is released before allocating the replacement. Allocation
-failure leaves native search available without caching, with `hash_mib=0` in the
-log. There is no automatic smaller-table retry.
+The engine releases the old allocation before it allocates the replacement. If that
+allocation fails, native search continues without caching, the log shows `hash_mib=0`,
+and the engine does not retry a smaller table.
 
 Each process owns its table. Remus7 and Remus8 share that table among
-all their workers, rather than allocating the selected amount per worker. Memory
-for stacks, positions, and other search state is additional.
+all their workers. Stacks, positions, and other search state need additional memory.
 
 The command block above is a protocol example for instructor analysis, not a
 student terminal exercise. `setoption` normally gives no reply; `isready` should
-receive `readyok`. That reply checks responsiveness, not successful allocation.
-With search diagnostics enabled, inspect `hash_mib` in a subsequent native-search
-summary for the effective table size. Changing Hash alone does not run a search
-or compare chess results with a reference.
+receive `readyok`. That reply shows that the engine responds, even if the allocation
+failed. With search diagnostics enabled, read the effective table size from
+`hash_mib` in the next native-search summary.
 
 ## Coverage and defaults by engine
 
@@ -68,18 +66,17 @@ prefix; their search logs provide search IDs for matching records. Remus8 also r
 `hit_min_percent`, its configurable minimum post-hit allowance. Remus6 and Remus7
 use a fixed allowance and omit that field. Remus6 records commands as the search
 thread consumes them; Remus7 and Remus8 record them in the input thread.
-These timestamps represent different boundaries, not exact GUI send times.
+These timestamps mark different points in the program, not exact GUI send times.
 
 Enable both diagnostic options in each participating engine's Lucas Chess entry to
 collect comparable evidence. Existing entries can cache the advertised option list;
 refresh or recreate an entry if an available option is absent. Tournament entries
-have separate options. `PonderDiagnostics` records activity; `Ponder` and GUI-issued
-`go ponder` commands actually enable pondering.
+have separate options. `PonderDiagnostics` only records activity: an engine ponders
+when `Ponder` is true and the GUI sends `go ponder`.
 
-Diagnostics record observed activity; they are not automated correctness tests.
-Expect command records when logging is enabled and search summaries after native
-searches. Enabling an option alone does not produce a completed-search result.
-Compare measured fields with a defined baseline when investigating a change.
+With logging enabled, an engine writes a record for each command and a summary after
+each native search. Compare measured fields with a defined baseline when
+investigating a change.
 
 ## Recorded measurements
 
@@ -98,11 +95,11 @@ engines also serialize writes from threads within each process.
 One session may contain several games. Group records by engine folder, filename
 session suffix, and search ID; use `ucinewgame` and root commands to distinguish
 games. Aggregate all relevant `logs/search_*.txt` files for a tournament, pairing
-`logs/ponder_*.txt` by the identical suffix. Do not count unrelated sessions or
-old combined logs. Neither logging option creates files while disabled. Turning
+`logs/ponder_*.txt` by the identical suffix. Leave out unrelated sessions and
+combined logs. Neither logging option creates files while disabled. Turning
 an option off stops writes; turning it back on resumes that session's file.
-No automatic rotation or deletion occurs. Archive files after their processes
-exit. Existing `search_log.txt` and `ponder_log.txt` remain untouched.
+The engines never rotate or delete these files. Archive them after their processes
+exit. The engines leave any `search_log.txt` and `ponder_log.txt` untouched.
 
 Lines include the process ID, milliseconds since process startup, and `unix_ms`.
 Search reports also include a per-process `search` ID, `wall_ms` for the current
@@ -134,12 +131,12 @@ iteration. Remus8 prefers its last completed iteration when available.
 | `tt_cutoff_pct` | 100 times table cutoffs divided by probes |
 | `tt_replacement_pct` | 100 times replacements divided by store attempts |
 
-Zero denominators yield zero percentages. Quiescence nodes contribute to `nodes`
+A percentage with a zero denominator is reported as zero. Quiescence nodes contribute to `nodes`
 but do not perform these alpha-beta table probes. A node is a search visit, not
 necessarily a unique position or a call to static evaluation. A matching entry can
 improve move ordering without supplying a cutoff. Replacements exclude empty-slot
-inserts and updates to the same key. If caching is unavailable, store attempts can
-still be counted while no replacement occurs.
+inserts and updates to the same key. If caching is unavailable, the engine can count
+store attempts but makes no replacements.
 
 The atomic shared tables classify replacements using the entries observed while
 choosing a slot. Concurrent writers can change a slot before publication, so these
@@ -154,7 +151,7 @@ for `hash_fill_pct` once per completed or interrupted native search, after worke
 finish. This estimates physical occupancy across all search ages; it is not the
 hit rate, replacement rate, or percentage belonging to the current search.
 Sampling reads the table without changing entries or adding per-node counters.
-It is skipped when search diagnostics are disabled. An unavailable table reports
+The engine skips sampling when search diagnostics are disabled. An unavailable table reports
 zero; use `hash_mib` to distinguish it from an empty allocated table. Two decimal
 places describe the sample, not the accuracy of whole-table occupancy. Sampling
 and log-writing time are outside `native_ms`, but remain part of response latency.
@@ -167,7 +164,7 @@ many retained entries are old or irrelevant to the current position.
 
 Counters are local to a search worker. Remus7 combines them after joining workers;
 Remus8 publishes helper batches at task completion and reads the combined totals
-after splits drain. No per-probe global atomic increment or file write is required.
+after splits drain. A probe therefore needs no global atomic increment or file write.
 Counters remain active with `SearchDiagnostics=false`; that switch disables log
 output, not instrumentation. The counters and boundary file writes still have a
 cost, so compare runs using the same instrumented builds and diagnostic settings.
@@ -192,9 +189,9 @@ for strength measurements requires the workshop designer's approval.
 
 Remus7 and Remus8 protect a matching entry when its stored depth
 exceeds the incoming depth. At equal depth, an exact entry survives an incoming
-lower or upper bound. Equal-depth exact updates and deeper updates are accepted.
-For different keys, the least valuable slot in the four-entry bucket is selected
-using `depth - 8 * searches_old`. Search age wraps after 64 generations. These
+lower or upper bound. The table accepts equal-depth exact updates and deeper updates.
+For different keys, the engine replaces the slot in the four-entry bucket with the
+lowest `depth - 8 * searches_old`. Search age wraps after 64 generations. These
 lock-free decisions use observed entries; concurrent stores can race.
 
 Only a matching entry that supplies an immediate, depth-qualified search cutoff
@@ -252,7 +249,7 @@ node snapshots avoid recursive clock calls. Instrumentation stays active when
 
 Remus8's result-wait and cancellation-wait fields partition `worker_wait_ms`, apart
 from rounding. Classification uses cancellation state at the start of each bounded
-wait, rather than an exact timestamp of a cutoff arriving during that wait. The
+wait, so a cutoff that arrives during the wait does not change its class. The
 requested wait timeout is one millisecond; operating-system scheduling may delay
 wakeup. Helping registry scans and locks outside the explicit timer count as
 active elapsed time. Helping tasks can themselves contain PVS or LMR verification,

@@ -20,7 +20,7 @@ Use this video to connect tree search to a working chess engine. It demonstrates
 
 **Video:** [Watch on YouTube](https://www.youtube.com/watch?v=dEs_kbvu_0s) · **Language: Hindi**
 
-A detailed worked example for students who need to see exactly when alpha and beta are updated. The walkthrough follows depth-first exploration, propagates values upward, and explains why branches can be skipped. Its presentation is closer to a conventional classroom lecture than Lague's animated explainer. The narration is in Hindi; confirm that students can follow it before assigning the video.
+A detailed worked example for students who need to see exactly when alpha and beta change. The walkthrough follows depth-first exploration, propagates values upward, and explains why the search can skip branches. Its presentation is closer to a conventional classroom lecture than Lague's animated explainer. The narration is in Hindi; confirm that students can follow it before assigning the video.
 
 ### 4. Patrick Winston / MIT OpenCourseWare: Lecture 6: Search: Games, Minimax, and Alpha-Beta
 
@@ -53,7 +53,7 @@ Use this lecture for explicit coverage of negamax: one recursive search handles 
 
 ## Interactive companion
 
-[LK Forge: interactive minimax and alpha-beta visualization](https://lkforge.com/blog/minimax-alpha-beta-explained/) is a step-by-step game-tree visualization. Students can advance the search and compare ordinary minimax with alpha-beta pruning, seeing which branches are visited and which are skipped.
+[LK Forge: interactive minimax and alpha-beta visualization](https://lkforge.com/blog/minimax-alpha-beta-explained/) is a step-by-step game-tree visualization. Students can advance the search and compare ordinary minimax with alpha-beta pruning to see which branches each one visits and skips.
 
 ## Suggested classroom sequence
 
@@ -72,4 +72,4 @@ $$
 
 Instead of separate maximizing and minimizing routines, the engine uses one recursive routine and negates the returned score. A practical implementation also needs base cases for terminal positions and the depth limit.
 
-Selection notes use video descriptions, chapter structure, and educational references, rather than a complete review of every animation and narration. Preview the assigned segment before class.
+These notes draw on video descriptions, chapter structure, and educational references, not on a complete viewing of every video. Preview the assigned segment before class.

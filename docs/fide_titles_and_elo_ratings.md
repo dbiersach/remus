@@ -13,9 +13,8 @@ Magnus Carlsen in 2014, and the strongest chess engines rate above 3500 on engin
 rating lists.
 
 FIDE, the international chess federation, awards titles to players who reach a
-minimum Elo rating. The class names below
-the titles (Expert and Class A to Class D) come from national federations such as
-US Chess, not from FIDE.
+minimum Elo rating. National federations such as US Chess, not FIDE, use the class
+names below the titles (Expert and Class A to Class D).
 
 | Title | Minimum rating requirement | Typical rating range |
 | --- | ---: | ---: |
@@ -68,10 +67,9 @@ shown, rather than a live rating, rapid rating, or single-tournament performance
 For the first five champions, Botvinnik, and Smyslov, it gives a **Chessmetrics
 historical estimate** of peak strength. These estimates reconstruct results from an earlier era; they are
 not official FIDE Elo ratings or predictions of what those players would score
-today. The two scales should not be treated as interchangeable. Historical values
-are documented in this
+today. The two scales are not interchangeable. The historical values come from this
 [comparison of champions' rating peaks](https://lwsed.com/blog/greatest-world-chess-champion/);
-recorded values can be checked in the linked player biographies and the
+you can check the recorded values in the linked player biographies and the
 [peak FIDE rating list](https://en.wikipedia.org/wiki/List_of_chess_players_by_peak_FIDE_rating).
 
 Botvinnik and Smyslov reached their prime before official FIDE rating lists began.

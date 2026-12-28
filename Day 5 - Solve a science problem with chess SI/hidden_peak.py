@@ -97,7 +97,7 @@ def candidate_squares(readings: dict[tuple[int, int], int]) -> list[tuple[int, i
     list[tuple[int, int]]
         The unmeasured squares, row by row.
     """
-    # Day 5, period 1: write this function from its docstring.
+    # Day 5, period 1: write this function from its docstring
     raise NotImplementedError("Write candidate_squares()")
 
 
@@ -124,7 +124,7 @@ def score_candidate(
         The predicted value (exploit) plus explore_weight times the distance to the
         nearest reading (explore).
     """
-    # Day 5, period 1: write this function from its docstring.
+    # Day 5, period 1: write this function from its docstring
     raise NotImplementedError("Write score_candidate()")
 
 
@@ -150,7 +150,7 @@ def choose_next_measurement(
         The candidate square with the highest score. When two squares tie, the
         one that comes first, row by row, wins.
     """
-    # Day 5, period 1: write this function from its docstring.
+    # Day 5, period 1: write this function from its docstring
     raise NotImplementedError("Write choose_next_measurement()")
 
 

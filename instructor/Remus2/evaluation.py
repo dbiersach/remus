@@ -11,7 +11,7 @@ from pathlib import Path
 
 from board import EMPTY, WHITE, Position
 
-# Supplied tables hold all 64 squares: row 0 is rank 8, column 0 is file a.
+# Supplied tables hold all 64 squares: row 0 is rank 8, column 0 is file a
 with Path(__file__).with_name("piece_square_tables.json").open() as table_file:
     TABLE_DATA = json.load(table_file)
 
@@ -21,7 +21,7 @@ BISHOP_TABLE = tuple(TABLE_DATA["BISHOP_TABLE"])
 KING_TABLE = tuple(TABLE_DATA["KING_TABLE"])
 
 # What each kind of piece is worth, from empty (0) to king (6). The king is never
-# captured, so it counts 0.
+# captured, so it counts 0
 PIECE_VALUES = (0, 100, 300, 300, 500, 900, 0)
 
 # Rooks and queens score the same on every square

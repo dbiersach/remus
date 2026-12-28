@@ -1,16 +1,11 @@
-# Remus7: Remus7 searching on several threads (Lazy SMP).
-#
-# Each file in src/ is named after the Remus6 Python file it matches, and main.rs
-# matches uci.py. The engine searches the same tree as Remus6, position for position,
-# when table replacement does not intervene. Both languages use the same fixed 512 MiB
-# table and replacement policy; their position keys differ.
+# Remus7: the Remus6 engine searching on several threads that share one table (Lazy SMP)
 [package]
 name = "remus7"
-description = "Remus6 in Rust: the same search and evaluation, many times faster"
+description = "Remus6 searching on several threads that share a table (Lazy SMP)"
 version = "1.0.0"
 edition = "2024"
 
-# HTTPS and JSON belong only to the tablebase boundary.
+# HTTPS and JSON belong only to the tablebase boundary
 [dependencies]
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls", "query"] }
 serde_json = "1"

@@ -18,7 +18,8 @@ cases. You may not leave your king in check. You may not move a **pinned** piece
 the line between an enemy piece and your king, because the king would then be in
 check. You may not make a move that uncovers an enemy piece's line to your king, a
 **discovered check** against yourself. Remus checks all three the same way: it makes
-the move on a copy of the board and asks whether its own king is attacked there.
+the move on a copy of the board and checks whether an enemy piece attacks its own king
+there.
 
 ![A Black rook on e8 checks the White king on e1](../utils/images/chess_tutor/pin_check.svg) ![A White knight on e2 blocks the check, so it is pinned](../utils/images/chess_tutor/pin_knight.svg)
 
@@ -45,16 +46,17 @@ king or rook leaves its home square or a rook is captured there.
 ![The six home squares of the kings and rooks](../utils/images/chess_tutor/castling_rights.svg)
 
 *The marked squares are the six home squares that hold the castling rights. A move
-from one of them, or a capture on one of them, turns off a castling right.*
+from one of them, or a capture on one of them, turns off that square's castling
+rights.*
 
 ### En passant (Remus1)
 
 When a pawn moves two squares and finishes beside an enemy pawn, that enemy pawn may
 capture it on the very next move only, as if it had moved one square. The capturing
 pawn moves to the square the pawn skipped, and the captured pawn disappears from the
-square beside it, not from the square the capturer moves to. The rare trap: an en
-passant capture can open a line along the rank to your own king, so Remus tests the
-king's safety after the captured pawn is gone.
+square beside it, not from the square the capturer moves to. An en passant
+capture can also open a line along the rank to your own king, so Remus tests the
+king's safety after it removes the captured pawn.
 
 ![White captures en passant from e5 to d6, removing the pawn on d5](../utils/images/chess_tutor/en_passant.svg)
 

@@ -10,7 +10,7 @@ if ! installed=$(code "$@" --list-extensions 2>&1); then
     printf '%s\n' "$installed" >&2
     exit 1
 fi
-# Some remote VS Code commands silently fall back to the current profile.
+# Some remote VS Code commands silently fall back to the current profile
 if (($#)) && grep -Eqi 'ignoring option|not supported|unknown option' <<< "$installed"; then
     printf '%s\n' 'VS Code rejected the requested profile options. No extensions were changed.' >&2
     exit 1
@@ -36,5 +36,5 @@ for extension in ms-python.python ms-python.vscode-pylance oderwat.indent-rainbo
     install_extension "$@"
 done
 
-# The Python extension pack can add Python Environments during installation.
+# The Python extension pack can add Python Environments during installation
 code "$@" --uninstall-extension ms-python.vscode-python-envs --force || true

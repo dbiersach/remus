@@ -25,7 +25,7 @@ import sys
 import types
 from pathlib import Path
 
-# Paths are relative to the workspace root, beside the day folders.
+# Paths are relative to the workspace root, beside the day folders
 ENGINE_FILES = {
     "Remus1": "Day 1 - Remus1 plays legal chess/Remus1/remus1.sh",
     "Remus2": "Day 2 - Remus2 searches ahead/Remus2/remus2.sh",
@@ -37,7 +37,7 @@ ENGINE_FILES = {
     "Remus8": "rust_engines/linux/Remus8/remus8",
 }
 
-# Explicit selections keep student laptops within the workshop resource settings.
+# Explicit selections keep student laptops within the workshop resource settings
 WORKSHOP_OPTIONS = {"Hash": "512", "Threads": 4}
 
 
@@ -67,7 +67,7 @@ def read_engines(file_path: Path) -> list[dict | bytes]:
         try:
             engines.append(SettingsReader(io.BytesIO(engine_bytes)).load())
         except ValueError:
-            # Some entries contain Lucas-specific option objects; preserve their bytes.
+            # Some entries contain Lucas-specific option objects; preserve their bytes
             engines.append(engine_bytes)
     return engines
 

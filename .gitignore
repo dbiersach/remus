@@ -14,7 +14,7 @@ dist/
 # Local tool settings
 .claude/settings.local.json
 
-# Scratch space for reviews and experiments. Nothing in it is ever committed.
+# Scratch space for reviews and experiments. Nothing in it is ever committed
 /tmp/
 
 # David's snapshot of the workshop before the Remus engines, kept on his
@@ -27,7 +27,7 @@ dist/
 # git bundles that carry changes between computers
 *.bundle
 
-# Rust compiler output and local diagnostics are not source files.
+# Rust compiler output and local diagnostics are not source files
 /rust_engines/Remus*/target/
 /rust_engines/Remus*/logs/
 /rust_engines/Remus*/search_log.txt
@@ -36,7 +36,7 @@ dist/
 /rust_engines/linux/Remus*/target/
 /rust_engines/linux/Remus*/logs/
 
-# Designer tools, private generated code, hooks, and workflows stay local.
+# Designer tools, private generated code, hooks, and workflows stay local
 /admin/
 /engines_student/
 /.githooks/

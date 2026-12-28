@@ -16,7 +16,7 @@ No engine file changes today: `Day 1 - Remus1 plays legal chess/Remus1` to `Day 
 | --- | --- |
 | 8:30 to 8:45 | A 10 by 10 sample hides a hot spot, and every measurement costs beam time. Choosing the next square is choosing a move: list the candidates, score each one, keep the best. |
 | 8:45 to 9:30 | Write `candidate_squares()`, `score_candidate()`, and `choose_next_measurement()` in `hidden_peak.py` (19 code lines). Press Run Python File in `Day 5 - Solve a science problem with chess SI/hidden_peak.py`. With `EXPLORE_WEIGHT = 8`, compare the printed averages: random 54.3; greedy weights 0, 8, and 40: 17.5, 9.4, and 19.4. Close each of the two graph windows to finish. |
-| 9:30 to 10:00 | After matching the default results, change `EXPLORE_WEIGHT`, save, and rerun `Day 5 - Solve a science problem with chess SI/hidden_peak.py`. The program compares weights 0, the chosen value, and 40 over 100 generated samples. It also prints expectimax's 24.7 average over only 10 samples: a separate lookahead demonstration, not the same 100-sample comparison. Record the chosen weight and measured averages; the printed expectation text is a fixed reference. |
+| 9:30 to 10:00 | After matching the default results, change `EXPLORE_WEIGHT`, save, and rerun `Day 5 - Solve a science problem with chess SI/hidden_peak.py`. The program compares weights 0, the chosen value, and 40 over 100 generated samples. It also prints a 24.7 average for expectimax, from a separate lookahead demonstration over only 10 samples. That average is not part of the 100-sample comparison. Record the chosen weight and measured averages; the printed expectation text is a fixed reference. |
 
 ## The files
 
@@ -44,4 +44,4 @@ When `hidden_peak.py` finishes printing its results, matplotlib opens these two 
 
 ## Done when
 
-With `EXPLORE_WEIGHT = 8`, the student pair has compared the printed 100-sample averages with 54.3 for random guessing and 17.5, 9.4, and 19.4 for greedy weights 0, 8, and 40. The separate 10-sample expectimax result is 24.7. Both graph windows have been closed and the program has exited. These benchmark results do not prove correctness on every possible sample.
+With `EXPLORE_WEIGHT = 8`, the student pair has compared the printed 100-sample averages with 54.3 for random guessing and 17.5, 9.4, and 19.4 for greedy weights 0, 8, and 40. The separate 10-sample expectimax result is 24.7. The student pair has closed both graph windows, and the program has exited. These benchmark results do not prove correctness on every possible sample.

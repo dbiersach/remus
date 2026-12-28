@@ -16,14 +16,14 @@ Every laptop is set up, the class has seen the finished Remus2 play, and the stu
 
 Today the student pair builds Remus1 from nothing, so every file of Day 1 is a new file, and all of Day 1's typing goes into the folder `Day 1 - Remus1 plays legal chess/Remus1`. After setup, that folder contains its `Remus1.md` guide and two supplied support files: `remus1.bat`, the line that starts the engine, and `verify_remus1.py`, which tests the finished engine. The student pair creates every other file of Remus1 there and copies nothing from another folder.
 
-The first file is `board.py`, because every other file of the engine imports it. It answers three questions the rest of the engine keeps asking: which number stands for which piece, what the board looks like before the first move, and how a square number turns into a name such as `e2` and back. A chess engine sees the board as 64 numbers in a list, one per square. Row 0 is rank 8 and column 0 is file a, so square `row * 8 + col` names a square: a8 is square 0, h8 is square 7, a1 is square 56, and h1 is square 63.
+The first file is `board.py`, because every other file of the engine imports it. It defines three things the rest of the engine uses: which number stands for which piece, what the board looks like before the first move, and how a square number turns into a name such as `e2` and back. The engine stores the board as 64 numbers in a list, one per square. Row 0 is rank 8 and column 0 is file a, so square `row * 8 + col` names a square: a8 is square 0, h8 is square 7, a1 is square 56, and h1 is square 63.
 
 ## The period step by step
 
 | Time | Activity |
 | --- | --- |
-| 8:30 to 9:15 | Get familiar with the laptop prepared by the instructor before Day 1. Open `Remus.code-workspace` and locate the Day 1 folder. Open Lucas Chess and find Remus1 through Remus8 under External engines. The instructor installed these engines before class. Each Python engine is ready to play once the student pair types its modules and the verifier reports a pass. Practice the driver and navigator roles; no downloads, online accounts, or installation commands are needed in class. |
-| 9:15 to 9:30 | On the teacher's laptop, the teacher demonstrates a completed Remus2 against Stockfish 1500 in Lucas Chess (Part 4 of the [Lucas Chess guide](../docs/lucas_chess_guide.md)), so the class sees the engine it will build by tomorrow afternoon. Before the game, introduce the Universal Chess Interface (UCI), the text commands and replies that let Lucas Chess play with Remus. Period 4 returns to UCI when students write the command loop. |
+| 8:30 to 9:15 | Get familiar with the laptop the instructor prepared before Day 1. Open `Remus.code-workspace` and locate the Day 1 folder. Open Lucas Chess and find Remus1 through Remus8 under External engines. The instructor installed these engines before class. You can play a Python engine once you type its modules and its verifier passes. Practice the driver and navigator roles. You need no downloads, online accounts, or installation commands in class. |
+| 9:15 to 9:30 | On the teacher's laptop, the teacher demonstrates a completed Remus2 against Stockfish 1500 in Lucas Chess (Part 4 of the [Lucas Chess guide](../docs/lucas_chess_guide.md)), so the class sees the engine it will build by tomorrow afternoon. Before the game, introduce the Universal Chess Interface (UCI), the text commands and replies that let Lucas Chess play with Remus. Students return to UCI in Period 4, when they write the command loop. |
 | 9:30 to 9:40 | In the open Remus workspace, each student pair expands `Day 1 - Remus1 plays legal chess/Remus1` in VS Code's Explorer. The folder holds `remus1.bat`, the one line that starts the engine, and `verify_remus1.py`, which tests the finished engine; the student pair types the engine modules from the screenshots. |
 | 9:40 to 10:00 | Type `board.py` (15 code lines): the piece numbers, the starting position, and square names. The reminder before typing: row 0 is rank 8, column 0 is file a, so a8 is square 0 and h1 is square 63. |
 
@@ -47,7 +47,7 @@ Create `board.py` in `Day 1 - Remus1 plays legal chess/Remus1`: in VS Code's Exp
 
 Lines 5 to 9 build the starting position. `BACK_RANK = [ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK]` (line 5) lists the pieces of a back rank from file a to file h. Line 6 joins four lists with `+`: Black's back rank (rank 8), eight Black pawns (rank 7), 32 empty squares (ranks 6 to 3), and eight White pawns (rank 2). `[PAWN] * 8` is a list of eight pawns. The loop on lines 7 and 8 adds White's back rank, each piece plus 8. `START_POSITION = (START_BOARD, True, 15, -1)` (line 9) is a position: the board, `True` because White moves first, 15 for all four castling rights, and -1 because no pawn has just skipped a square for en passant.
 
-`def is_own(piece, white):` (line 12) answers whether a square holds a piece of the side named by `white`. Its one line of code, line 13, uses Python's `a if condition else b`, which is Java's `condition ? a : b`.
+`def is_own(piece, white):` (line 12) checks whether a square holds a piece of the side named by `white`. Its one line of code, line 13, uses Python's `a if condition else b`, which is Java's `condition ? a : b`.
 
 `def parse_square(text):` (line 16) turns a name such as `"e2"` into a square number, and `def square_name(square):` (line 20) turns a number back into a name. Both look up a letter in a string: `"87654321".index(text[1])` finds the row of the rank digit, and `"abcdefgh"[square % 8]` picks the file letter of a column.
 
@@ -60,4 +60,4 @@ not rerun setup or install software during this period.
 
 ## Done when
 
-Press Run Python File in `board.py` in `Day 1 - Remus1 plays legal chess/Remus1`. The file loads without an error and prints nothing. This checks syntax and imports, not whether its functions return correct results. The finished Remus1 is tested with `verify_remus1.py` in Period 4.
+Press Run Python File in `board.py` in `Day 1 - Remus1 plays legal chess/Remus1`. The file loads without an error and prints nothing. This checks syntax and imports, not whether its functions return correct results. You test the finished Remus1 with `verify_remus1.py` in Period 4.

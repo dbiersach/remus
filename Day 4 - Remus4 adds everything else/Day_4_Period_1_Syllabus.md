@@ -22,7 +22,7 @@ The name line in `uci.py` stays `id name Remus3` until Period 4. No new file is 
 | --- | --- |
 | 8:30 to 8:35 | In File Explorer, copy only the engine `.py` modules from `Day 3 - Remus3 adds the biggest gains/Remus3` into `Day 4 - Remus4 adds everything else/Remus4`, excluding the verifier. Keep the destination guide, verifier, launcher, and supplied data. |
 | 8:35 to 8:45 | Reminder of threefold repetition and the fifty-move rule. Late move reductions, principal variation search, and futility pruning: three ways to spend less time on moves that are probably bad. |
-| 8:45 to 9:55 | The halfmove clock in `board.py` and `make_move.py`, the game history in `uci.py`, then `is_draw()`, the history list, futility pruning, late move reductions, and PVS in `search.py` (about 37 code lines). Press Run Python File in `Day 4 - Remus4 adds everything else/Remus4/verify_remus4.py` until the terminal prints `Remus4 after Period 1 passes every test`. |
+| 8:45 to 9:55 | Add the halfmove clock to `board.py` and `make_move.py` and the game history to `uci.py`, then add `is_draw()`, the history list, futility pruning, late move reductions, and PVS in `search.py` (about 34 code lines). Press Run Python File in `Day 4 - Remus4 adds everything else/Remus4/verify_remus4.py` until the terminal prints `Remus4 after Period 1 passes every test`. |
 | 9:55 to 10:00 | Swap driver and navigator. |
 
 ## What changes this period
@@ -34,7 +34,8 @@ The name line in `uci.py` stays `id name Remus3` until Period 4. No new file is 
 | `move_generation.py` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3`, edited | Read only the first four parts of the position | 54 |
 | `search.py` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3`, edited | Add `is_draw()`, the history, futility pruning, late move reductions, and principal variation search | 20, 32, 85 to 87, 102 to 104, 123 to 170, 192 to 193, 206 |
 | `uci.py` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3`, edited | Record the game's positions and pass them to `think()` | 4, 31, 48, 50, 66 |
-| `attacks.py`, `evaluation.py`, `transposition_table.py`, `opening_book.py`, `opening_book.txt`, `remus4.bat` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3` | No edits this period | Unchanged |
+| `attacks.py`, `evaluation.py`, `transposition_table.py`, `opening_book.py` | Copied from `Day 3 - Remus3 adds the biggest gains/Remus3` | No edits this period | Unchanged |
+| `remus4.bat`, `piece_square_tables.json`, `opening_book.txt` | Supplied | Keep the existing files in the Remus4 folder; type nothing | Unchanged |
 
 Type the code shown in the screenshots. The line numbers refer to your own file at this point in the lesson. Work from the top down and preserve the displayed spacing.
 
@@ -119,8 +120,8 @@ Change the first line of `generate_moves()`'s body to `board, white, castling, e
 3. In the `position` branch, type `game_history = []` (line 48) above `for text in played:`, and type `game_history.append(position_key(position))` (line 50) as the first line inside the loop `for text in played:`. Each position of the game goes into the history before its move is played.
 4. Pass the history to the search: `move = think(position, game_history, seconds, longest)` (line 66).
 
-The terminal prints actual results beside `(expected ...)` references. A `PROBLEM:` message or a traceback means the run has not passed; fix the reported problem and rerun. Continue only after the final success line named in the schedule. These checks cover the listed reference cases, not every position or code branch.
+The verifier prints each actual result beside its `(expected ...)` reference. If it prints a `PROBLEM:` message or a traceback, fix the reported problem and rerun. Continue only after it prints the final success line named in the schedule. These checks cover the listed reference cases, not every position or code branch.
 
 ## Done when
 
-`verify_remus4.py` in `Day 4 - Remus4 adds everything else/Remus4` reports that Remus4 after Period 1 passes every test. The verifier selects reference results from the modules and functions present. Its fixed-depth test calls the native search directly, without using the opening book. Passing means the listed reference cases match; it does not establish that every line or branch was exercised.
+`verify_remus4.py` in `Day 4 - Remus4 adds everything else/Remus4` reports that Remus4 after Period 1 passes every test. The verifier selects reference results from the modules and functions present. Its fixed-depth test calls the native search directly, without using the opening book.

@@ -19,7 +19,7 @@ def cheapest_attacker(board: list[int], square: int, by_white: bool) -> int:
     best_value = KING_VALUE + 1
     # A piece attacks the square when one of its moves captures there.
     # The position (board, by_white, 0, -1, 0) gives the attacking side
-    # the move, with no castling and no en passant.
+    # the move, with no castling and no en passant
     for start, target, _ in generate_moves((board, by_white, 0, -1, 0)):
         kind = board[start] & 7
         value = KING_VALUE if kind == KING else PIECE_VALUES[kind]

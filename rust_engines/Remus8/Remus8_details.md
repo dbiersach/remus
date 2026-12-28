@@ -35,11 +35,10 @@ can trace one claim, one published result, and one cancellation. Keep native
 chess rules and evaluation off the scheduling diagram unless they are needed to
 explain the result being communicated.
 
-Finish with a comparison against [Remus7](../Remus7/Remus7_details.md): mark what
-both designs share (native chess rules and a table) and what changes (assignment,
-lifetime, and completion of worker tasks). Ask which measurement would justify
-the added coordination. This closes the progression from correct moves to
-search quality, cheaper execution, and useful parallel work.
+Finish with a comparison against [Remus7](../Remus7/Remus7_details.md): mark what both
+designs share (native chess rules and a table) and what changes (assignment, lifetime,
+and completion of worker tasks). Ask which measurement would justify the added
+coordination.
 
 ## Data structures and invariants
 
@@ -127,11 +126,10 @@ reduction (LMR) may ask it at reduced depth. An improving reduced result must
 recover full depth before it can justify the stronger result. A cutoff can be
 published as a bound; it need not be an exact minimax value.
 
-When a result reaches beta, the split is canceled so descendants and other
-participants stop obsolete work. The owner still drains participants before
-returning. Cancellation is scoped: canceling one split is not permission to
-abandon unrelated work elsewhere. Global stop remains available for the whole
-search through the main controller and shared flag.
+When a result reaches beta, the split is canceled so descendants and other participants
+stop obsolete work. The owner still drains participants before returning. Cancellation
+is scoped: canceling one split leaves unrelated work elsewhere running. Global stop
+remains available for the whole search through the main controller and shared flag.
 
 The inherited [Remus6 recursive path](../Remus6/Remus6_details.md#control-flow-and-function-call-tree)
 includes T8 through T10: copy a child before `play_move()`, detect mate through
@@ -158,11 +156,9 @@ after a hit; that setting does not remove hard deadlines or cancellation.
 | Explicit draining | Prevents old workers from publishing into a completed search or racing option changes. | Time spent waiting for cancellation is real latency, even when the search result is already known. |
 | Separate wait and re-search metrics | Distinguishes useful computation from coordination cost. | Measurements add bookkeeping and need careful interpretation; total nodes alone misses the distinction. |
 
-The objective is useful parallel search, not the shortest possible Rust source.
-The workshop's minimal Python implementations establish the algorithm; this
-version demonstrates why coordinating several workers requires additional
-state and explicit completion rules. Performance must justify that complexity
-on the intended hardware.
+The workshop's minimal Python implementations establish the algorithm; this version
+demonstrates why coordinating several workers requires additional state and explicit
+completion rules. Performance must justify that complexity on the intended hardware.
 
 ## Worked example to teach at the board
 

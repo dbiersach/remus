@@ -12,7 +12,7 @@ YBWC coordinates one iterative-deepening search. Helpers search assigned sibling
 after the first legal child completes. This differs from Remus7's Lazy SMP,
 where helpers independently search the root and cooperate through the shared table.
 
-Remus7 retains the existing Rust board representation, copy-make operations,
+Remus8 retains the existing Rust board representation, copy-make operations,
 evaluation, shared table storage, and atomic table access. Thread creation is outside
 the recursive search. A pool of persistent workers receives reserved jobs through
 standard-library channels. Split results and work claims use a small mutex; chess
@@ -59,10 +59,10 @@ The [Distributed Game-Tree Search paper](https://journals.sagepub.com/doi/10.323
 describes YBWC. Remus's particular thresholds, worker reservations, and memory
 layout are implementation choices that need measurement on the target machines.
 
-Parallelism also introduces overhead. Workers may explore branches that a later
-alpha improvement would prune. Subtrees differ in size, and task dispatch, history
-copies, shared counters, and result publication consume time. The objective is
-less elapsed time for useful search, not merely more nodes per second.
+Parallelism also introduces overhead. Workers may explore branches that a later alpha
+improvement would prune. Subtrees differ in size, and task dispatch, history copies,
+shared counters, and result publication consume time. The objective is less elapsed time
+for useful search, not more nodes per second.
 
 ### Ownership and module boundaries
 
@@ -249,14 +249,13 @@ metadata are additional memory. Allocation failure disables the cache rather tha
 creating smaller or per-worker tables.
 
 The Rust table protects deeper same-position results and equal-depth exact values.
-Useful depth-qualified cutoffs refresh age with a single atomic compare-exchange.
-The six age bits are excluded from the key/payload consistency check; score, move,
-depth, and bound remain part of that check. Probes used only for PV reconstruction
-do not refresh age. The table uses atomic words. This
-is not a guarantee that a 16-byte record is written atomically. Finite keys and
-concurrent publication still require collision-aware reasoning. Stress checks
-should force competing reads and writes to the same bucket and accept legitimate
-cache misses.
+Useful depth-qualified cutoffs refresh age with a single atomic compare-exchange. The
+six age bits are excluded from the key/payload consistency check; score, move, depth,
+and bound remain part of that check. Probes used only for PV reconstruction do not
+refresh age. The table uses atomic words, which does not guarantee that a 16-byte record
+is written atomically. Finite keys and concurrent publication still require
+collision-aware reasoning. Stress checks should force competing reads and writes to the
+same bucket and accept legitimate cache misses.
 
 Striped bucket locks are an alternative reference design, not the production
 implementation. Such a reference could help investigate entry-coherence questions:
@@ -320,11 +319,11 @@ table, workers, and completed iterations. The stop-and-go form starts a search
 using retained table/heuristic information and credits the previous ponder duration
 once the required depth is complete.
 
-The option can be set to 0 for direct comparison with immediate mature-hit behavior.
-It is preferable to an unconditional fixed delay because the minimum scales down
-with short clocks and remains subject to the existing hard deadline. A minimum
-time allocation does not promise a ply of extra depth. The existing policy also
-extends the soft plan when the preferred move changes.
+The option can be set to 0 for direct comparison with immediate mature-hit behavior. A
+percentage is preferable to an unconditional fixed delay because the minimum scales down
+with short clocks and remains subject to the existing hard deadline. A minimum time
+allocation does not promise a ply of extra depth. The existing policy also extends the
+soft plan when the preferred move changes.
 
 ### Lucas Chess default-option handling
 
@@ -340,16 +339,16 @@ Consequently, a checked Ponder box and an engine's default-true declaration do n
 by themselves activate this GUI controller. The engine can return legal predicted
 replies while receiving no `go ponder` commands at all.
 
-Remus7 advertises `Ponder=false`. Selecting true in Lucas therefore creates an
+Remus8 advertises `Ponder=false`. Selecting true in Lucas therefore creates an
 explicit saved override and activates the controller. The external-engine list
 and an existing tournament's engine entries are separate saved copies; enable
 Ponder in both. Existing entries can cache the engine's advertised defaults, so
 refresh their UCI options from the executable before enabling Ponder if they show
 a true default. Verify `go ponder` in the command log after changing settings.
 
-The controller behavior can be reproduced with extracted methods from the
-installed Python bytecode and an in-memory command sink, without starting a GUI,
-engine, or game. Thread count is independent of this issue.
+The controller behavior can be reproduced with extracted methods from the installed
+Python bytecode and an in-memory command sink, without starting a GUI, engine, or game.
+Thread count does not affect this behavior.
 
 ## Opening-book interpretation
 
@@ -358,11 +357,10 @@ by a native choice of 7...Ne4. The report recommends considering 7...Nf5 or avoi
 that continuation, and also reports that both engines evaluated Black's position
 unfavorably.
 
-Remus7 uses the current Remus7 book. Its Berlin branch selects the Beverwijk
-Variation with 4...Bc5, and its Ruy Lopez Exchange branch uses ...Bg4. These moves
-are stored book choices, validated with the native generator, rather than search
-or evaluation special cases. The moves are legal; improved playing strength is not
-established by that fact.
+Remus8 uses the current Remus7 book. Its Berlin branch selects the Beverwijk Variation
+with 4...Bc5, and its Ruy Lopez Exchange branch uses ...Bg4. These moves are stored book
+choices, validated with the native generator, rather than search or evaluation special
+cases. The moves are legal, but that does not show that they improve playing strength.
 
 Book selection, evaluation preferences, and search time are different variables.
 `go depth N` bypasses the book for independent native-search measurements. Further book changes
@@ -383,7 +381,7 @@ total nodes, chosen moves, and scores together. A higher node rate can accompany
 more redundant work.
 
 Use repeated fixed-position measurements with a fresh table and a retained table
-as separate experiments. Compare one-worker Remus7 against both multiworker Remus7
+as separate experiments. Compare one-worker Remus8 against both multiworker Remus8
 and Remus7. Avoid extrapolating a tactical-position timing to every game.
 Position evaluations, perft, and concurrency checks do not establish Elo gains.
 
@@ -404,8 +402,8 @@ settings when the goal is to isolate scheduling overhead.
 
 | Measure | Interpretation |
 | --- | --- |
-| One-worker Remus7 time / multiworker Remus7 time | Scaling within the same engine |
-| Reference-engine time / Remus7 time | Practical improvement against the chosen reference and thread count |
+| One-worker Remus8 time / multiworker Remus8 time | Scaling within the same engine |
+| Reference-engine time / Remus8 time | Practical improvement against the chosen reference and thread count |
 | Parallel nodes / sequential nodes | Work inflation for the same controlled target |
 | Time waiting for workers, claims, or results | Possible scheduler bottlenecks |
 | Nodes searched after cancellation becomes available | Work lost to delayed cancellation |
@@ -507,8 +505,7 @@ panic recovery or changing the current drain-before-return rule.
 
 Native chess behavior is shared with the Remus family. A change to common rules or
 evaluation requires the corresponding cross-version checks. A concurrency-only
-experiment should keep that chess baseline stable. Fixed-depth and protocol
-checks do not authorize starting engine games.
+experiment should keep that chess baseline stable.
 
 ## Research questions
 
@@ -560,7 +557,7 @@ especially sensitive to scheduling overhead.
 
 The depth-11 parallel runs sometimes differ in score and selected move because
 the selective search and table ordering differ. For example, the starting-position
-scores across three four-worker Remus7 runs are +21, +29, and +21 centipawns.
+scores across three four-worker Remus8 runs are +21, +29, and +21 centipawns.
 The one-worker result is +14 in each run. These timings compare completed reported
 depths, not identical search trees, and do not establish a playing-strength gain.
 

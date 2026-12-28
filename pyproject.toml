@@ -5,14 +5,14 @@ description = 'Remus - a pure Python teaching chess engine for the "Turning a Ch
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 # The engines use the standard library only. matplotlib draws the graphs of the two
-# Day 5 science programs, and no engine imports it.
+# Day 5 science programs, and no engine imports it
 dependencies = [
     "matplotlib>=3.10,<4",
 ]
 
 [dependency-groups]
 # python-chess is a reference tool: the workshop designer's verify_engines.py
-# uses it as an external cross-check of the engines. No engine imports it.
+# uses it as an external cross-check of the engines. No engine imports it
 dev = ["chess>=1.11,<2", "ruff>=0.14,<1"]
 
 [tool.uv]
@@ -28,7 +28,7 @@ lint.extend-select = ["I", "C4", "ISC", "SIM", "TCH"]
 # TC002 and TC003 ask for imports used only in type hints to move into an
 # "if TYPE_CHECKING:" block. Remus imports them plainly, so students read one
 # import style everywhere.
-# SIM110 asks for any() or all() in place of a loop. Remus uses plain loops.
+# SIM110 asks for any() or all() in place of a loop. Remus uses plain loops
 lint.ignore = ["SIM110", "TC002", "TC003"]
 show-fixes = true
 target-version = "py314"

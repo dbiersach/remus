@@ -24,7 +24,7 @@ STRAIGHT = DIRECTIONS[0:4]  # The rook's four directions
 DIAGONAL = DIRECTIONS[4:8]  # The bishop's four directions
 
 # (Directions, slides) by kind: empty, pawn, knight, bishop, rook, queen, king.
-# Empty squares and pawns are handled separately, so their entries are unused.
+# Empty squares and pawns are handled separately, so their entries are unused
 PIECE_STEPS = (
     ((), False), ((), False), (KNIGHT_JUMPS, False), (DIAGONAL, True),
     (STRAIGHT, True), (DIRECTIONS, True), (DIRECTIONS, False),

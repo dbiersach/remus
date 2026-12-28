@@ -8,7 +8,7 @@ Every student takes the code home, and every student pair presents its science r
 
 ## The big picture
 
-The student pair writes no new functions this period and uses the parameter values chosen earlier. Each student copies the whole Remus folder to a USB drive, leaving out `.venv`, so the four engines in `Day 1 - Remus1 plays legal chess/Remus1` to `Day 4 - Remus4 adds everything else/Remus4`, every line of them typed by the student pair, go home.
+The student pair writes no new functions this period and uses the parameter values chosen earlier. Each student copies the whole Remus folder to a USB drive, leaving out `.venv`, so every student takes home the four engines the student pair typed, in `Day 1 - Remus1 plays legal chess/Remus1` to `Day 4 - Remus4 adds everything else/Remus4`.
 
 ## The period step by step
 
@@ -26,4 +26,4 @@ The student pair types no code this period.
 
 ## Done when
 
-Every student has opened an engine file and both science files from the USB copy, and every student pair has presented its measured results and parameter values. Reading the copy is not an execution test on a different computer.
+Every student has opened an engine file and both science files from the USB copy, and every student pair has presented its measured results and parameter values.

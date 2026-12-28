@@ -10,8 +10,8 @@ how to play chess. Before attending, students should understand functions, loops
 and lists in a language such as Java or Scratch. They should know the rules of
 chess and recognize notation such as e4 and Nf3.
 
-The workshop builds on these skills to develop chess engines and apply their
-ideas to science.
+In the workshop, students use these skills to build chess engines and apply the
+engines' ideas to science.
 
 ## The week at a glance
 
@@ -28,8 +28,8 @@ P3 1:00 to 2:30, and P4 3:00 to 4:30.
 
 Student pairs type the code shown in the screenshots, including any `# fmt: skip`
 formatting directives, but no explanatory comments or docstrings. The code lines
-count what they type, the same count as the engine READMEs, and no day asks for more
-than about 200. The supplied verifier is excluded from lines-of-code totals because students never type it.
+count what they type, the same count as the engine READMEs, and no day has more
+than about 200. The totals leave out the supplied verifier, because students never type it.
 
 The games use the student pair's completed engines. Run the corresponding verifier first.
 
@@ -44,12 +44,14 @@ The games use the student pair's completed engines. Run the corresponding verifi
   version verifier, and supplied data. Type the new or changed lines shown.
 - **Check before playing.** A helper module that exits silently checks syntax and
   imports only. At scheduled checkpoints run that engine's `verify_remusN.py`.
-  Expect the version's success line and elapsed time; `PROBLEM:` or a traceback
-  requires a correction. The reference checks cover specific positions and UCI
-  legal replies, not all chess positions or Elo.
-- **Play your own engine.** Lucas Chess runs Python engine in the student pair's day folder after it passes its verifier. Games display moves and clocks and exercise
-  that engine through its launcher. Short rounds illustrate behavior without
-  establishing a reliable rating. Remus5 through Remus8 are supplied Rust engines.
+  Expect the version's success line and elapsed time; if it
+  prints `PROBLEM:` or a traceback, fix the problem and rerun. The reference checks
+  cover specific positions and legal UCI replies. They do not cover every chess
+  position or measure Elo.
+- **Play your own engine.** After its verifier passes, play the Python engine in the
+  student pair's day folder. Lucas Chess starts that engine through its launcher and
+  displays the moves and clocks. Short rounds show how the engine plays but do not
+  give a reliable rating. Remus5 through Remus8 are supplied Rust engines.
 - **Use the prepared laptop.** The instructor completes the
   [laptop preparation guide](instructor_laptop_setup.md) before Day 1. Students
   receive the guides, verifiers, data, and launchers, then create their own engine
@@ -58,14 +60,14 @@ The games use the student pair's completed engines. Run the corresponding verifi
 
 ## Day 1: Remus1, legal chess at random
 
-**Goal for the day:** `Day 1 - Remus1 plays legal chess/Remus1` holds an engine that generates legal moves and chooses one at random. The student pair tests its code with `verify_remusN.py` (with your version number in place of N), then the student pair plays together as a team against its Remus1 in Lucas Chess.
+**Goal for the day:** `Day 1 - Remus1 plays legal chess/Remus1` holds an engine that generates legal moves and chooses one at random. The student pair tests its code with `verify_remusN.py` (with your version number in place of N), then plays together as a team against its Remus1 in Lucas Chess.
 
 ### P1, 8:30 to 10:00: Set up, and the board
 
 | Time | Activity |
 | --- | --- |
-| 8:30 to 9:15 | Get familiar with the laptop prepared by the instructor before Day 1. Open `Remus.code-workspace` and locate the Day 1 folder. Open Lucas Chess and find Remus1 through Remus8 under External engines. The instructor installed these engines before class. Each Python engine is ready to play once the student pair types its modules and the verifier reports a pass. Practice the driver and navigator roles; no downloads, online accounts, or installation commands are needed in class. |
-| 9:15 to 9:30 | On the teacher's laptop, the teacher demonstrates a completed Remus2 against Stockfish 1500 in Lucas Chess (Part 4 of the [Lucas Chess guide](lucas_chess_guide.md)), so the class sees the engine it will build by tomorrow afternoon. Before the game, introduce the Universal Chess Interface (UCI), the text commands and replies that let Lucas Chess play with Remus. Period 4 returns to UCI when students write the command loop. |
+| 8:30 to 9:15 | Get familiar with the laptop the instructor prepared before Day 1. Open `Remus.code-workspace` and locate the Day 1 folder. Open Lucas Chess and find Remus1 through Remus8 under External engines. The instructor installed these engines before class. You can play a Python engine once you type its modules and its verifier passes. Practice the driver and navigator roles. You need no downloads, online accounts, or installation commands in class. |
+| 9:15 to 9:30 | On the teacher's laptop, the teacher demonstrates a completed Remus2 against Stockfish 1500 in Lucas Chess (Part 4 of the [Lucas Chess guide](lucas_chess_guide.md)), so the class sees the engine it will build by tomorrow afternoon. Before the game, introduce the Universal Chess Interface (UCI), the text commands and replies that let Lucas Chess play with Remus. Students return to UCI in Period 4, when they write the command loop. |
 | 9:30 to 9:40 | In the open Remus workspace, each student pair expands `Day 1 - Remus1 plays legal chess/Remus1` in VS Code's Explorer. The folder holds `remusN.bat`, the one line that starts the engine, and `verify_remusN.py` (with your version number in place of N), which tests the finished engine; the student pair types the engine modules from the screenshots. |
 | 9:40 to 10:00 | Type `board.py` (15 code lines): the piece numbers, the starting position, and square names. The reminder before typing: row 0 is rank 8, column 0 is file a, so a8 is square 0 and h1 is square 63. |
 
@@ -73,23 +75,23 @@ The games use the student pair's completed engines. Run the corresponding verifi
 
 | Time | Activity |
 | --- | --- |
-| 10:30 to 10:45 | The position tuple and copy-make: `make_move()` copies the board and returns a new position, so no move is ever taken back. Reminder of castling rights, en passant, and promotion. |
-| 10:45 to 11:15 | Type `make_move.py` (23 code lines). Press Run Python File to check for syntax and import errors. No output is expected; this does not test the functions' behavior. |
-| 11:15 to 12:00 | Type `attacks.py` (38 code lines): the knight jumps, shared piece directions, `is_attacked()`, and `in_check()`. Press Run Python File to check for syntax and import errors. No output is expected; this does not test the functions' behavior. |
+| 10:30 to 10:45 | The position tuple and copy-make: `make_move()` copies the board and returns a new position, so the engine never takes a move back. Reminder of castling rights, en passant, and promotion. |
+| 10:45 to 11:15 | Type `make_move.py` (23 code lines). Press Run Python File to check for syntax and import errors. It should run cleanly with no errors or output, but this run does not test the functions' behavior. |
+| 11:15 to 12:00 | Type `attacks.py` (38 code lines): the knight jumps, shared piece directions, `is_attacked()`, and `in_check()`. Press Run Python File to check for syntax and import errors. It should run cleanly with no errors or output, but this run does not test the functions' behavior. |
 
 ### P3, 1:00 to 2:30: Move generation
 
 | Time | Activity |
 | --- | --- |
 | 1:00 to 1:15 | One function moves every piece but the pawn: a knight or king takes one step, a bishop, rook, or queen slides. Reminder of the castling conditions. |
-| 1:15 to 2:20 | Type `move_generation.py` (57 code lines): `add_pawn_move()`, `pawn_moves()`, `piece_moves()`, `castling_moves()`, and `generate_moves()`. Press Run Python File to check for syntax and import errors. No output is expected; this does not test the functions' behavior. |
+| 1:15 to 2:20 | Type `move_generation.py` (57 code lines): `add_pawn_move()`, `pawn_moves()`, `piece_moves()`, `castling_moves()`, and `generate_moves()`. Press Run Python File to check for syntax and import errors. It should run cleanly with no errors or output, but this run does not test the functions' behavior. |
 | 2:20 to 2:30 | Catch-up. |
 
 ### P4, 3:00 to 4:30: The UCI loop, and Remus1 plays
 
 | Time | Activity |
 | --- | --- |
-| 3:00 to 3:10 | How Lucas Chess and Remus talk: read [`uci.md`](uci.md) together. A move is legal only if the mover's own king is not attacked after it. |
+| 3:00 to 3:10 | Read [`uci.md`](uci.md) together to learn how Lucas Chess and Remus communicate. A move is legal only if your own king is not attacked after it. |
 | 3:10 to 3:50 | Type `search.py` of `Day 1 - Remus1 plays legal chess/Remus1` (12 code lines), whose `think()` plays a random legal move, then `uci.py` (44 code lines). |
 | 3:50 to 4:05 | Press Run Python File in `Day 1 - Remus1 plays legal chess/Remus1/verify_remus1.py` and fix any file it names until the terminal prints `Remus1 passes every test`. |
 | 4:05 to 4:30 | The student pair plays together as a team in one 10+0 game against its Remus1: 10 minutes per side, with no increment. The student pair chooses White or Black and agrees on each move (Part 3 of the guide). Its moves are legal but chosen at random; watch how it misses threats. |
@@ -106,7 +108,7 @@ The games use the student pair's completed engines. Run the corresponding verifi
 | --- | --- |
 | 8:30 to 8:35 | In File Explorer, copy only the engine `.py` modules from `Day 1 - Remus1 plays legal chess/Remus1` into `Day 2 - Remus2 searches ahead/Remus2`, excluding the verifier. Keep the destination guide, verifier, launcher, and supplied data. The rest of Day 2 edits those copies. |
 | 8:35 to 8:45 | A score in centipawns: material, plus a bonus or penalty for where each piece stands. A Black piece reads each table upside down. |
-| 8:45 to 9:55 | Type `evaluation.py` (30 code lines): load the supplied JSON tables, set the piece values, and define `evaluate()`. The supplied `piece_square_tables.json` stays beside the module; students type none of its values. Press Run Python File to check syntax, imports, and loading the data file. No output is expected; this does not test evaluation scores. |
+| 8:45 to 9:55 | Type `evaluation.py` (30 code lines): load the supplied JSON tables, set the piece values, and define `evaluate()`. The supplied `piece_square_tables.json` stays beside the module; students type none of its values. Press Run Python File to check syntax, imports, and loading the data file. It should run cleanly with no errors or output, but this run does not test evaluation scores. |
 | 9:55 to 10:00 | Swap driver and navigator. |
 
 ### P2, 10:30 to 12:00: Move ordering and quiescence
@@ -149,7 +151,7 @@ new lines, then tests it in P4. The code at each checkpoint includes the functio
 | 8:30 to 8:35 | In File Explorer, copy only the engine `.py` modules from `Day 2 - Remus2 searches ahead/Remus2` into `Day 3 - Remus3 adds the biggest gains/Remus3`, excluding the verifier. Keep the destination guide, verifier, launcher, and supplied data. |
 | 8:35 to 8:45 | Doubled, isolated, and passed pawns, on a position the teacher shows in Lucas Chess. Why two bishops together are worth more than a bishop and a knight. |
 | 8:45 to 9:00 | Move `MATE_SCORE` from `search.py` to `board.py`, and add `position_key()` and `move_text()` (8 code lines in `board.py`). |
-| 9:00 to 9:55 | In `evaluation.py`, load the supplied rook table, add `pawn_terms()`, the bishop pair, and the lines of `evaluate()` that collect the pawns (38 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. No text is expected while it waits for UCI commands; starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
+| 9:00 to 9:55 | In `evaluation.py`, load the supplied rook table, add `pawn_terms()`, the bishop pair, and the lines of `evaluate()` that collect the pawns (38 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. It prints nothing while it waits for UCI commands, and starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
 | 9:55 to 10:00 | Swap driver and navigator. |
 
 ### P2, 10:30 to 12:00: The table, killer moves, and the null move
@@ -158,14 +160,14 @@ new lines, then tests it in P4. The code at each checkpoint includes the functio
 | --- | --- |
 | 10:30 to 10:45 | Why move order matters to alpha-beta, and why the same position appears by many move orders: e4 e5 Nf3 and Nf3 e5 e4 reach one position. The null move: let the opponent move twice; if the side to move still stands above beta, cut off. |
 | 10:45 to 11:00 | Type `transposition_table.py` (22 code lines): `store()` and `probe()`. |
-| 11:00 to 11:55 | In `search.py`, add the killer moves and the table probe and store, then `has_pieces()` and null-move pruning in `alpha_beta()` (about 52 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. No text is expected while it waits for UCI commands; starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
+| 11:00 to 11:55 | In `search.py`, add the killer moves and the table probe and store, then `has_pieces()` and null-move pruning in `alpha_beta()` (about 52 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. It prints nothing while it waits for UCI commands, and starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
 | 11:55 to 12:00 | Swap driver and navigator. |
 
 ### P3, 1:00 to 2:30: The opening book and the clock
 
 | Time | Activity |
 | --- | --- |
-| 1:00 to 1:10 | An opening book is a list of good first moves in UCI text. In File Explorer, confirm that `opening_book.txt` is already in `Day 3 - Remus3 adds the biggest gains/Remus3`. The supplied data files do not have to be typed and don't represent code. |
+| 1:00 to 1:10 | An opening book is a list of good first moves in UCI text. In File Explorer, confirm that `opening_book.txt` is already in `Day 3 - Remus3 adds the biggest gains/Remus3`. You do not type the supplied data files, and they do not count as code. |
 | 1:10 to 1:35 | Type `opening_book.py` (21 code lines): `load_book()` and `book_moves()`. |
 | 1:35 to 2:25 | In `think()`, add the aspiration window and the time that grows when the best move changes; in `uci.py`, add `legal_book_move()`, the game's moves, and the hard time limit (about 30 code lines). |
 | 2:25 to 2:30 | Change the name line in `uci.py` to `id name Remus3`. |
@@ -193,7 +195,7 @@ Play stops at 4:30, the end of the period, even in the middle of a game.
 | --- | --- |
 | 8:30 to 8:35 | In File Explorer, copy only the engine `.py` modules from `Day 3 - Remus3 adds the biggest gains/Remus3` into `Day 4 - Remus4 adds everything else/Remus4`, excluding the verifier. Keep the destination guide, verifier, launcher, and supplied data. |
 | 8:35 to 8:45 | Reminder of threefold repetition and the fifty-move rule. Late move reductions, principal variation search, and futility pruning: three ways to spend less time on moves that are probably bad. |
-| 8:45 to 9:55 | The halfmove clock in `board.py` and `make_move.py`, the game history in `uci.py`, then `is_draw()`, the history list, futility pruning, late move reductions, and PVS in `search.py` (about 36 code lines). Press Run Python File in `Day 4 - Remus4 adds everything else/Remus4/verify_remus4.py` until the terminal prints `Remus4 after Period 1 passes every test`. |
+| 8:45 to 9:55 | Add the halfmove clock to `board.py` and `make_move.py` and the game history to `uci.py`, then add `is_draw()`, the history list, futility pruning, late move reductions, and PVS in `search.py` (about 34 code lines). Press Run Python File in `Day 4 - Remus4 adds everything else/Remus4/verify_remus4.py` until the terminal prints `Remus4 after Period 1 passes every test`. |
 | 9:55 to 10:00 | Swap driver and navigator. |
 
 ### P2, 10:30 to 12:00: Static exchange evaluation
@@ -251,7 +253,7 @@ The science programs call the student pair's functions and print benchmark resul
 | --- | --- |
 | 8:30 to 8:45 | A 10 by 10 sample hides a hot spot, and every measurement costs beam time. Choosing the next square is choosing a move: list the candidates, score each one, keep the best. |
 | 8:45 to 9:30 | Write `candidate_squares()`, `score_candidate()`, and `choose_next_measurement()` in `hidden_peak.py` (19 code lines). Press Run Python File in `Day 5 - Solve a science problem with chess SI/hidden_peak.py`. With `EXPLORE_WEIGHT = 8`, compare the printed averages: random 54.3; greedy weights 0, 8, and 40: 17.5, 9.4, and 19.4. Close each of the two graph windows to finish. |
-| 9:30 to 10:00 | After matching the default results, change `EXPLORE_WEIGHT`, save, and rerun `Day 5 - Solve a science problem with chess SI/hidden_peak.py`. The program compares weights 0, the chosen value, and 40 over 100 generated samples. It also prints expectimax's 24.7 average over only 10 samples: a separate lookahead demonstration, not the same 100-sample comparison. Record the chosen weight and measured averages; the printed expectation text is a fixed reference. |
+| 9:30 to 10:00 | After matching the default results, change `EXPLORE_WEIGHT`, save, and rerun `Day 5 - Solve a science problem with chess SI/hidden_peak.py`. The program compares weights 0, the chosen value, and 40 over 100 generated samples. It also prints a 24.7 average for expectimax, from a separate lookahead demonstration over only 10 samples. That average is not part of the 100-sample comparison. Record the chosen weight and measured averages; the printed expectation text is a fixed reference. |
 
 ### P2, 10:30 to 12:00: Name the crystals, the greedy way
 
@@ -259,7 +261,7 @@ The science programs call the student pair's functions and print benchmark resul
 | --- | --- |
 | 10:30 to 10:45 | The PDF beamline at Brookhaven's NSLS-II and its daily question: which crystal phases are in this powder? Each phase makes its own fingerprint of X-ray peaks. |
 | 10:45 to 11:15 | Write `score()` in `phase_hunt.py` (11 code lines): a point for each explained peak, and a point lost for each left-over peak, missing peak, and phase used. |
-| 11:15 to 12:00 | Write `greedy_phases()` (15 code lines), then press Run Python File in `Day 5 - Solve a science problem with chess SI/phase_hunt.py`. With the supplied settings, compare the printed counts: 166 right, 0 "can't tell", and 34 wrong over 200 generated powders. Powder 12 is reported as anatase and gold instead of anatase and silver. Close its graph; `NotImplementedError: Write search()` is expected until Period 3. |
+| 11:15 to 12:00 | Write `greedy_phases()` (15 code lines), then press Run Python File in `Day 5 - Solve a science problem with chess SI/phase_hunt.py`. With the supplied settings, compare the printed counts: 166 right, 0 "can't tell", and 34 wrong over 200 generated powders. The program reports powder 12 as anatase and gold instead of anatase and silver. Close its graph; `NotImplementedError: Write search()` is expected until Period 3. |
 
 ### P3, 1:00 to 2:30: Search every set, and verify
 
@@ -267,7 +269,7 @@ The science programs call the student pair's functions and print benchmark resul
 | --- | --- |
 | 1:00 to 1:15 | The tree of phase sets beside Remus's game tree: a set is a position and adding a phase is a move. Quartz then rutile is the same set as rutile then quartz, the same idea as the transposition table. |
 | 1:15 to 1:50 | Write `search()` (12 code lines), which scores every set of up to three phases and keeps every set that ties for the best score. |
-| 1:50 to 2:15 | Press Run Python File in `Day 5 - Solve a science problem with chess SI/phase_hunt.py` with the supplied settings (`PHASE_COST = 1`, `MISSING = 1`). Close the first graph to reach the search results. Manually compare 139 right, 52 "can't tell", and 9 wrong with greedy's 166 right and 34 wrong; expect 176 sets in library order and 821 in every order. Close the second graph to finish. Then change `PHASE_COST` and `MISSING`, save, and rerun; record the new counts rather than expecting the default counts. |
+| 1:50 to 2:15 | Press Run Python File in `Day 5 - Solve a science problem with chess SI/phase_hunt.py` with the supplied settings (`PHASE_COST = 1`, `MISSING = 1`). Close the first graph to reach the search results. Manually compare 139 right, 52 "can't tell", and 9 wrong with greedy's 166 right and 34 wrong; expect 176 sets in library order and 821 in every order. Close the second graph to finish. Then change `PHASE_COST` and `MISSING`, save, and rerun; record the new counts, which can differ from the default counts. |
 | 2:15 to 2:30 | The programs that search the same tree on real synchrotron data, and the agent that steers measurements at a beamline. |
 
 ### P4, 3:00 to 4:30: Science results and take-home

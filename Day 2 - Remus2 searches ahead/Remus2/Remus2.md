@@ -52,7 +52,7 @@ absent from that version. Supporting files and external checks are excluded.
 
 Type the engine modules from the period screenshots into this day's `Remus2` folder. The supplied `remus2.bat` launcher runs `uv run uci.py` using the workspace environment; Lucas Chess starts it with the engine folder as its working directory. The UCI identity is `Remus2`.
 
-Run `verify_remus2.py` beside this guide in VS Code at the scheduled checkpoint. After it passes, select Remus2 in Lucas Chess to play the code you wrote. Remus2 appears in the Lucas Chess engine list before you type any code, so only the verifier can tell you whether your code works.
+Run `verify_remus2.py` beside this guide in VS Code at the scheduled checkpoint. After it passes, select Remus2 in Lucas Chess to play the code you wrote. Remus2 appears in the Lucas Chess engine list before you type any code, so run the verifier to find out whether your code works.
 
 Opening `uci.py` with Run Python File starts a silent UCI command loop, not a board window. Close that run's terminal when finished. A helper module normally exits without output; that checks syntax and imports, not whether its functions work. The supplied verifier performs the reference checks, and Lucas Chess displays moves and clocks during a game.
 
@@ -187,16 +187,16 @@ name, `uciok`, `readyok`, and a final `bestmove` line. It checks that move again
 independent reference sets for nine legal histories: `1. e4`, castling available
 and played, en passant available and played, promotion available, underpromotion
 played, checkmate, and stalemate. Terminal positions require `0000`; other positions
-reject it. Any legal reply is accepted, without requiring the engine to prefer a
-special move. Remus2 to Remus4 also answer three set-up positions sent as `position fen`, a
+reject it. The verifier accepts any legal reply; the engine does not have to
+prefer a special move. Remus2 to Remus4 also answer three set-up positions sent as `position fen`, a
 king and pawn ending, a castled middlegame with moves after the FEN, and a stalemate,
-and must answer `bestmove 0000` after an unreadable FEN. This does not cover every position, protocol exchange, or book choice.
+and must answer `bestmove 0000` after an unreadable FEN.
 
 Expect `Verifying` followed by actual and expected results. Success ends with
 `Remus2 passes every test` and elapsed time. A mismatch prints `PROBLEM:`;
 import or execution errors can show a traceback. Fix the reported problem and
-rerun. Passing covers these reference cases, not every position or code branch,
-and does not measure playing strength. Games in Lucas Chess run the student pair's code, but a game does not replace the reference checks.
+rerun. Passing covers these reference cases, not every position, protocol exchange,
+book choice, or code branch, and does not measure playing strength. Games in Lucas Chess run the student pair's code, but a game does not replace the reference checks.
 
 Remus2 has no repetition or fifty-move search logic and reports no principal
 variation. Its UCI input supports games from the starting position or from a FEN position. The

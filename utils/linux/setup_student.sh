@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Destructive classroom setup. Use --dry-run to preview the files it removes.
+# Destructive classroom setup. Use --dry-run to preview the files it removes
 set -euo pipefail
 shopt -s nullglob dotglob
 
@@ -9,7 +9,7 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 source "$script_dir/install.sh"
 parse_install_options "$@"
 
-# Resolve every cleanup target and reject links in any ancestor or descendant.
+# Resolve every cleanup target and reject links in any ancestor or descendant
 check_child() {
     local relative=$1 path part resolved linked
     [[ -n $relative && $relative != /* ]] || fail "Invalid workshop path: $relative"
@@ -81,7 +81,7 @@ fi
 
 install_remus "${cleanup_paths[@]}"
 
-# Check the entire removal list again before the first deletion.
+# Check the entire removal list again before the first deletion
 for path in "${cleanup_paths[@]}" "${setup_scripts[@]}" "$workshop_root/.workshop-student.json"; do
     check_child "${path#"$workshop_root/"}"
 done

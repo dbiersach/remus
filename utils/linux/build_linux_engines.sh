@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the separate native x86-64 Linux engines sequentially.
+# Build the separate native x86-64 Linux engines sequentially
 set -euo pipefail
 missing_only=false
 case ${1:-} in

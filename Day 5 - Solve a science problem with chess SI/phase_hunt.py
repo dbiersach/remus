@@ -48,7 +48,7 @@ SILVER_POWDER = 12  # A benchmark powder of anatase and silver, a look-alike cas
 # The four strongest peaks of each phase, as 2-theta in degrees for copper X-rays
 # (wavelength 1.5406 angstrom). Bragg's law turns each phase's published lattice
 # size into these angles. Gold and silver have almost the same lattice size, so
-# their peaks land less than 0.3 degrees apart.
+# their peaks land less than 0.3 degrees apart
 LIBRARY = {
     "silicon": [28.4, 47.3, 56.1, 69.1],
     "halite": [31.7, 45.4, 56.5, 66.2],
@@ -137,7 +137,7 @@ def score(phases: Phases, measured: list[float]) -> int:
         for each predicted peak the pattern does not show, minus PHASE_COST for
         each phase. A larger score is a better explanation.
     """
-    # Day 5, period 2: write this function from its docstring.
+    # Day 5, period 2: write this function from its docstring
     raise NotImplementedError("Write score()")
 
 
@@ -158,7 +158,7 @@ def greedy_phases(measured: list[float]) -> Phases:
         The phases in the order they were added. The set stops growing when no
         phase raises the score, or when it holds MAX_PHASES phases.
     """
-    # Day 5, period 2: write this function from its docstring.
+    # Day 5, period 2: write this function from its docstring
     raise NotImplementedError("Write greedy_phases()")
 
 
@@ -188,7 +188,7 @@ def search(
         The best score so far and every set that earns it. The search adds one
         to hunt.nodes for each set it scores.
     """
-    # Day 5, period 3: write this function from its docstring.
+    # Day 5, period 3: write this function from its docstring
     raise NotImplementedError("Write search()")
 
 

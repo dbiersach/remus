@@ -36,7 +36,7 @@ absent from that version. Supporting files and external checks are excluded.
 | `move_generation.py` | 57 | 57 | 0 | List the moves of the side to move, castling included |
 | `evaluation.py` | 68 | 30 | +38 | Material, five piece-square tables, the pawn structure, and the bishop pair; `ROOK_TABLE`, `pawn_terms()`, the bishop pair |
 | `opening_book.py` | 21 | 0 | +21 | Read `opening_book.txt` and find the book moves; New file |
-| `transposition_table.py` | 22 | 0 | +22 | Remember each searched position's score, depth, bound, and best move; New file |
+| `transposition_table.py` | 22 | 0 | +22 | Store each searched position's score, depth, bound, and best move; New file |
 | `search.py` | 173 | 93 | +80 | Move ordering with killers, quiescence, alpha-beta with the table and the null move, the principal variation, aspiration windows, and time management; Killers, table, null move, principal variation, window, time |
 | `uci.py` | 69 | 53 | +16 | The UCI loop, the book, and the clock; Book, hard time limit |
 | **Total** | **508** | **323** | **+185** | |
@@ -53,7 +53,7 @@ absent from that version. Supporting files and external checks are excluded.
 
 Type the engine modules from the period screenshots into this day's `Remus3` folder. The supplied `remus3.bat` launcher runs `uv run uci.py` using the workspace environment; Lucas Chess starts it with the engine folder as its working directory. The UCI identity is `Remus3`.
 
-Run `verify_remus3.py` beside this guide in VS Code at the scheduled checkpoint. After it passes, select Remus3 in Lucas Chess to play the code you wrote. Remus3 appears in the Lucas Chess engine list before you type any code, so only the verifier can tell you whether your code works.
+Run `verify_remus3.py` beside this guide in VS Code at the scheduled checkpoint. After it passes, select Remus3 in Lucas Chess to play the code you wrote. Remus3 appears in the Lucas Chess engine list before you type any code, so run the verifier to find out whether your code works.
 
 Opening `uci.py` with Run Python File starts a silent UCI command loop, not a board window. Close that run's terminal when finished. A helper module normally exits without output; that checks syntax and imports, not whether its functions work. The supplied verifier performs the reference checks, and Lucas Chess displays moves and clocks during a game.
 
@@ -220,16 +220,16 @@ name, `uciok`, `readyok`, and a final `bestmove` line. It checks that move again
 independent reference sets for nine legal histories: `1. e4`, castling available
 and played, en passant available and played, promotion available, underpromotion
 played, checkmate, and stalemate. Terminal positions require `0000`; other positions
-reject it. Any legal reply is accepted, without requiring the engine to prefer a
-special move. Remus2 to Remus4 also answer three set-up positions sent as `position fen`, a
+reject it. The verifier accepts any legal reply; the engine does not have to
+prefer a special move. Remus2 to Remus4 also answer three set-up positions sent as `position fen`, a
 king and pawn ending, a castled middlegame with moves after the FEN, and a stalemate,
-and must answer `bestmove 0000` after an unreadable FEN. This does not cover every position, protocol exchange, or book choice.
+and must answer `bestmove 0000` after an unreadable FEN.
 
 Expect `Verifying` followed by actual and expected results. Success ends with
 `Remus3 passes every test` and elapsed time. A mismatch prints `PROBLEM:`;
 import or execution errors can show a traceback. Fix the reported problem and
-rerun. Passing covers these reference cases, not every position or code branch,
-and does not measure playing strength. Games in Lucas Chess run the student pair's code, but a game does not replace the reference checks.
+rerun. Passing covers these reference cases, not every position, protocol exchange,
+book choice, or code branch, and does not measure playing strength. Games in Lucas Chess run the student pair's code, but a game does not replace the reference checks.
 
 Remus3 lacks Remus4's draw sense, endgame terms, late move reductions, principal
 variation search, pruning margins, static exchange evaluation, and final evaluation terms.
@@ -244,7 +244,7 @@ variation search, pruning margins, static exchange evaluation, and final evaluat
 
 1. The Windows launcher starts uci.py. Importing modules defines functions and constructs constants; the main guard starts the protocol loop.
 2. A position command resets to START_POSITION and replays the supplied coordinate moves. make_move() returns a copied child each time.
-3. A go command calculates a time allowance. The adapter first asks the optional book for a native, king-safe continuation. If none qualifies, it starts search.
+3. A go command calculates a time allowance. The adapter first checks the optional book for a native, king-safe continuation. If none qualifies, it starts search.
 4. think() searches increasing nominal depths. alpha_beta() orders movement candidates, makes copies, rejects moves that leave the moving king attacked, and recursively examines the remaining continuations.
 5. At a normal depth boundary, quiescence() extends selected tactical lines and evaluate() supplies static scores. A child's score is negated to express it for the parent player.
 6. Search retains its best legal root move. The adapter prints bestmove plus its UCI token, or 0000 when no move exists. It then waits for the next command.

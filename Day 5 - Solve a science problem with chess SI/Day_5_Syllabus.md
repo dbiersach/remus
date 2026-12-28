@@ -32,7 +32,7 @@ The student pair writes the bodies of `candidate_squares()`, `score_candidate()`
 
 ## Running a program
 
-Open the program in the Day 5 folder and press Run Python File. Its `main()` calls the student pair's functions, prints measured benchmark results, and opens graph windows. Close each window to continue; the program has not finished while it is waiting for a graph to close. Compare the actual numbers with the references below. The printed "expected" messages are fixed text, not assertions: a mismatch does not automatically stop the program or produce a failure message. The references use the supplied settings; changing a parameter can legitimately change the results. A remaining unfinished function stops the run with `NotImplementedError` and its name. At the end of Period 2, `Write search()` is expected after the greedy results and first graph; another error or an earlier stop is not that planned stopping point.
+Open the program in the Day 5 folder and press Run Python File. Its `main()` calls the student pair's functions, prints measured benchmark results, and opens graph windows. Close each window to continue; the program has not finished while it is waiting for a graph to close. Compare the actual numbers with the references below. The printed "expected" messages are fixed text, not assertions: a mismatch does not automatically stop the program or produce a failure message. The references use the supplied settings; changing a parameter can change the results. A remaining unfinished function stops the run with `NotImplementedError` and its name. At the end of Period 2, `Write search()` is expected after the greedy results and first graph; investigate any other error or an earlier stop.
 
 Reference results of the finished programs with the supplied settings (`EXPLORE_WEIGHT = 8`, `PHASE_COST = 1`, and `MISSING = 1`, with the other constants unchanged):
 
@@ -57,7 +57,7 @@ Reference results of the finished programs with the supplied settings (`EXPLORE_
 | --- | --- |
 | 8:30 to 8:45 | A 10 by 10 sample hides a hot spot, and every measurement costs beam time. Choosing the next square is choosing a move: list the candidates, score each one, keep the best. |
 | 8:45 to 9:30 | Write `candidate_squares()`, `score_candidate()`, and `choose_next_measurement()` in `hidden_peak.py` (19 code lines). Press Run Python File in `Day 5 - Solve a science problem with chess SI/hidden_peak.py`. With `EXPLORE_WEIGHT = 8`, compare the printed averages: random 54.3; greedy weights 0, 8, and 40: 17.5, 9.4, and 19.4. Close each of the two graph windows to finish. |
-| 9:30 to 10:00 | After matching the default results, change `EXPLORE_WEIGHT`, save, and rerun `Day 5 - Solve a science problem with chess SI/hidden_peak.py`. The program compares weights 0, the chosen value, and 40 over 100 generated samples. It also prints expectimax's 24.7 average over only 10 samples: a separate lookahead demonstration, not the same 100-sample comparison. Record the chosen weight and measured averages; the printed expectation text is a fixed reference. |
+| 9:30 to 10:00 | After matching the default results, change `EXPLORE_WEIGHT`, save, and rerun `Day 5 - Solve a science problem with chess SI/hidden_peak.py`. The program compares weights 0, the chosen value, and 40 over 100 generated samples. It also prints a 24.7 average for expectimax, from a separate lookahead demonstration over only 10 samples. That average is not part of the 100-sample comparison. Record the chosen weight and measured averages; the printed expectation text is a fixed reference. |
 
 [`Day_5_Period_1_Syllabus.md`](Day_5_Period_1_Syllabus.md) gives the goal, typing instructions, and completion checks for this period.
 
@@ -67,7 +67,7 @@ Reference results of the finished programs with the supplied settings (`EXPLORE_
 | --- | --- |
 | 10:30 to 10:45 | The PDF beamline at Brookhaven's NSLS-II and its daily question: which crystal phases are in this powder? Each phase makes its own fingerprint of X-ray peaks. |
 | 10:45 to 11:15 | Write `score()` in `phase_hunt.py` (11 code lines): a point for each explained peak, and a point lost for each left-over peak, missing peak, and phase used. |
-| 11:15 to 12:00 | Write `greedy_phases()` (15 code lines), then press Run Python File in `Day 5 - Solve a science problem with chess SI/phase_hunt.py`. With the supplied settings, compare the printed counts: 166 right, 0 "can't tell", and 34 wrong over 200 generated powders. Powder 12 is reported as anatase and gold instead of anatase and silver. Close its graph; `NotImplementedError: Write search()` is expected until Period 3. |
+| 11:15 to 12:00 | Write `greedy_phases()` (15 code lines), then press Run Python File in `Day 5 - Solve a science problem with chess SI/phase_hunt.py`. With the supplied settings, compare the printed counts: 166 right, 0 "can't tell", and 34 wrong over 200 generated powders. The program reports powder 12 as anatase and gold instead of anatase and silver. Close its graph; `NotImplementedError: Write search()` is expected until Period 3. |
 
 [`Day_5_Period_2_Syllabus.md`](Day_5_Period_2_Syllabus.md) gives the goal, typing instructions, and completion checks for this period.
 
@@ -77,7 +77,7 @@ Reference results of the finished programs with the supplied settings (`EXPLORE_
 | --- | --- |
 | 1:00 to 1:15 | The tree of phase sets beside Remus's game tree: a set is a position and adding a phase is a move. Quartz then rutile is the same set as rutile then quartz, the same idea as the transposition table. |
 | 1:15 to 1:50 | Write `search()` (12 code lines), which scores every set of up to three phases and keeps every set that ties for the best score. |
-| 1:50 to 2:15 | Press Run Python File in `Day 5 - Solve a science problem with chess SI/phase_hunt.py` with the supplied settings (`PHASE_COST = 1`, `MISSING = 1`). Close the first graph to reach the search results. Manually compare 139 right, 52 "can't tell", and 9 wrong with greedy's 166 right and 34 wrong; expect 176 sets in library order and 821 in every order. Close the second graph to finish. Then change `PHASE_COST` and `MISSING`, save, and rerun; record the new counts rather than expecting the default counts. |
+| 1:50 to 2:15 | Press Run Python File in `Day 5 - Solve a science problem with chess SI/phase_hunt.py` with the supplied settings (`PHASE_COST = 1`, `MISSING = 1`). Close the first graph to reach the search results. Manually compare 139 right, 52 "can't tell", and 9 wrong with greedy's 166 right and 34 wrong; expect 176 sets in library order and 821 in every order. Close the second graph to finish. Then change `PHASE_COST` and `MISSING`, save, and rerun; record the new counts, which can differ from the default counts. |
 | 2:15 to 2:30 | The programs that search the same tree on real synchrotron data, and the agent that steers measurements at a beamline. |
 
 [`Day_5_Period_3_Syllabus.md`](Day_5_Period_3_Syllabus.md) gives the goal, typing instructions, and completion checks for this period.

@@ -21,7 +21,7 @@ The period also moves `MATE_SCORE` from `search.py` to `board.py` and adds two s
 | 8:30 to 8:35 | In File Explorer, copy only the engine `.py` modules from `Day 2 - Remus2 searches ahead/Remus2` into `Day 3 - Remus3 adds the biggest gains/Remus3`, excluding the verifier. Keep the destination guide, verifier, launcher, and supplied data. |
 | 8:35 to 8:45 | Doubled, isolated, and passed pawns, on a position the teacher shows in Lucas Chess. Why two bishops together are worth more than a bishop and a knight. |
 | 8:45 to 9:00 | Move `MATE_SCORE` from `search.py` to `board.py`, and add `position_key()` and `move_text()` (8 code lines in `board.py`). |
-| 9:00 to 9:55 | In `evaluation.py`, load the supplied rook table, add `pawn_terms()`, the bishop pair, and the lines of `evaluate()` that collect the pawns (38 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. No text is expected while it waits for UCI commands; starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
+| 9:00 to 9:55 | In `evaluation.py`, load the supplied rook table, add `pawn_terms()`, the bishop pair, and the lines of `evaluate()` that collect the pawns (38 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. It prints nothing while it waits for UCI commands, and starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
 | 9:55 to 10:00 | Swap driver and navigator. |
 
 ## What changes this period
@@ -31,7 +31,8 @@ The period also moves `MATE_SCORE` from `search.py` to `board.py` and adds two s
 | `board.py` | Copied from `Day 2 - Remus2 searches ahead/Remus2`, edited | Add `MATE_SCORE`, `position_key()`, and `move_text()` | 3, 17 to 18, 45 to 49 |
 | `evaluation.py` | Copied from `Day 2 - Remus2 searches ahead/Remus2`, edited | Add the rook table, the pawn terms, and the bishop pair | 4, 13, 21 to 54, 60, 66 to 67, 74 to 78 |
 | `search.py` | Copied from `Day 2 - Remus2 searches ahead/Remus2`, edited | Import `MATE_SCORE` and five more names from `board.py`, and delete its own `MATE_SCORE` | 4 to 14 |
-| `make_move.py`, `attacks.py`, `move_generation.py`, `uci.py`, `remus3.bat` | Copied from `Day 2 - Remus2 searches ahead/Remus2` | No edits this period | Unchanged |
+| `make_move.py`, `attacks.py`, `move_generation.py`, `uci.py` | Copied from `Day 2 - Remus2 searches ahead/Remus2` | No edits this period | Unchanged |
+| `remus3.bat`, `piece_square_tables.json`, `opening_book.txt` | Supplied | Keep the existing files in the Remus3 folder; type nothing | Unchanged |
 
 Type the code shown in the screenshots. The line numbers refer to your own file at this point in the lesson. Work from the top down and preserve the displayed spacing.
 
@@ -65,7 +66,7 @@ At the end of the file, below `parse_fen()`, type `def move_text(move):` (line 4
 
 ![evaluation.py, lines 74 to 78](../utils/images/Day3/period1_evaluation_lines_74_to_78.png)
 
-`evaluation.py` grows from 38 lines to 79. Keep the supplied JSON file copied with Remus2; it already contains the rook table.
+`evaluation.py` grows from 38 lines to 79. Keep the `piece_square_tables.json` supplied in the Remus3 folder; it already contains the rook table.
 
 Change the board import on line 4 to include `BISHOP` and `PAWN`. Below the king table assignment, type `ROOK_TABLE = tuple(TABLE_DATA["ROOK_TABLE"])` (line 13). The supplied values reward rooks on the seventh rank and penalize some edge squares; students do not type a new grid of numbers. In `TABLES`, put `ROOK_TABLE` in the rook's place (line 21).
 
@@ -87,4 +88,4 @@ Then delete `MATE_SCORE = 100_000` and the blank line above it, which stood at l
 
 ## Done when
 
-Press Run Python File in `uci.py`. It loads without an error and waits silently for UCI commands. Close that run's terminal before continuing. This checks startup, including syntax and imports; it does not test evaluation or search, and it does not show that the engine plays correctly. The finished Remus3 is tested with `verify_remus3.py` in Period 4.
+Press Run Python File in `uci.py`. It loads without an error and waits silently for UCI commands. Close that run's terminal before continuing. This checks startup, including syntax and imports; it does not test evaluation or search. You test the finished Remus3 with `verify_remus3.py` in Period 4.

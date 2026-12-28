@@ -10,17 +10,17 @@ Remus3 plays from an opening book and manages its clock.
 
 The student pair keeps working in `Day 3 - Remus3 adds the biggest gains/Remus3`. This period adds `opening_book.py`, uses the supplied `opening_book.txt`, and edits `search.py` and `uci.py`.
 
-An opening book is a list of good opening lines, written as UCI moves such as `e2e4 e7e5 g1f3`. While a game follows a line of the book, Remus3 plays the line's next move at once instead of searching, so it reaches a sound middlegame and saves its clock for later. The supplied data files do not have to be typed and don't represent code. Keep `opening_book.txt` in the Remus3 folder. `opening_book.py` reads it, and `uci.py` checks every book move with the engine's own move generator before playing it, so a wrong line in the book can never make Remus3 play an illegal move.
+An opening book is a list of good opening lines, written as UCI moves such as `e2e4 e7e5 g1f3`. While a game follows a line of the book, Remus3 plays the line's next move at once instead of searching, so it reaches a sound middlegame and saves its clock for later. You do not type the supplied data files, and they do not count as code. Keep `opening_book.txt` in the Remus3 folder. `opening_book.py` reads it, and `uci.py` checks every book move with the engine's own move generator before playing it, so a wrong line in the book can never make Remus3 play an illegal move.
 
-Two changes control the search time. `uci.py` now gives `think()` two times: the time it aims to use, and the longest it may take, a hard limit that is never more than a fifth of the time left on the clock. `think()` spends more of that time when the best move changes from one depth to the next, a sign that the position is hard. The search also uses an aspiration window: from depth 4 on, it first searches only a 50-centipawn window around the last depth's score, which skips more moves, and searches again with the full window when the score falls outside.
+Two changes control the search time. `uci.py` gives `think()` two times: the time it aims to use, and the longest it may take, a hard limit that is never more than a fifth of the time left on the clock. `think()` spends more of that time when the best move changes from one depth to the next, a sign that the position is hard. The search also uses an aspiration window: from depth 4 on, it first searches only a 50-centipawn window around the last depth's score, which skips more moves, and searches again with the full window when the score falls outside.
 
 ## The period step by step
 
 | Time | Activity |
 | --- | --- |
-| 1:00 to 1:10 | An opening book is a list of good first moves in UCI text. In File Explorer, confirm that `opening_book.txt` is already in `Day 3 - Remus3 adds the biggest gains/Remus3`. The supplied data files do not have to be typed and don't represent code. |
+| 1:00 to 1:10 | An opening book is a list of good first moves in UCI text. In File Explorer, confirm that `opening_book.txt` is already in `Day 3 - Remus3 adds the biggest gains/Remus3`. You do not type the supplied data files, and they do not count as code. |
 | 1:10 to 1:35 | Type `opening_book.py` (21 code lines): `load_book()` and `book_moves()`. |
-| 1:35 to 2:25 | In `think()`, add the aspiration window and the time that grows when the best move changes; in `uci.py`, add `legal_book_move()`, the book switch for set-up positions, and the hard time limit (about 27 code lines). |
+| 1:35 to 2:25 | In `think()`, add the aspiration window and the time that grows when the best move changes; in `uci.py`, add `legal_book_move()`, the book switch for set-up positions, and the hard time limit (about 30 code lines). |
 | 2:25 to 2:30 | Change the name line in `uci.py` to `id name Remus3`. |
 
 ## What changes this period
@@ -101,4 +101,4 @@ In `think()`, from the top down:
 
 ## Done when
 
-The opening-book and clock edits are complete, and the name line in `uci.py` reads `id name Remus3`. Press Run Python File in `uci.py` to check for syntax and import errors. It waits silently for UCI commands; starting it does not test book moves or time management. Close that run's terminal before continuing. The finished Remus3 is tested with `verify_remus3.py` in Period 4.
+The opening-book and clock edits are complete, and the name line in `uci.py` reads `id name Remus3`. Press Run Python File in `uci.py` to check for syntax and import errors. It waits silently for UCI commands; starting it does not test book moves or time management. Close that run's terminal before continuing. You test the finished Remus3 with `verify_remus3.py` in Period 4.

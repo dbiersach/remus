@@ -8,10 +8,10 @@ evaluation, legal-move rules, tactical search, root tablebase boundary, and
 pondering model remain the foundation. The central change is Lazy SMP, meaning
 symmetric multiprocessing with largely independent searches of the same root.
 
-A helper does not own a permanent subset of root moves, and the final answer is
-not a vote. The main worker selects the move; helpers populate a shared
-transposition table that the main worker can reuse. This is the key distinction
-to establish before introducing locks, atomics, or speed measurements.
+A helper does not own a permanent subset of root moves, and the final answer is not a
+vote. The main worker selects the move; helpers populate a shared transposition table
+that the main worker can reuse. Establish these roles before introducing locks, atomics,
+or speed measurements.
 
 This supplied engine is an optional instructor-led extension after Remus6;
 students do not type it during the Python workshop. The [engine overview](remus7.md)
@@ -33,11 +33,11 @@ individual shared operations, then explain why a table entry spans more than
 one such operation. Do not start by assigning every CPU a move; that teaches a
 different algorithm.
 
-Before introducing [Remus8](../Remus8/Remus8_details.md), ask the student to draw
-two independent root searches and identify their duplicated work. Then draw one
-alpha-beta node whose first child improves the bound. This motivates assigning
-remaining branches to helpers, with explicit task ownership and completion,
-rather than simply adding more independent root searches.
+Before introducing [Remus8](../Remus8/Remus8_details.md), ask the student to draw two
+independent root searches and identify their duplicated work. Then draw one alpha-beta
+node whose first child improves the bound. This motivates assigning remaining branches
+to helpers, with explicit task ownership and completion, rather than adding more
+independent root searches.
 
 ## Data structures and invariants
 
@@ -175,11 +175,10 @@ A helper can increase the total while repeating a branch the main worker also
 searched. Diagnostics expose worker work and re-search costs; a throughput number
 alone does not establish a playing-strength improvement.
 
-The shared table is a best-effort optimization, not a repository of proven chess
-truths. Score bounds, collision checks, depth requirements, draw-history limits,
-and legal move validation still matter. Changing ownership does not remove the
-inherited heuristic limits. The next version changes how work is assigned,
-not what `Arc` means or how the pieces move.
+The shared table is a best-effort optimization, and its entries are not proven results.
+Score bounds, collision checks, depth requirements, draw-history limits, and legal move
+validation still matter. Changing ownership does not remove the inherited heuristic
+limits. Remus8 changes how work is assigned.
 
 The exact source listing preserves comments verbatim. References there to
 `evaluation.py` in Remus5 use the retired Python version label; the active

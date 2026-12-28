@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install Remus on x86-64 Linux. Student setup also calls these functions.
+# Install Remus on x86-64 Linux. Student setup also calls these functions
 set -euo pipefail
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
@@ -51,7 +51,7 @@ parse_install_options() {
     done
 }
 
-# Any arguments here are paths reserved for classroom cleanup.
+# Any arguments here are paths reserved for classroom cleanup
 install_remus() {
     local command path cleanup number
     local -a launchers

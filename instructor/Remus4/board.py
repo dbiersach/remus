@@ -23,13 +23,13 @@ Position = tuple[list[int], bool, int, int, int]
 Move = tuple[int, int, int]  # (from square, to square, promotion or 0)
 
 # The starting position. Every engine can share this code
-# Row 0 is rank 8 and column 0 is file a. Both sides use the same back rank.
+# Row 0 is rank 8 and column 0 is file a. Both sides use the same back rank
 BACK_RANK = [ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK]
 # [PAWN] * 8 is a list of eight pawns while [EMPTY] * 32 is a list of 32 empty squares.
 # The starting board is the Black back rank, the Black pawns,
-# 32 empty squares, the White pawns, and the White back rank.
+# 32 empty squares, the White pawns, and the White back rank
 START_BOARD = BACK_RANK + [PAWN] * 8 + [EMPTY] * 32 + [WHITE + PAWN] * 8
-# The White pieces are the same as the Black pieces, but with WHITE added to the kind.
+# The White pieces are the same as the Black pieces, but with WHITE added to the kind
 for kind in BACK_RANK:
     START_BOARD.append(WHITE + kind)
 # True = White moves first
@@ -55,7 +55,7 @@ def parse_square(text: str) -> int:
     # Row 0 is rank 8, so the ranks are listed from 8 down to 1: the position
     # of "2" in "87654321" is 6, so rank 2 is row 6.
     # The position of "e" in "abcdefgh" is 4, so file e is column 4.
-    # Each row holds 8 squares, so e2 is square 6 * 8 + 4 = 52.
+    # Each row holds 8 squares, so e2 is square 6 * 8 + 4 = 52
     return "87654321".index(text[1]) * 8 + "abcdefgh".index(text[0])
 
 
@@ -63,7 +63,7 @@ def square_name(square: int) -> str:
     """Return the name of a square, such as "e2"."""
     # This undoes parse_square(). For square 52, the remainder 52 % 8 = 4 is the
     # column, and letter 4 of "abcdefgh" is "e". The whole-number division
-    # 52 // 8 = 6 is the row, and digit 6 of "87654321" is "2".
+    # 52 // 8 = 6 is the row, and digit 6 of "87654321" is "2"
     return "abcdefgh"[square % 8] + "87654321"[square // 8]
 
 

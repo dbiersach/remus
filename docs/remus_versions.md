@@ -23,7 +23,7 @@ faster execution, parallel search, and evidence from tests and games.
 **TLOC means Total Lines of Code.** It counts current runtime source, excluding
 blank lines, standalone comments, and Python docstrings. Rust documentation
 comments are excluded too. Supplied verifiers are not part of these totals.
-The supplied data files do not have to be typed and don't represent code.
+The count leaves out the supplied data files, which students do not type.
 
 ### Engine defaults and Total Lines of Code (TLOC)
 
@@ -37,7 +37,7 @@ Ponder and Diagnostics show how to enable optional features; their advertised
 check options default to false. The [laptop settings section](#running-remus-on-the-workshop-laptops)
 explains saved GUI overrides and resource use.
 
-| Engine | ELO | Rank | Language | TLOC | Search threads | Transposition table | Ponder | Diagnostics |
+| Engine | Elo | Rank | Language | TLOC | Search threads | Transposition table | Ponder | Diagnostics |
 | --- | ---: | --- | --- | ---: | --- | --- | --- | --- |
 | [Remus1](../Day%201%20-%20Remus1%20plays%20legal%20chess/Remus1/Remus1.md) | 300 | Below Class D | Python | 189 | 1 | None | Not supported | No persistent logs |
 | [Remus2](../Day%202%20-%20Remus2%20searches%20ahead/Remus2/Remus2.md) | 1840 | Class A player | Python | 323 | 1 | None | Not supported | No persistent logs |
@@ -85,10 +85,10 @@ Remus1 represents the board, generates candidate moves, applies each candidate t
 a copied position, and rejects moves that leave its king attacked. It chooses
 randomly among the legal moves. Its 189 lines establish the rules and the UCI
 connection to Lucas Chess without searching ahead. UCI, the Universal Chess
-Interface, is the text protocol through which Lucas Chess asks an engine for moves.
+Interface, is the text protocol through which Lucas Chess requests moves from an engine.
 
-That provides a working game before students add a preference among legal moves.
-In Remus2, evaluation assigns a score to a position and search compares possible
+Students have a working game before they teach the engine to prefer one legal move to
+another. In Remus2, evaluation assigns a score to a position and search compares possible
 continuations. Alpha-beta search skips branches that cannot change the best move.
 Quiescence search follows captures beyond the main search depth to avoid scoring
 an unfinished exchange. MVV-LVA means most valuable victim, least valuable
@@ -179,9 +179,7 @@ Remus4 adds the other twelve steps, in the order a class can type them:
 | `attacks.py`, `move_generation.py`, `transposition_table.py`, `opening_book.py` | 138 | 138 | Unchanged |
 | **Total** | **508** | **654** | |
 
-The main themes are evaluation (what makes a position desirable), search (which
-continuations deserve attention), reuse (remembering previous work), and game
-management (time, openings, and draws). The [reference catalogs](#enhancement-reference)
+The [reference catalogs](#enhancement-reference)
 keep the E, S, M, and N identifiers used in the progression tables.
 
 ## Making the engine faster: Remus5 to Remus8
@@ -219,7 +217,7 @@ Their presence alone does not establish an Elo gain.
 Remus6 also introduces the ten speed techniques retained in Remus7 and Remus8.
 They reduce repeated calculations, avoid unnecessary copying, move generation, and
 sorting, and overlap memory access with useful work. Their purpose is to make the same
-native search cheaper, rather than change its chess choices. Remus5 uses the
+native search cheaper without changing its chess choices. Remus5 uses the
 plain forms so its modules remain close to their Python counterparts.
 
 The [T1 to T10 reference](#rust-speed-techniques-t1-to-t10) explains each technique.
@@ -263,13 +261,13 @@ explain how a matching prediction affects the next move's budget.
 Run `verify_remusN.py` in the day's engine folder at the scheduled checkpoints. It prints the
 checks and expected values, reports any problems, and ends with the version's
 success line when its reference cases pass. Running an individual engine module
-only checks that it and its imports load; it does not test all its functions.
+checks only that it and its imports load.
 
 The designer's separate native checks cover published legal-move counts (perft), mate
 puzzles, fixed-depth searches, and UCI exchanges. Recorded depth-4 searches from
 the starting position visit 17,360 nodes in Remus2, 2,944 in Remus3, and 3,005 in
 Remus4, with `g1f3` as the best move in each. These counts compare one position
-at one depth; fewer nodes alone do not establish faster play or greater strength.
+at one depth, not the playing strength of the versions.
 
 A strength comparison needs enough games under controlled conditions, with colors
 balanced and uncertainty reported. Winning more games than losing in a short
@@ -302,15 +300,14 @@ The recorded checks cover:
 
 These checks establish agreement on their cases, not a proof for every possible
 position. Parallel workers can visit different nodes because their scheduling
-changes. Correctness checks, speed measurements, and playing-strength experiments
-answer different questions.
+changes.
 
 ## Measuring speed and playing strength
 
 NPS measures search throughput. Fixed-depth comparisons examine how quickly an
 implementation completes specified work. Elo experiments estimate strength from
-game results against opponents. A round robin compares versions directly. Keep
-those measurements separate and read each result with its test conditions.
+game results against opponents. A round robin compares versions directly. Read each
+result with its test conditions.
 
 ### Nodes per second across the Remus engines
 
@@ -352,7 +349,7 @@ The Python figures use the shortened engines' saved benchmark results: total nod
 across all 15 runs divided by their total search time, excluding imports. Each run
 searches the starting position, an Italian opening, Kiwipete, a rook ending, and a
 pawn race with iterative deepening through depth 4. Remus1's saved perft timing
-measures legal move generation, so it is not included as search NPS.
+measures legal move generation, so the table leaves it out.
 
 The Remus5 rate is calculated from its published
 [fixed-depth example](../rust_engines/Remus5/remus5.md#measured-examples); the recorded
@@ -365,8 +362,7 @@ for their Elo tests, and no 16-thread NPS is inferred from them.
 More work per node can lower NPS while improving move choices or reducing the number
 of nodes needed. The lower Python rates in later versions therefore do not imply
 weaker play. Hardware, position, depth, table settings, and thread count all affect
-NPS; it does not by itself measure Elo. These figures describe the recorded builds,
-not a fresh benchmark of any subsequent engine edits.
+NPS. These figures describe the recorded builds.
 
 ### Speed techniques of the Rust engines 6 through 8
 
@@ -407,7 +403,7 @@ trains each build on timed searches, so two builds of the same source differ by 
 0.7% in this suite; a gain below 1% cannot be told from that difference. The rates of
 this suite and of the six-position suite above do not compare with each other.
 
-### About the Remus ELO Estimates
+### About the Remus Elo Estimates
 
 FIDE gives titles only to people, so no engine can earn one. The ratings in the
 [engine table](#engine-defaults-and-total-lines-of-code-tloc) summarize the benchmark described
@@ -663,9 +659,8 @@ unchanged move alone do not establish a better engine.
 | M1 | Draw sense | Score threefold repetition, the fifty-move rule, and insufficient material as draws inside the search. Needs a halfmove clock in the position, a history of position keys, and the moves of `position startpos moves ...` kept in that history | `board.py`, `make_move.py`, `search.py`, `uci.py` | 28 | +4 | Remus4 |
 | M2 | Time management | Spend more time when the best move changes between iterations, less when it holds, and never more than a hard limit per move | `search.py`, `uci.py` | 16 | +20 | Remus3 |
 
-Draw sense gains little Elo, but it matters more than that number suggests in real
-games: without it Remus repeats moves into a draw when it is winning, and misses a
-repetition that would save a lost game.
+Draw sense gains little Elo, but without it Remus repeats moves into a draw when it
+is winning and misses a repetition that would save a lost game.
 
 #### (N) New Files
 
@@ -717,7 +712,7 @@ itself.
 
 The plain form first checks whether the ray contains a piece, because an empty
 ray has no first piece to look up. The answer changes from one lookup to the next
-with no pattern. The processor often predicts the answer incorrectly. Each wrong
+with no pattern. The processor often predicts the answer incorrectly, and each wrong
 prediction costs about as much as fifteen ordinary operations. Every bishop, rook, or queen lookup makes
 that test four times, once per ray, and the engine makes those lookups in the mobility
 count of `evaluate()`, in `is_attacked()`, in move generation, and in the exchange
@@ -733,7 +728,7 @@ result is the same set of squares in every case.
 #### T2: Legal-move shortcut
 
 The quiescence search of Remus6 scores checkmate and stalemate before it stands pat, so
-it asks whether the side to move has a legal move. The plain form of that test generates
+it checks whether the side to move has a legal move. The plain form of that test generates
 every pseudo-legal move, about 35 in a middlegame, and makes them one at a time until
 one leaves the king safe.
 
@@ -782,7 +777,7 @@ pawn attack.
 `positional_terms()` builds the candidates with three bitboard operations: a constant
 mask of the eight squares (c3 to f3 and c4 to f4 for White), the empty squares, and the
 squares that enemy pawns attack. The loop then visits only the squares that pass all
-three, in most positions none or one, and asks `pawn_can_challenge()` about each. The
+three, in most positions none or one, and calls `pawn_can_challenge()` for each. The
 term adds a sum of equal penalties, so the order of the squares does not matter and the
 score is the same.
 

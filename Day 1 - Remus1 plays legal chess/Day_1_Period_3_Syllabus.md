@@ -8,16 +8,16 @@ Remus1 can list every move of a position, castling, en passant, and promotion in
 
 ## The big picture
 
-The student pair keeps building Remus1 from nothing in `Day 1 - Remus1 plays legal chess/Remus1`, and this period's one file is new there. `move_generation.py` lists every move the side to move can make. It is Remus1's longest file. Together with move application and the king-safety check, it determines which moves are legal. Later workshop versions reuse these movement rules.
+The student pair keeps building Remus1 from nothing in `Day 1 - Remus1 plays legal chess/Remus1`, and this period's one file is new there. `move_generation.py` lists every move the side to move can make. It is Remus1's longest file. Together with `make_move()` and `in_check()`, it determines which moves are legal. Later workshop versions reuse these movement rules.
 
-The file lists the moves a piece could make before it checks whether the move leaves its own king in check. That check comes in Period 4, where `search.py` plays each move with `make_move()` and throws away the moves after which `in_check()` says the king is attacked. Listing first and checking after catches pins, discovered checks, and en passant captures that expose the king, with no extra code.
+The file lists the moves a piece could make before it checks whether the move leaves its own king in check. That check comes in Period 4, where `search.py` plays each move with `make_move()` and throws away the moves after which `in_check()` finds that king attacked. Listing first and checking after catches pins, discovered checks, and en passant captures that expose the king, with no extra code.
 
 ## The period step by step
 
 | Time | Activity |
 | --- | --- |
 | 1:00 to 1:15 | One function moves every piece but the pawn: a knight or king takes one step, a bishop, rook, or queen slides. Reminder of the castling conditions. |
-| 1:15 to 2:20 | Type `move_generation.py` (57 code lines): `add_pawn_move()`, `pawn_moves()`, `piece_moves()`, `castling_moves()`, and `generate_moves()`. Press Run Python File to check for syntax and import errors. No output is expected; this does not test the functions' behavior. |
+| 1:15 to 2:20 | Type `move_generation.py` (57 code lines): `add_pawn_move()`, `pawn_moves()`, `piece_moves()`, `castling_moves()`, and `generate_moves()`. Press Run Python File to check for syntax and import errors. It should run cleanly with no errors or output, but this run does not test the functions' behavior. |
 | 2:20 to 2:30 | Catch-up. |
 
 ## What the student pair types this period
@@ -48,4 +48,4 @@ Create `move_generation.py` in `Day 1 - Remus1 plays legal chess/Remus1`. It has
 
 ## Done when
 
-Press Run Python File in `move_generation.py`. The file loads without an error and prints nothing. This checks syntax and imports, not whether the move-generation functions produce the right moves. The finished Remus1 is tested with `verify_remus1.py` in Period 4.
+Press Run Python File in `move_generation.py`. The file loads without an error and prints nothing. This checks syntax and imports, not whether the move-generation functions produce the right moves. You test the finished Remus1 with `verify_remus1.py` in Period 4.

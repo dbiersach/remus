@@ -4,13 +4,13 @@
 
 ## Goal
 
-The instructor's Remus2 plays the student pair's Remus1 and the student pair, so the class can observe search against random move selection.
+The student pair's Remus2 plays its Remus1 and then the student pair, so the class can observe search against random move selection.
 
 ## The big picture
 
-The student pair types no code this period. Remus2 is finished in `Day 2 - Remus2 searches ahead/Remus2`, and it passed its tests in Period 3. The student pair's Remus2 plays its Remus1, then the student pair plays together as a team against its Remus2, and then, if time remains, Remus2 plays Stockfish 1500. Tomorrow morning the student pair copies every file of `Day 2 - Remus2 searches ahead/Remus2` into `Day 3 - Remus3 adds the biggest gains/Remus3` and starts Remus3 from those copies, so a student pair that did not finish Remus2 finishes it first.
+The student pair types no code this period. Remus2 is finished in `Day 2 - Remus2 searches ahead/Remus2`, and it passed its tests in Period 3. The student pair's Remus2 plays its Remus1, then the student pair plays together as a team against its Remus2, and then, if time remains, Remus2 plays Stockfish 1500. Tomorrow morning the student pair copies only the engine `.py` modules, without the verifier, from `Day 2 - Remus2 searches ahead/Remus2` into `Day 3 - Remus3 adds the biggest gains/Remus3` and starts Remus3 from those copies, so a student pair that did not finish Remus2 finishes it first.
 
-Lucas Chess runs the student pair's own engines from the day folders. Run the supplied verifier first. Record wins, draws, losses, or unfinished games; a short round illustrates play but does not establish a reliable Elo rating or a controlled speed comparison.
+Lucas Chess runs the student pair's own engines from the day folders. Run `verify_remus2.py` first. Record wins, draws, losses, or unfinished games. A short round shows how the engines play, but it does not give a reliable Elo rating or a controlled speed comparison.
 
 ## The period step by step
 

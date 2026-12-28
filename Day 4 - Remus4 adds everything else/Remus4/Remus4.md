@@ -46,13 +46,13 @@ absent from that version. Supporting files and external checks are excluded.
 | `piece_square_tables.json` | Supplied 64-square evaluation tables, loaded once at startup; students do not type these values |
 | `opening_book.txt` | Opening lines in UCI move notation |
 
-About 50 of the 195 lines of `evaluation.py` are the rows of its six tables.
+`evaluation.py` loads its six tables from `piece_square_tables.json`, so none of its 135 lines of code holds table values.
 
 ## Running and configuring
 
 Type the engine modules from the period screenshots into this day's `Remus4` folder. The supplied `remus4.bat` launcher runs `uv run uci.py` using the workspace environment; Lucas Chess starts it with the engine folder as its working directory. The UCI identity is `Remus4`.
 
-Run `verify_remus4.py` beside this guide in VS Code at the scheduled checkpoint. After it passes, select Remus4 in Lucas Chess to play the code you wrote. Remus4 appears in the Lucas Chess engine list before you type any code, so only the verifier can tell you whether your code works.
+Run `verify_remus4.py` beside this guide in VS Code at the scheduled checkpoint. After it passes, select Remus4 in Lucas Chess to play the code you wrote. Remus4 appears in the Lucas Chess engine list before you type any code, so run the verifier to find out whether your code works.
 
 Opening `uci.py` with Run Python File starts a silent UCI command loop, not a board window. Close that run's terminal when finished. A helper module normally exits without output; that checks syntax and imports, not whether its functions work. The supplied verifier performs the reference checks, and Lucas Chess displays moves and clocks during a game.
 
@@ -226,21 +226,21 @@ name, `uciok`, `readyok`, and a final `bestmove` line. It checks that move again
 independent reference sets for nine legal histories: `1. e4`, castling available
 and played, en passant available and played, promotion available, underpromotion
 played, checkmate, and stalemate. Terminal positions require `0000`; other positions
-reject it. Any legal reply is accepted, without requiring the engine to prefer a
-special move. Remus2 to Remus4 also answer three set-up positions sent as `position fen`, a
+reject it. The verifier accepts any legal reply; the engine does not have to
+prefer a special move. Remus2 to Remus4 also answer three set-up positions sent as `position fen`, a
 king and pawn ending, a castled middlegame with moves after the FEN, and a stalemate,
-and must answer `bestmove 0000` after an unreadable FEN. This does not cover every position, protocol exchange, or book choice.
+and must answer `bestmove 0000` after an unreadable FEN.
 
 Expect `Verifying` followed by actual and expected results. Success ends with
 `Remus4 passes every test` and elapsed time. A mismatch prints `PROBLEM:`;
 import or execution errors can show a traceback. Fix the reported problem and
-rerun. Passing covers these reference cases, not every position or code branch,
-and does not measure playing strength. Games in Lucas Chess run the student pair's code, but a game does not replace the reference checks.
+rerun. Passing covers these reference cases, not every position, protocol exchange,
+book choice, or code branch, and does not measure playing strength. Games in Lucas Chess run the student pair's code, but a game does not replace the reference checks.
 
 During Day 4, the verifier selects intermediate reference results from the modules
 and functions present. Expect `Remus4 after Period 1 passes every test` (or Period 2
-or 3) at those checkpoints; the name identifies the selected reference set, not
-proof that every enhancement is implemented correctly.
+or 3) at those checkpoints; the name identifies the selected reference set and
+does not prove that every enhancement is implemented correctly.
 
 ## Further reading
 
@@ -252,7 +252,7 @@ proof that every enhancement is implemented correctly.
 
 1. The Windows launcher starts uci.py. Importing modules defines functions and constructs constants; the main guard starts the protocol loop.
 2. A position command resets to START_POSITION and replays the supplied coordinate moves. make_move() returns a copied child each time.
-3. A go command calculates a time allowance. The adapter first asks the optional book for a native, king-safe continuation. If none qualifies, it starts search.
+3. A go command calculates a time allowance. The adapter first checks the optional book for a native, king-safe continuation. If none qualifies, it starts search.
 4. think() searches increasing nominal depths. alpha_beta() orders movement candidates, makes copies, rejects moves that leave the moving king attacked, and recursively examines the remaining continuations.
 5. At a normal depth boundary, quiescence() extends selected tactical lines and evaluate() supplies static scores. A child's score is negated to express it for the parent player.
 6. Search retains its best legal root move. The adapter prints bestmove plus its UCI token, or 0000 when no move exists. It then waits for the next command.
@@ -411,9 +411,9 @@ If the played list is `["e2e4", "e7e5", "g1f3"]`, a matching book entry contribu
 
 ### Phase and selective search
 
-At phase 12, a king-table square with middlegame value -20 and endgame value +30 has weighted numerator -20*12+30*12=120, which becomes +5 before color sign details. This is an arithmetic example of blending, not a claim that a particular table square has those two entries. Phase is derived from remaining pieces, not the move count. The Black contribution uses the same oriented tables with the opposite sign.
+At phase 12, a king-table square with middlegame value -20 and endgame value +30 has weighted numerator -20*12+30*12=120, which becomes +5 before color sign details. The two values are an arithmetic example, not entries from a particular table square. Phase is derived from remaining pieces, not the move count. The Black contribution uses the same oriented tables with the opposite sign.
 
-At a depth-one node with static score -250 and alpha=0, static+FUTILITY_MARGIN is -50. A calm later legal move can therefore be skipped. The first legal move is protected, and moves that give or evade check are protected by calm. This illustrates the saved work and the assumption: a surprising quiet gain above the margin can be missed.
+At a depth-one node with static score -250 and alpha=0, static+FUTILITY_MARGIN is -50. A calm later legal move can therefore be skipped. The first legal move is protected, and moves that give or evade check are protected by calm. Skipping it saves work, but the search can miss a surprising quiet gain above the margin.
 
 ## Module responsibilities and assumptions
 

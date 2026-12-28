@@ -19,8 +19,8 @@ This guide shows four things:
 The class entries for Remus1 to Remus4 point to the Python engine folders inside
 Days 1 to 4. Games exercise the student pair's own code. First run that version's
 `verify_remusN.py` in VS Code and require its success line. The verifier checks
-reference cases; a game checks the launcher and GUI integration for the positions
-reached, and neither establishes a dependable Elo rating. Remus5 to Remus8 are
+reference cases, and a game checks that the launcher and engine work inside Lucas
+Chess for the positions reached. Remus5 to Remus8 are
 supplied Rust executables under `rust_engines`.
 
 ## Part 1: Start Lucas Chess
@@ -45,7 +45,7 @@ they do not download tools or run setup in class.
 
 For home use with the completed engines, follow the [README setup steps](../README.md#setup).
 The engine installer saves each engine's program path and settings in Lucas Chess.
-It does not start the engines or test how they play. Open `Remus.code-workspace`, then open Lucas Chess to check the list.
+Open `Remus.code-workspace`, then open Lucas Chess to check the list.
 
 **Step 1.** Click **Engines**, then **External engines**.
 
@@ -55,8 +55,8 @@ It does not start the engines or test how they play. Open `Remus.code-workspace`
 **Close**. To find out whether a listed engine plays, start a game with that
 engine.
 If a name is missing after setup succeeds, close Lucas Chess. In VS Code, open
-`utils/install_lucas_engines.py` and press Run Python File. Expect registration
-messages, then reopen Lucas Chess and check the list again. This repairs saved
+`utils/install_lucas_engines.py` and press Run Python File. When its registration
+messages finish, reopen Lucas Chess and check the list again. The script repairs saved
 engine paths without deleting student work; do not repeat student cleanup.
 
 ![The Remus engines in the list](../utils/images/lucas_chess/03_external_engines.jpg)
@@ -84,18 +84,16 @@ can use up to 20 minutes on the clocks; allow additional time for setup.
 ![Turn on the clock](../utils/images/lucas_chess/06_time_control.jpg)
 
 **Step 4.** Click **Accept**, then **Continue**. If you chose White, drag a piece
-to make your first move; if you chose Black, wait for Remus to move first. Expect
-Remus's move on the board and in the move list, with the clocks changing sides.
-This exercises the student pair's code through the launcher and GUI for the positions
-reached; it does not replace the verifier's reference checks.
+to make your first move; if you chose Black, wait for Remus to move first. Remus's
+move appears on the board and in the move list, and the clocks change sides.
 
 ![A game against Remus1](../utils/images/lucas_chess/07_playing_remus.jpg)
 
 The screenshot shows White playing e4, Nc3, and Nf3, with Remus1 answering Nf6, g6,
-and c5. These are examples, not expected test moves: Remus1 chooses randomly and
-usually answers immediately. Later versions can take time to search, while Remus3
-and Remus4 can answer immediately from their opening books. Move times vary with
-the position and clock; an immediate reply alone does not prove a book was used.
+and c5. Your game will differ, because Remus1 chooses randomly. It usually answers
+immediately. Later versions can take time to search, while Remus3 and Remus4 can
+answer immediately from their opening books. Move times vary with the position and
+clock.
 
 Lucas has a tutor, and the bar under the moves shows that it is on. When the tutor
 finds a better move than yours, a small menu opens beside the board. Click **Select my
@@ -107,7 +105,6 @@ Days 1 and 2 schedule one team game against the student pair's finished version;
 Days 3 and 4 include it only if time remains. Select that day's Remus version in
 Step 2 and use the same 10+0 settings. The student pair chooses White or Black
 for its single game. Record whether the game was a win, draw, loss, or unfinished.
-These observations do not establish a reliable strength rating.
 
 ## Part 4: Run a tournament between two versions
 
@@ -145,8 +142,7 @@ then **Remus1**.
 
 **Step 4.** The tab shows two engines. Click a name to see its settings on the right.
 For each Remus entry, use **Modify** and set **Opening book** to **`<None>`**,
-not **`<By default>`**, so Lucas does not choose its moves from a GUI book. Saving
-these settings does not test the engine. You see how the engine plays when a game runs.
+not **`<By default>`**, so Lucas does not choose its moves from a GUI book.
 
 ![Both engines in the tournament](../utils/images/lucas_chess/11_two_engines.jpg)
 
@@ -167,11 +163,10 @@ games of the round at once.
 
 ![Remus2 plays Remus1](../utils/images/lucas_chess/14_game_running.jpg)
 
-Expect each worker window to show a board, clocks, and a growing move list. The
-number after a move is the engine's estimate in pawns; +1.80 estimates an advantage
-for White, not a proven result. Remus2 wins material in this screenshot, but the
-same moves and winner are not guaranteed in another game. Remus1 reports +0.00
-without evaluating the position, so its displayed score is not evidence of equality.
+Each worker window shows a board, clocks, and a growing move list. The number after
+a move is the engine's estimate in pawns; +1.80 estimates an advantage for White.
+Remus2 wins material in this screenshot, but another game can go differently. Remus1
+reports +0.00 for every move because it never evaluates the position.
 
 A game lasts up to 20 minutes, and the two games run side by side, so the round lasts
 up to 20 minutes. When both games are over, the **Games finished** and **Results** tabs
@@ -181,8 +176,7 @@ the unfinished games stay in **Games queued**.
 **Step 8.** Build the other two tournaments the same way when their versions are
 finished, and launch two workers for each. Remus3 and Remus4 use their supplied
 opening books when a legal continuation is available. The box at the bottom right
-can show the engine's predicted line; it is neither a guaranteed continuation nor
-proof that a particular move came from the book.
+can show the engine's predicted line, which the game may not follow.
 
 ![Remus3 plays Remus2](../utils/images/lucas_chess/15_remus3_vs_remus2.jpg)
 
@@ -201,9 +195,8 @@ lines but no search depth.
 This tournament follows the rounds against the previous version and the student
 pair in Period 4 of Days 2 and 3. Skip it if time is short.
 
-Lucas Chess includes Stockfish with a limited-strength setting labeled 1500 Elo. This is an opponent
-setting, not a measured rating for Remus or a guaranteed result for any game. To use it as an
-opponent, click **Import** in Step 3 and choose **Engines with limited elo**, then
+Lucas Chess includes Stockfish with a limited-strength setting labeled 1500 Elo. To
+use it as an opponent, click **Import** in Step 3 and choose **Engines with limited elo**, then
 **1500**, then **Stockfish 19 (1500)**. Click its name in the **Engines** tab, and its
 ELO line reads 1500. The rest of the tournament goes the same way: one round, with 10
 minutes for each side, and two workers.
@@ -213,16 +206,16 @@ minutes for each side, and two workers.
 On Day 4 the second tournament of Period 4 plays Remus4 against Remus5, right after
 Remus4 against Remus3. Remus5 implements the Remus4 algorithms in Rust, with the
 same core evaluation and search, a different implementation, and a larger table.
-Compare the game results; this short round does not isolate the
-contribution of speed from that of the table or establish a strength difference. Click **Import** in Step 3, choose **External engines**, then
+Compare the game results; this short round cannot show how much of a difference comes
+from speed and how much from the table. Click **Import** in Step 3, choose **External engines**, then
 **Remus5**. The rest of the tournament goes the same way: one round, with 10
 minutes for each side, and two workers.
 
 Before importing Remus5, you can check its entry under **Engines**, **External
 engines**, **Remus5**, **Modify**. Its file should end in
 `rust_engines/Remus5/remus5.exe`. Click **Cancel** when finished inspecting it.
-The ELO box is saved GUI metadata; zero here does not mean the engine has zero
-playing strength.
+Lucas Chess stores the number in the ELO box as a label, so a zero there says nothing
+about the engine's playing strength.
 
 ![Remus5 points to the supplied Rust executable](../utils/images/lucas_chess/18_remus5_path.jpg)
 
@@ -263,8 +256,8 @@ For example, select **Remus4** in Part 3 to play your Day 4 engine.
 | --- | --- |
 | Lucas shows an error when you add a workshop Python engine | Open `uci.py` beside the selected `remusN.bat` and press Run Python File. A load error shows a traceback naming the file and line. Successful startup waits silently for commands; it does not test chess functions. Close that run's terminal before retrying in Lucas. |
 | A workshop Python engine never moves | Open `verify_remusN.py` (with your version number in place of N) in the engine folder selected by Lucas and press Run Python File. Require its success line; fix any `PROBLEM:` or traceback. Its UCI check looks for the name and handshake replies, then checks nine move histories against independent legal-reply references, including castling, en passant, promotion, checkmate, and stalemate. Remus2 to Remus4 also answer three set-up positions sent as FEN and answer `bestmove 0000` after an unreadable FEN. Terminal cases require `0000`; other cases reject it. It does not test every position or book choice. If it passes but Lucas still fails, check the saved engine path and project setup; the verifier launches `uci.py` directly and does not test `remusN.bat` or Lucas's configuration. |
-| Remus5 cannot start | Confirm the entry points to `rust_engines/Remus5/remus5.exe`, not a Python launcher. The workshop Python verifier does not test this executable. Report a persistent startup error to the teacher; opening a console window alone is not a chess test. |
-| **Launch workers** does nothing | Quit Lucas Chess and start it again from the Start menu or the desktop icon, then reopen the queued tournament. Launching workers should open board windows and advance the move lists. If it does not, the games have not started; this is not a failed chess result. |
+| Remus5 cannot start | Confirm the entry points to `rust_engines/Remus5/remus5.exe`, not a Python launcher. The workshop Python verifier does not test this executable. Report a persistent startup error to the teacher. |
+| **Launch workers** does nothing | Quit Lucas Chess and start it again from the Start menu or the desktop icon, then reopen the queued tournament. Launching workers should open board windows and advance the move lists. If it does not, the games have not started. |
 
 ## Supplied Rust engine settings
 
@@ -299,7 +292,7 @@ computer, so they do not establish playing strength on the workshop laptops.
 
 Every Remus engine uses only its supplied `opening_book.txt` for opening-book
 moves. Python reads the text file; Rust embeds it when the executable is built.
-A Rust book edit therefore requires rebuilding the executable. Remus1 and Remus2
+After editing a Rust engine's book, rebuild its executable. Remus1 and Remus2
 have no opening book. Other versions use native search when the file supplies no
 legal continuation.
 

@@ -16,7 +16,7 @@ from attacks import PIECE_STEPS
 from board import BISHOP, EMPTY, KING, PAWN, ROOK, WHITE, Position
 from move_generation import piece_moves
 
-# Supplied tables hold all 64 squares: row 0 is rank 8, column 0 is file a.
+# Supplied tables hold all 64 squares: row 0 is rank 8, column 0 is file a
 with Path(__file__).with_name("piece_square_tables.json").open() as table_file:
     TABLE_DATA = json.load(table_file)
 
@@ -28,7 +28,7 @@ ROOK_TABLE = tuple(TABLE_DATA["ROOK_TABLE"])
 KING_END_TABLE = tuple(TABLE_DATA["KING_END_TABLE"])
 
 # What each kind of piece is worth, from empty (0) to king (6). The king is never
-# captured, so it counts 0.
+# captured, so it counts 0
 PIECE_VALUES = (0, 100, 300, 300, 500, 900, 0)
 
 # Queens score the same on every square, and the king's tables taper below
@@ -40,7 +40,7 @@ TABLES = (
     ROOK_TABLE, ZERO_TABLE, ZERO_TABLE,
 )  # fmt: skip
 
-# Each remaining minor piece or rook contributes to the middlegame phase.
+# Each remaining minor piece or rook contributes to the middlegame phase
 PHASE_VALUES = (0, 0, 1, 1, 2, 4, 0)  # By kind, from empty (0) to king (6)
 # The bonus of a passed pawn by the moves it needs to promote
 PASSED_BONUS = (0, 120, 80, 50, 30, 15, 10)
@@ -79,7 +79,7 @@ def pawn_terms(pawns, rooks, kings, phase, white_to_move) -> int:
     """
     score = 0
     # The pawns on each file, for each side. Entry col + 1 counts file col,
-    # so the a and h files have an empty file on each side.
+    # so the a and h files have an empty file on each side
     counts = ([0] * 10, [0] * 10)
     for side in (0, 1):
         for square in pawns[side]:
@@ -107,7 +107,7 @@ def pawn_terms(pawns, rooks, kings, phase, white_to_move) -> int:
             score += sign * PASSED_BONUS[steps]
             # The pawn race: with no pieces left, a pawn whose promotion
             # square the enemy king cannot reach (the rule of the square)
-            # becomes a queen. A first move may go two squares.
+            # becomes a queen. A first move may go two squares
             king = kings[enemy]
             king_steps = max(abs(king // 8 - 7 * side), abs(king % 8 - col))
             if white_to_move != (side == 0):

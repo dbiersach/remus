@@ -27,5 +27,5 @@ if ($LASTEXITCODE -ne 0) { throw "VS Code extension installation failed." }
 & code --install-extension usernamehw.errorlens --force
 if ($LASTEXITCODE -ne 0) { throw "VS Code extension installation failed." }
 
-# The Python extension pack can add Python Environments during installation.
+# The Python extension pack can add Python Environments during installation
 & code --uninstall-extension ms-python.vscode-python-envs --force

@@ -54,7 +54,7 @@ FILES["Remus3"] = FILES["Remus2"] + [
 ]
 FILES["Remus4"] = FILES["Remus3"] + ["exchange.py"]
 # Remus4 as it stands at the end of Day 4, Periods 1 to 3. exchange.py arrives in
-# Period 2.
+# Period 2
 FILES["Remus4 after Period 1"] = FILES["Remus3"]
 FILES["Remus4 after Period 2"] = FILES["Remus4"]
 FILES["Remus4 after Period 3"] = FILES["Remus4"]
@@ -62,7 +62,7 @@ FILES["Remus4 after Period 3"] = FILES["Remus4"]
 # (name, position in FEN, depth, published count). FEN writes a position as
 # text: the board from rank 8 down to rank 1, the side to move, the castling
 # rights, and the en passant square. These positions hold castling, en passant,
-# promotions, pins, and checks, so each rule gets counted.
+# promotions, pins, and checks, so each rule gets counted
 PERFT_POSITIONS = (
     ("start", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", 1, 20),
     ("start", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", 2, 400),
@@ -168,7 +168,7 @@ EXPECTED_SEARCHES = {
 
 # (label, legal game history, complete reference set of legal replies).
 # Generated and cross-checked outside the engine with python-chess.
-# An empty reply set requires bestmove 0000 (checkmate or stalemate).
+# An empty reply set requires bestmove 0000 (checkmate or stalemate)
 UCI_CASES = (
     (
         "after e4",
@@ -247,7 +247,7 @@ UCI_CASES = (
 )
 
 # (name, position in FEN, moves played after it, every legal reply). Remus2 to
-# Remus4 read "position fen", which Lucas Chess sends for a set-up position.
+# Remus4 read "position fen", which Lucas Chess sends for a set-up position
 FEN_CASES = (
     (
         "king and pawn ending",
@@ -305,7 +305,7 @@ def from_fen(fen: str, board_module):
     parts = fen.split()
     squares = []
     # The board runs from a8 to h1, the same order as Remus's squares 0 to 63.
-    # A digit counts empty squares, and "/" ends a rank.
+    # A digit counts empty squares, and "/" ends a rank
     for letter in parts[0]:
         if letter.isdigit():
             for _ in range(int(letter)):

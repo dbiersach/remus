@@ -12,7 +12,7 @@ The student pair keeps working in `Day 3 - Remus3 adds the biggest gains/Remus3`
 
 Alpha-beta skips the most moves when it tries the best move first, so a faster search is mostly a better guess of the best move. The transposition table, the new file `transposition_table.py`, stores results for searched positions: its key, the depth searched, the score, and the best move. The same position comes up again and again by different move orders, and when it does the search reads the answer instead of searching it again, or at least tries the stored best move first. Killer moves are quiet moves, moves that capture nothing, that caused a cutoff at the same depth in another line; they often cause one again, so they go right after the captures.
 
-The null move is a test. If the side to move could pass, letting the opponent move twice, and still stand above beta, the search assumes that a real move can also reach beta and cuts off without trying those moves. This assumption can fail in zugzwang, where having to move makes the position worse. The test is skipped in check, and when the side to move has only a king and pawns, where passing can be the best move and the test would be wrong.
+The null move is a test. If the side to move could pass, letting the opponent move twice, and still stand above beta, the search assumes that a real move can also reach beta and cuts off without trying those moves. This assumption can fail in zugzwang, where having to move makes the position worse. The search skips the test in check, and when the side to move has only a king and pawns, where passing can be the best move and the test would be wrong.
 
 ## The period step by step
 
@@ -20,7 +20,7 @@ The null move is a test. If the side to move could pass, letting the opponent mo
 | --- | --- |
 | 10:30 to 10:45 | Why move order matters to alpha-beta, and why the same position appears by many move orders: e4 e5 Nf3 and Nf3 e5 e4 reach one position. The null move: let the opponent move twice; if the side to move still stands above beta, cut off. |
 | 10:45 to 11:00 | Type `transposition_table.py` (22 code lines): `store()` and `probe()`. |
-| 11:00 to 11:55 | In `search.py`, add the killer moves and the table probe and store, then `has_pieces()` and null-move pruning in `alpha_beta()` (about 52 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. No text is expected while it waits for UCI commands; starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
+| 11:00 to 11:55 | In `search.py`, add the killer moves and the table probe and store, then `has_pieces()` and null-move pruning in `alpha_beta()` (about 52 code lines). Press Run Python File in `uci.py` to check for syntax and import errors. It prints nothing while it waits for UCI commands, and starting it does not test the engine's chess functions. Close that run's terminal before continuing. |
 | 11:55 to 12:00 | Swap driver and navigator. |
 
 ## What changes this period
@@ -79,7 +79,7 @@ Type `def has_pieces(board, white):` (lines 82 to 87) above `alpha_beta()`. It c
 2. Replace `check = in_check(position[0], position[1])` with two lines, `board, white = position[0], position[1]` and `check = in_check(board, white)` (lines 93 and 94).
 3. Replace `has_legal_move = False` and the `for` line under it with lines 99 to 121: the table probe (lines 99 to 110), which returns a stored score when the stored search went at least as deep, the null move (lines 111 to 117), the three values that track the best move (lines 118 to 120), and the new loop line, `for _, move in ordered_moves(position, first, killers[ply]):` (line 121). `first` is the table's best move for this position.
 4. In the loop, change the legality test to `if in_check(child[0], white):` (line 123), and delete `has_legal_move = True`.
-5. Replace the two lines `if score >= beta:` and `return score` under the recursive call with lines 126 to 128, which remember the best score and move, from `if score > best_score:` to `best = move`.
+5. Replace the two lines `if score >= beta:` and `return score` under the recursive call with lines 126 to 128, which store the best score and move, from `if score > best_score:` to `best = move`.
 6. Under the `if ply == 0:` lines, type the cutoff, from `if score >= beta:` to `break` (lines 133 to 137). A quiet move that causes a cutoff becomes this ply's first killer, and the old first killer moves to second place.
 7. Change `if not has_legal_move:` to `if best is None:` (line 138); the mate and stalemate line under it stays.
 8. Replace the last line, `return alpha`, with lines 140 to 146, from `bound = tt.EXACT` to `return best_score`: the search stores its result in the table before it returns.
@@ -88,4 +88,4 @@ Type `def has_pieces(board, white):` (lines 82 to 87) above `alpha_beta()`. It c
 
 ## Done when
 
-Press Run Python File in `uci.py`. It loads without an error and waits silently for UCI commands. Close that run's terminal before continuing. This checks startup, including syntax and imports; it does not test evaluation or search, and it does not show that the engine plays correctly. The finished Remus3 is tested with `verify_remus3.py` in Period 4.
+Press Run Python File in `uci.py`. It loads without an error and waits silently for UCI commands. Close that run's terminal before continuing. This checks startup, including syntax and imports; it does not test evaluation or search. You test the finished Remus3 with `verify_remus3.py` in Period 4.

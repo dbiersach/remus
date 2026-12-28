@@ -16,7 +16,7 @@ No engine file changes today: `Day 1 - Remus1 plays legal chess/Remus1` to `Day 
 | --- | --- |
 | 10:30 to 10:45 | The PDF beamline at Brookhaven's NSLS-II and its daily question: which crystal phases are in this powder? Each phase makes its own fingerprint of X-ray peaks. |
 | 10:45 to 11:15 | Write `score()` in `phase_hunt.py` (11 code lines): a point for each explained peak, and a point lost for each left-over peak, missing peak, and phase used. |
-| 11:15 to 12:00 | Write `greedy_phases()` (15 code lines), then press Run Python File in `Day 5 - Solve a science problem with chess SI/phase_hunt.py`. With the supplied settings, compare the printed counts: 166 right, 0 "can't tell", and 34 wrong over 200 generated powders. Powder 12 is reported as anatase and gold instead of anatase and silver. Close its graph; `NotImplementedError: Write search()` is expected until Period 3. |
+| 11:15 to 12:00 | Write `greedy_phases()` (15 code lines), then press Run Python File in `Day 5 - Solve a science problem with chess SI/phase_hunt.py`. With the supplied settings, compare the printed counts: 166 right, 0 "can't tell", and 34 wrong over 200 generated powders. The program reports powder 12 as anatase and gold instead of anatase and silver. Close its graph; `NotImplementedError: Write search()` is expected until Period 3. |
 
 ## The files
 
@@ -34,7 +34,7 @@ Type the function bodies shown in these screenshots. In `Day 5 - Solve a science
 
 ### The graphs
 
-When `phase_hunt.py` finishes the greedy benchmark, matplotlib opens this graph of powder 12. Close the window; `NotImplementedError: Write search()` is the expected stopping point because the student pair has not written Period 3's function. A different exception, or a stop before the greedy results and graph, needs investigation. The student pair types none of the graph code.
+When `phase_hunt.py` finishes the greedy benchmark, matplotlib opens this graph of powder 12. Close the window; `NotImplementedError: Write search()` is the expected stopping point because the student pair has not written Period 3's function. Investigate a different exception, or a stop before the greedy results and graph. The student pair types none of the graph code.
 
 ![Powder 12 and the greedy answer](../utils/images/Day5/period2_powder_answer.png)
 
@@ -52,4 +52,4 @@ These pictures explain the experiment and the two functions of this period.
 
 ## Done when
 
-With the supplied settings, the run prints 166 right, 0 "can't tell", and 34 wrong. After the powder-12 graph closes, it stops at `NotImplementedError: Write search()`, because Period 3 supplies that function. The counts are a manual comparison with the reference results, not an automatic pass/fail test.
+With the supplied settings, the run prints 166 right, 0 "can't tell", and 34 wrong. After the powder-12 graph closes, it stops at `NotImplementedError: Write search()`, because Period 3 supplies that function. Compare the counts with the reference results yourself, because the program does not check them.

@@ -44,9 +44,9 @@ winget install --id Microsoft.VisualStudioCode -e
 winget install --id astral-sh.uv -e
 ```
 
-Expect installation progress and completion messages. An already-installed
-message is acceptable. Resolve installation errors, then close and reopen
-PowerShell so its command search path includes the tools. Check:
+Each command prints its progress, then a completion or already-installed message.
+Resolve installation errors, then close and reopen PowerShell so its command search
+path includes the tools. Check:
 
 ```powershell
 git --version
@@ -54,10 +54,8 @@ code --version
 uv --version
 ```
 
-Expect version numbers, not a command-not-found error. These checks establish
-that the commands can start, not that Remus works. Python is supplied through
-uv; a separate Python installer and a Rust compiler are unnecessary for the
-workshop's supplied programs.
+Each command should print a version number. uv supplies Python, and the workshop's
+supplied programs need neither a separate Python installer nor a Rust compiler.
 
 If PowerShell refuses to run the supplied scripts, use:
 
@@ -76,9 +74,9 @@ Install it under the classroom account in its default location:
 `%LOCALAPPDATA%\Programs\LucasChessR`.
 
 Open Lucas Chess, complete any first-run prompts, and wait for the main window.
-This is what "initialize" means here: Lucas creates its local configuration
-files. Close Lucas Chess completely before running Remus setup. Merely downloading
-or installing Lucas is not enough to create that configuration.
+On this first run Lucas creates its local configuration files, which this guide calls
+"initializing" Lucas; downloading or installing Lucas does not create them. Close
+Lucas Chess completely before running Remus setup.
 
 The setup script expects `bin\LucasR.exe` and the `UserData\__Config__` folder
 under that installation. It stops with an explanation if Lucas is absent,
@@ -96,7 +94,7 @@ cd Remus
 
 Use the same approved revision on all classroom laptops. If you need its
 identifier for your records, run `git rev-parse HEAD` before cleanup removes
-the Git metadata. No GitHub account is required for this public download.
+the Git metadata. You can download this public repository without a GitHub account.
 
 Run the remaining commands from this `Remus` folder. The download includes
 completed Python testing copies and compiled Rust executables. The student setup
@@ -143,9 +141,8 @@ Remus8 to **Hash = 512 MiB** and **Threads = 4**, overriding older saved values
 for those external-engine entries. Existing tournament entries are separate.
 
 If setup stops, read the error, resolve it, and rerun only while the script
-remains and preparation is incomplete. Do not call a failed run complete because
-some extensions installed. The cleanup phase is not a rollback transaction:
-if deletion itself fails, inspect what remains before retrying. Never restore
+remains and preparation is incomplete. Cleanup cannot undo its deletions:
+if a deletion fails, inspect what remains before retrying. Never restore
 and rerun cleanup over student work.
 
 ### Linux classroom copies
@@ -173,8 +170,8 @@ after installing Python. If a later update adds it back,
 run `code --uninstall-extension ms-python.vscode-python-envs`
 under the classroom account and reopen the workspace. Do not repeat student setup.
 
-The extension list also includes optional SI tooling; no SI account or sign-in
-is required for the workshop. Student pairs type the displayed lessons themselves.
+The extension list also includes optional SI tooling, but the workshop needs no SI
+account or sign-in. Student pairs type the displayed lessons themselves.
 
 Check the following files and folders in Explorer:
 
@@ -191,12 +188,12 @@ Check the following files and folders in Explorer:
 
 Open the Day 1 period syllabus in Markdown preview and check its code screenshot.
 Open the guides for the other days and a PDF brief. Follow their local links to
-confirm that the lessons and assets are accessible. Missing screenshots or broken
-local links are preparation problems, not student coding exercises.
+confirm that the lessons and assets open. Fix any missing screenshot or broken
+local link before class.
 
 After cleanup, running `verify_remus1.py` cannot pass until students create the
-engine modules. Missing-module feedback at this point is expected. Do not restore
-solutions just to make that verifier pass on the prepared classroom copy.
+engine modules, so it should report a missing module at this point. Do not restore
+the solutions to make that verifier pass on the prepared classroom copy.
 
 ## 7. Check Lucas registration and classroom settings
 
@@ -208,9 +205,9 @@ Remus names and inspect their program paths:
 | Remus1 through Remus4 | Their corresponding `Day N - ...\RemusN\remusN.bat` |
 | Remus5 through Remus8 | `rust_engines\RemusN\remusN.exe` |
 
-Remus1 through Remus4 become playable after the student pair types and verifies
-its code. Their saved entries are intentionally present before that work exists.
-The Rust executables are supplied ready to run.
+The student pair can play each of Remus1 through Remus4 only after typing its code and
+passing its verifier. The installer saves their entries before that work exists.
+The Rust executables are ready to run.
 
 Require **Hash = 512** and **Threads = 4** for Remus7 and Remus8. Remus5 and
 Remus6 have fixed 512 MiB tables. Check **Ponder = False** for Remus6 through
@@ -218,7 +215,7 @@ Remus8 unless a lesson explicitly requires pondering, and leave diagnostics off
 for ordinary classroom play. For fully offline classroom use, set
 **LichessTablebase = False** for Remus6 through Remus8. Native search works without
 this optional internet service. The installer preserves these other saved
-options, so inspect them rather than assuming registration resets everything.
+options, so inspect each one.
 
 Disable Lucas external opening books for every Remus entry. In tournament
 entries, choose `<None>`, not `<By default>`. Check existing tournament
@@ -229,9 +226,8 @@ four threads is a per-engine setting, not a laptop-wide limit.
 Confirm that the bundled Stockfish opponent is available for the scheduled
 comparisons. Follow the [Lucas Chess guide](lucas_chess_guide.md) for game setup:
 a student pair plays together in one 10+0 game against Remus and chooses White
-or Black. Engine comparisons use the scheduled opposite-color games. These
-settings prepare future classroom games; installation checks do not require a
-tournament or an Elo measurement.
+or Black. Engine comparisons use the scheduled opposite-color games. You do not need
+to run a tournament while preparing a laptop.
 
 ## 8. Check offline readiness and hand over the laptop
 
@@ -241,21 +237,19 @@ Disconnect the laptop from the network temporarily and run:
 uv run --offline python -c "import sys, chess, matplotlib; print(sys.executable); print('Verification and plotting dependencies import successfully')"
 ```
 
-Expect the interpreter path inside this workspace's `.venv` and the printed
-success message. This checks offline dependency availability, not chess or
-science answers. Reopen the workspace and Lucas Chess while offline, inspect
+The command should print an interpreter path inside this workspace's `.venv` and the
+success message, which shows that the dependencies load offline. Reopen the workspace and Lucas Chess while offline, inspect
 lesson images, and run the [optional Rust check](#rust-engines) if needed.
 Resolve any missing-download prompt while internet is available, then repeat
 the affected offline check.
 
 Leave the workspace ready at Day 1, with the intended classroom account signed
 in and no completed Python solutions available locally. Record completion,
-settings, and any unresolved issue for each laptop. All installation and
-registration should be finished before students arrive.
+settings, and any unresolved issue for each laptop.
 
 If a registered path needs repair later, close Lucas Chess and run
-`uv run utils/install_lucas_engines.py` from the workspace. Expect registration
-messages, then reopen Lucas to inspect the entries. This repairs paths without
+`uv run utils/install_lucas_engines.py` from the workspace. When its registration
+messages finish, reopen Lucas to inspect the entries. This repairs paths without
 removing students' code. Home users who want completed examples should follow
 the main README instead of the student cleanup procedure.
 
@@ -278,8 +272,8 @@ uv run "Day 4 - Remus4 adds everything else/Remus4/verify_remus4.py"
 ```
 
 Each command prints actual and expected results, then `RemusN passes every test`
-and elapsed time. Require the success line for each version. A `PROBLEM:` message
-or traceback needs investigation before class. These checks exercise reference
+and elapsed time. Require the success line for each version, and investigate a
+`PROBLEM:` message or traceback before class. These checks exercise reference
 move counts, legal UCI replies, and version-appropriate evaluation/search cases.
 They do not test the Lucas launcher or establish an Elo rating. Keep the results
 with your instructor records.

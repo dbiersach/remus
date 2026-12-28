@@ -166,7 +166,7 @@ def alpha_beta(position, depth, ply, alpha, beta, can_null=True) -> int:
                 return score
     static = evaluate(position)
     # Null move: let the opponent move twice. If the side to move still
-    # stands above beta with a shallower search, its real moves will too.
+    # stands above beta with a shallower search, its real moves will too
     if can_null and not check and ply > 0 and depth >= 3 and static >= beta:
         null = (board, not white, position[2], -1, position[4] + 1)
         if has_pieces(board, white):

@@ -1,4 +1,4 @@
-# Configure a working Remus checkout without removing any source files.
+# Configure a working Remus checkout without removing any source files
 [CmdletBinding(SupportsShouldProcess)]
 param()
 

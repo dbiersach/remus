@@ -1,4 +1,4 @@
-# Destructive classroom setup. Use -WhatIf to preview the files it removes.
+# Destructive classroom setup. Use -WhatIf to preview the files it removes
 [CmdletBinding(SupportsShouldProcess)]
 param()
 
@@ -55,7 +55,7 @@ foreach ($number in 5..8) {
     }
 }
 
-# Resolve and validate every deletion before running external setup commands.
+# Resolve and validate every deletion before running external setup commands
 $privateNames = @('.venv-ft', '.pytest_cache', '.ruff_cache', '.git', '.archive', 'instructor', 'admin', 'engines_student', 'engines_instructor', 'science_instructor', 'tmp', '.github', '.githooks', '.claude', '.codex', '.agents', 'AGENTS.md', 'CLAUDE.md', '.gitignore', '.gitattributes')
 $cleanupPaths = @()
 foreach ($number in 1..4) {
@@ -93,7 +93,7 @@ if (-not $PSCmdlet.ShouldProcess($workshopRoot, 'Install Remus and delete local 
 
 & (Join-Path $PSScriptRoot 'install.ps1') -Confirm:$false
 
-# Check the full list again before deleting anything, including both entry points.
+# Check the full list again before deleting anything, including both entry points
 foreach ($path in $cleanupPaths + $setupScripts + $readyFile) {
     $null = Get-WorkshopChild ($path.Substring($workshopRoot.Length + 1))
 }

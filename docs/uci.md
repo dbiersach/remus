@@ -10,30 +10,27 @@ Rust engines read the same protocol in `main.rs` and run as executables.
 
 ## Reading and checking
 
-The conversations on this page are examples to read, not commands for students to
-type. Lucas Chess sends the commands during play. Example moves, scores, depths,
-node counts, and times are illustrative, not expected results for a test.
+Lucas Chess sends the commands on this page during play; students do not type them.
+The moves, scores, depths, node counts, and times are examples, so yours will differ.
 
-If you open `uci.py` in VS Code and press Run Python File, expect it to wait
-silently for commands, without a board window. A syntax or import error can show
-a traceback; a silent start does not exercise the chess functions. Close that
-run's terminal before continuing. Running a helper module such as `make_move.py`
+If you open `uci.py` in VS Code and press Run Python File, it waits silently for
+commands, without a board window. A syntax or import error can show a traceback. A
+silent start does not exercise the chess functions. Close that run's terminal before
+continuing. Running a helper module such as `make_move.py`
 normally loads its imports and definitions and exits without output.
 
 At the scheduled checkpoints, run `verify_remusN.py` (with your version number in place of N) in the student pair's engine
-folder. Expect actual and expected results, then `RemusN passes every test` and
-elapsed time (Day 4 intermediate checks name their period). `PROBLEM:` or a
-traceback means the verification has not passed. The verifier checks specific reference positions
-and a short UCI exchange; it does not test every position or branch. Its UCI check
-looks for the engine name, `uciok`, `readyok`, and a final `bestmove` line. It checks
+folder. It prints actual and expected results, then `RemusN passes every test` and
+elapsed time (Day 4 intermediate checks name their period). If it prints `PROBLEM:` or
+a traceback, the engine has not passed. The verifier checks specific reference
+positions and a short UCI exchange. Its UCI check looks for the engine name, `uciok`, `readyok`, and a final `bestmove` line. It checks
 the result against independent references for nine legal histories: `1. e4`,
 castling available and played, en passant available and played, promotion available,
 underpromotion played, checkmate, and stalemate. The last two require `0000`; all
 other cases reject it. It accepts any legal reply, so the engine need not choose
-a special move just because one is available. Remus2 to Remus4 also answer three
+an available special move. Remus2 to Remus4 also answer three
 set-up positions sent as `position fen`, and must answer `bestmove 0000` after an
-unreadable FEN. These cases do not establish
-legality in every position or test every book choice. The verifier starts `uci.py` directly, so it does not check
+unreadable FEN. These cases do not cover every position or book choice. The verifier starts `uci.py` directly, so it does not check
 `remusN.bat` or Lucas Chess's configuration. Workshop games in Lucas Chess use the
 registered student engines from the day folders.
 
@@ -69,9 +66,9 @@ Lucas Chess -> quit
 ## How it works
 
 1. `main()` reads one line at a time and looks at its first word.
-2. `uci` asks the engine's name. Remus answers `id name` and `uciok`.
-3. `isready` requests synchronization. Remus answers `readyok`. Like `uciok`, this
-   confirms a protocol response; it does not test move generation or search.
+2. `uci` requests the engine's name. Remus answers `id name` and `uciok`.
+3. `isready` checks that the engine is ready for the next command. Remus answers
+   `readyok`.
 4. `position startpos moves e2e4 e7e5 ...` names the game so far. Remus starts from
    `START_POSITION` and plays every move after the word `moves`. A game that starts
    from a set-up position, such as a PGN with a `[FEN]` tag, arrives instead as
@@ -80,15 +77,14 @@ Lucas Chess -> quit
    it with `parse_fen()`; Remus1 reads only the starting position.
 5. In Remus2, `go` starts the search. `read_time()` reads the clock (`wtime` or `btime`) and the
    increment (`winc` or `binc`) of the side to move. Remus plans to spend a thirtieth
-   of its clock plus half its increment, or uses `movetime` as its budget when Lucas sends one. That is a time allowance,
-   not a promise to spend exactly that long; it can finish early or slightly overrun
-   between clock checks.
+   of its clock plus half its increment, or uses `movetime` as its budget when Lucas
+   sends one. It can finish early or slightly overrun between clock checks.
 6. Remus2's `think()` in `search.py` searches one half-move deeper per iteration and prints an `info`
    line after each depth: the depth, the score in centipawns, and the positions
    visited. When it stops, Remus sends `bestmove` and the chosen move. Remus1 instead
    chooses a random legal move immediately; Remus3 and later can use a book move
-   without searching. The word `bestmove` names the response, not proof of an
-   objectively best move.
+   without searching. `bestmove` is only the protocol's name for the reply: Remus1's
+   random move carries it too.
 7. With no legal move (checkmate or stalemate), Remus sends `bestmove 0000`.
 8. `quit` ends the program.
 
@@ -142,12 +138,10 @@ beyond the nominal depth; alternating scores are not a required pattern.
 
 The `nodes` count is cumulative across iterations and counts search visits, not
 distinct positions. Here depth 5 reports 153,457 visits. The transcript contains no
-elapsed-time field, so it cannot establish how much time that depth took. Remus2
+elapsed-time field, so it does not show how much time that depth took. Remus2
 normally stops after a completed iteration once half its budget has elapsed, also
-stops on its mate-score condition, and checks the deadline during search. The
-example's final `g1f3` is an illustrative choice, not an assertion for students to
-match. An `info` or `bestmove` line reports work; it does not compare it with a
-reference or announce that a correctness test passed.
+stops on its mate-score condition, and checks the deadline during search. Your Remus2
+can choose a move other than `g1f3`.
 
 ## Puzzle questions
 
@@ -161,8 +155,7 @@ The remaining protocol examples cover experimental engines. Pondering, live `sto
 and `ponderhit` handling belong to Remus6 through Remus8; the workshop
 Python Remus1 to Remus4 engines do not implement that controller. Rust-only analysis
 commands such as `go depth`, `go perft`, and `eval` are not supported by the
-workshop Python adapters. These are reference examples, not additional
-student exercises.
+workshop Python adapters.
 
 ## Remus6 to Remus8: optional online endgame advice
 
@@ -175,10 +168,8 @@ option name LichessTablebase type check default true
 A GUI can disable network lookups with `setoption name LichessTablebase value false`
 and enable them with `setoption name LichessTablebase value true`. A successful
 lookup prints `info string Lichess tablebase`, followed by the legal `bestmove`.
-A failed or unavailable lookup falls back to native move selection; search can
-report `info depth` lines. Enabling the option does not guarantee a lookup or a
-successful response. The tablebase message reports accepted advice for that move,
-not a test of every network failure or endgame position.
+If a lookup fails or is unavailable, the engine falls back to native move selection,
+and its search can report `info depth` lines.
 
 The network adapter converts the current position to FEN text before sending it
 to Lichess. The
@@ -194,7 +185,7 @@ These analysis commands report results; they do not compare them with a referenc
 | `go perft N` | `perft <count>`, with no `bestmove` | Legal move sequence count at the requested depth; compare it manually with a published count |
 | `eval` | `eval <score>`, with no `bestmove` | Static evaluation of the supplied position, not a search or proof of the result |
 
-For example, `go perft 1` after `position startpos` should return `perft 20`. Even a
+For example, `go perft 1` after `position startpos` should return `perft 20`. A
 matching count checks only that position and depth. See
 [Remus6](../rust_engines/Remus6/remus6.md) for timing, caching, and draw limitations.
 
@@ -225,13 +216,12 @@ and a lightweight input reader.
 
 Read each block from top to bottom. `Lucas -> Remus:` labels input to the engine;
 `Remus -> Lucas:` labels output. These labels and bracketed notes explain the
-conversation and are not transmitted. The examples are teaching transcripts, not
-recordings of a tournament. Moves, scores, depths, and node counts illustrate the
-protocol; actual search results vary.
+conversation, and neither program sends them. The examples are teaching transcripts,
+so the moves, scores, depths, and node counts of a real search differ.
 
 The engine sends complete lines and flushes its output so Lucas can read each
-reply promptly. Each command travels through a pipe between the two processes,
-not through a network connection. Optional Lichess requests use a separate HTTP
+reply promptly. Each command travels through a pipe between the two processes.
+Optional Lichess requests use a separate HTTP
 connection and do not change the UCI conversation.
 
 ## UCI conversations as sequence diagrams
@@ -264,9 +254,9 @@ Cream boxes contain explanatory notes, not commands or replies.
 ### A complete game, from the first move to shutdown
 
 The complete legal game is **1. f3 e5 2. g4 Qh4#**, with Remus playing Black.
-Fool's Mate keeps every position command visible. This is a teaching example,
-not a claim that Remus chooses these moves or predicts g4 in an actual game.
-The clocks are illustrative, and optional diagnostic output is omitted.
+Fool's Mate is short enough to show every position command. The moves, the predicted
+g4, and the clocks are made up for teaching, and the diagram omits optional
+diagnostic output.
 
 The startup diagram precedes this one. The game uses Lucas's stop-and-go hit
 sequence, which produces two results for two separate searches. Only the final
@@ -280,14 +270,13 @@ Remus labels the restarted search `hit_kind=stop_go`; book waiting earns no cred
 
 Lucas applies the final move and determines that White is checkmated. Remus does
 not send `0-1` as a UCI command. No predicted reply follows `bestmove d8h4` because
-White has no legal reply. `bestmove 0000` would be appropriate only if an engine
-were asked to move from a position with no legal moves; it is not the winner's
-way to announce checkmate.
+White has no legal reply. An engine sends `bestmove 0000` only when it must move from
+a position with no legal moves.
 
 The shutdown shown here occurs when Lucas closes that engine session. A GUI may
 instead keep the process for another game and send `ucinewgame`, `isready`, and
-a new `position`. Checkmate alone does not instruct Remus to exit. Lucas owns the
-result display, saved game, clocks, and tournament bookkeeping in either case.
+a new `position`. Checkmate alone does not make Remus exit. In either case Lucas
+displays the result, saves the game, runs the clocks, and keeps the tournament score.
 
 ### Standard ponderhit versus a wrong prediction
 
@@ -302,7 +291,7 @@ the actual position. In the miss branch the game continues past the diagram.
 
 ## Discovering options, defaults, and allowed values
 
-Lucas asks an engine what it supports by sending `uci`. The engine replies with
+Lucas sends `uci` to learn what an engine supports. The engine replies with
 its name and one `option` line per setting, then finishes with `uciok`. Lucas uses
 these descriptions to build its engine-options dialog. Here is Remus8's
 advertised configuration:
@@ -333,9 +322,9 @@ compiled defaults remain four threads, 512 MiB, and pondering off. A fresh proce
 starts with those defaults; Lucas reapplies the saved settings for that entry.
 `ucinewgame` announces a different game; it does not restore default options.
 `setoption`, `position`, and `ucinewgame` normally have no individual acknowledgment.
-The following `readyok` confirms responsiveness, not that the requested memory was
-allocated or each option has the intended effect. For example, an unsupported
-option can be ignored. Check the relevant diagnostic fields for observed settings.
+The following `readyok` shows that the engine responds, even if it ignored an
+unsupported option or could not allocate the requested memory. Check the relevant
+diagnostic fields for the settings in effect.
 
 | Field | Meaning | Example |
 | --- | --- | --- |
@@ -349,7 +338,7 @@ option can be ignored. Check the relevant diagnostic fields for observed setting
 
 UCI also defines `string` settings for text and `button` settings for actions.
 A button uses `setoption name <name>` without `value`. Remus7 does not advertise
-these types. Use only the options an engine actually lists; for example,
+these types. Use only the options an engine lists; for example,
 Remus6 has no `Threads` or `Hash` setting, and Remus7 has no
 `PonderHitMinPercent` setting. See the individual
 [engine READMEs](remus_versions.md#engine-defaults-and-total-lines-of-code-tloc)
@@ -359,14 +348,12 @@ for their defaults and supported values.
 
 An `option` line describes a setting; it does not announce each later change.
 After `setoption name Threads value 8`, Remus still advertises `default 4` if
-asked for its UCI description. That is the default, not a claim that the current
-search uses four threads.
+Lucas sends `uci` again, although the next search uses eight threads.
 
 UCI defines no general `getoption` command or automatic acknowledgment for every
 `setoption`. `isready` and `readyok` synchronize the conversation, but `readyok`
 does not list accepted values. Check the outgoing `setoption` commands and the
-engine's runtime diagnostics to verify the settings actually used. An unsupported
-option can be ignored, so `readyok` alone does not prove it took effect.
+engine's runtime diagnostics to verify the settings in use.
 
 ### Why Ponder needs explicit enabling in Lucas
 
@@ -374,7 +361,7 @@ Pondering involves both programs. Remus supplies a predicted reply and accepts
 ponder searches; Lucas decides when to launch and end those searches while it
 runs the clocks.
 
-| Step | Sender and message | What the message establishes |
+| Step | Sender and message | What the message means |
 | --- | --- | --- |
 | Advertise | Remus: `option name Ponder type check default false` | Pondering is supported and starts disabled |
 | Enable | Lucas: `setoption name Ponder value true` | Enable pondering for this engine session |
@@ -391,10 +378,10 @@ override. Enable Ponder in both the external-engine entry and the tournament's
 own saved entry. Refresh an entry that retains an incorrect default.
 
 Ordinary settings such as Threads and Hash are applied inside the engine.
-Leaving their advertised defaults unchanged needs no command. Ponder additionally
-needs Lucas's controller to schedule `go ponder`. Seeing `Ponder=true` or a
-`bestmove ... ponder ...` prediction alone is not evidence of an active ponder
-search; look for an incoming `go ponder`.
+Leaving their advertised defaults unchanged needs no command. Ponder also needs
+Lucas's controller to schedule `go ponder`. To check that an engine is pondering, look
+for an incoming `go ponder`; `Ponder=true` or a `bestmove ... ponder ...` prediction
+can appear without one.
 
 ## A normal turn with a book move
 
@@ -407,9 +394,8 @@ Lucas -> Remus: go wtime 900000 btime 900000 winc 0 binc 0
 Remus -> Lucas: bestmove e7e5 ponder g1f3
 ```
 
-Both clocks are in milliseconds: `900000` is 15 minutes. These are remaining
-clock totals, not an instruction to think for 15 minutes. Remus computes its own
-move budget. `movetime 2000`, by contrast, supplies a two-second budget directly.
+Both clocks are in milliseconds: `900000` is 15 minutes left for the rest of the
+game. Remus computes its own move budget. `movetime 2000`, by contrast, supplies a two-second budget directly.
 
 Remus's book can answer without iterative-deepening `info depth` lines. The
 predicted move after `ponder` belongs to the opponent. Lucas plays only `e7e5` on
@@ -454,7 +440,7 @@ Lucas -> Remus: go ponder wtime 900000 btime 899000 winc 0 binc 0
 Remus -> Lucas: info depth 8 score cp -12 nodes 1000000 time 900 nps 1111111 pv b8c6 f1b5
 Lucas -> Remus: isready
 Remus -> Lucas: readyok
-[White actually plays g1f3.]
+[White plays g1f3.]
 Lucas -> Remus: ponderhit
 Remus -> Lucas: info depth 9 score cp -10 nodes 2200000 time 2000 nps 1100000 pv b8c6 f1b5 a7a6
 Remus -> Lucas: bestmove b8c6 ponder f1b5
@@ -463,11 +449,11 @@ Remus -> Lucas: bestmove b8c6 ponder f1b5
 This is the standard UCI hit sequence, supported by Remus. `ponderhit` has no
 clock arguments and does not start a new search or resend the position. Remus
 continues the search and starts charging its own move-time budget from the hit.
-`isready` merely checks responsiveness and does not stop pondering.
+`isready` only checks that the engine responds and does not stop pondering.
 
 Even if a ponder search finishes its planned depth or finds mate, Remus waits
 for `ponderhit` or `stop` before returning its result. A native hit can spend a
-bounded allowance on its own clock to check the choice. It need not move instantly.
+bounded allowance on its own clock to check the choice before it moves.
 
 ## When the prediction misses
 
@@ -478,7 +464,7 @@ instead plays Nc3. The old search concerns the wrong position:
 Lucas -> Remus: position fen rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1 moves e7e5 g1f3
 Lucas -> Remus: go ponder wtime 900000 btime 899000 winc 0 binc 0
 Remus -> Lucas: info depth 8 score cp -12 nodes 1000000 time 900 nps 1111111 pv b8c6 f1b5
-[White actually plays b1c3.]
+[White plays b1c3.]
 Lucas -> Remus: stop
 Remus -> Lucas: bestmove b8c6 ponder f1b5
 Lucas -> Remus: position fen rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1 moves e7e5 b1c3
@@ -505,7 +491,7 @@ from standard `ponderhit`:
 ```text
 Lucas -> Remus: position startpos moves e2e4 e7e5 g1f3
 Lucas -> Remus: go ponder wtime 900000 btime 899000 winc 0 binc 0
-[White actually plays g1f3.]
+[White plays g1f3.]
 Lucas -> Remus: stop
 Remus -> Lucas: bestmove b8c6 ponder f1b5
 Lucas -> Remus: position startpos moves e2e4 e7e5 g1f3
@@ -553,12 +539,10 @@ Remus -> Lucas: readyok
 All three Rust engines append `logs/search_<pid>_<session>.txt` and
 `logs/ponder_<pid>_<session>.txt` beside their executable when the corresponding
 options are enabled. Matching suffixes identify one process session; concurrent
-games use separate files. Both options default to false. Expect records when the
-corresponding activity occurs; the option exchange alone neither runs a chess test
-nor guarantees a completed-search report. A book move has no native-search summary.
-Read log fields as measurements, not automatic pass/fail results.
+games use separate files. Both options default to false. The engine writes a record
+when the corresponding activity occurs, and a book move has no native-search summary.
 A diagnostic line beginning `info string` is
-engine-specific explanatory text, not an extra UCI control command.
+engine-specific explanatory text.
 
 | Evidence | What it reports |
 | --- | --- |
@@ -573,8 +557,8 @@ engine-specific explanatory text, not an extra UCI control command.
 A stopped ponder report alone does not classify the prediction as a miss: its
 following search may report `hit_kind=stop_go`. Count the matched restart once,
 not both lines as hits. A book wait can receive a standard hit with zero native
-nodes. Neither a hit count nor ponder duration alone measures exact clock time
-saved; that requires a comparison search without ponder work. See
+nodes. To measure the clock time that pondering saves, compare with a search that did
+no ponder work. See
 [search logs and table experiments](search_logging.md) for aggregation
 and measurement limits.
 

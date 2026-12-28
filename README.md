@@ -38,18 +38,18 @@ empire together through widespread revolts. Remus echoes Rimush: a "son of Sargo
 heir to the small, readable chess programs whose insides lie open for learners,
 rebuilt in modern Python.
 
-## A strong chess engine in surprisingly little code
+## A strong chess engine in 654 lines of Python
 
 Build an opponent that can beat you. Remus starts with 189 lines of Python that
 play legal chess. At 323 lines it searches ahead; at 654 lines it combines the
-workshop's search and evaluation techniques with a recorded ELO estimate of 2195.
+workshop's search and evaluation techniques with a recorded Elo estimate of 2195.
 You can understand every part of an engine whose moves may be stronger than your own.
 
 **TLOC means Total Lines of Code**: runtime code excluding blank lines, comments,
 docstrings, and supplied verification programs.
-The supplied data files do not have to be typed and don't represent code.
+The count leaves out the supplied data files, which students do not type.
 
-| Engine | ELO | Rank | Language | TLOC | What to explore |
+| Engine | Elo | Rank | Language | TLOC | What to explore |
 | --- | ---: | --- | --- | ---: | --- |
 | [Remus1](Day%201%20-%20Remus1%20plays%20legal%20chess/Remus1/Remus1.md) | 300 | Below Class D | Python | 189 | Legal moves and a random choice: the starting point |
 | [Remus2](Day%202%20-%20Remus2%20searches%20ahead/Remus2/Remus2.md) | 1840 | Class A player | Python | 323 | Evaluation and alpha-beta search turn rules into decisions |
@@ -60,19 +60,17 @@ The supplied data files do not have to be typed and don't represent code.
 | [Remus7](rust_engines/Remus7/remus7.md) | 3026 | Super Grandmaster | Rust | 3,338 | Use Lazy SMP (symmetric multiprocessing): search threads share a table |
 | [Remus8](rust_engines/Remus8/remus8.md) | 3099 | Super Grandmaster | Rust | 3,949 | Use Young Brothers Wait Concept (YBWC): search the first move before splitting work |
 
-ELO values estimate playing strength from benchmarks; Remus1 is a rough estimate.
+Elo values estimate playing strength from benchmarks; Remus1 is a rough estimate.
 Rank compares those numbers with human rating bands. These labels are not FIDE
 titles or measured results against people.
 
-Python makes the ideas approachable. Rust shows how much execution speed can add:
-Remus5 retains Remus4's core algorithms and reaches a much higher benchmark rating
-on one search thread. Remus7 and Remus8 explore the next step, parallel search;
-their listed ratings use 16 threads and a 2 GiB table. The workshop defaults are
-four search threads and a 512 MiB table for each engine on the 8 GB, four-core
-laptops. The listed ratings do not measure this laptop configuration.
-Speed and parallelism are central to Remus's progression, but algorithms,
-evaluation, and hardware also matter. Parallelism is
-not a prerequisite for the single-threaded Remus5 result.
+Students can read the Python versions line by line. The Rust versions show how much
+execution speed can add: Remus5 retains Remus4's core algorithms and reaches a much
+higher benchmark rating on one search thread. Remus7 and Remus8 search in parallel;
+their listed ratings use 16 threads and a 2 GiB table. On the workshop's 8 GB,
+four-core laptops, each engine defaults to four search threads and a 512 MiB table,
+a configuration the listed ratings do not measure. The ratings also depend on
+algorithms, evaluation, and hardware.
 
 **[Explore the full Remus version guide](docs/remus_versions.md)** for the enhancement
 catalog, nodes-per-second comparisons, engine settings, and rating methods and
@@ -197,7 +195,7 @@ extensions, they remove Microsoft's Python Environments
 automatically. Remus uses the project's `.venv` with Python, Pylance,
 and Python Debugger.
 
-Expect `Remus installation complete`. If a step fails, fix the reported problem
+The installer ends with `Remus installation complete`. If a step fails, fix the reported problem
 and rerun the same installer. Lucas Chess uses the engines' own opening choices.
 Registration sets Remus7 and Remus8 to 512 MiB of Hash and 4 Threads, replacing
 saved values for those options. Existing tournament entries are separate.
@@ -241,8 +239,8 @@ corresponding version.
 | Lucas Chess with a completed Python engine | Board moves and clocks advance | The engine and launcher operate through the GUI for that game |
 | A Day 5 science program | Prints measurements and displays graphs; close each graph to continue | Exercises the completed functions; compare results with the period instructions, since printed expectations are not automatic pass/fail assertions |
 
-`PROBLEM:` or a traceback means a verifier has not passed. Fix the named problem
-and rerun it before playing that version. Short games illustrate behavior; they do
+If a verifier prints `PROBLEM:` or a traceback, fix the named problem and rerun the
+verifier before playing that version. Short games illustrate behavior; they do
 not establish a dependable Elo rating or prove correctness for all positions.
 
 To use your modified engines on another computer, copy the project with your

@@ -52,4 +52,4 @@ Below the imports, type the constants and the search's memory. `MATE_SCORE = 100
 
 ## Done when
 
-Press Run Python File in `search.py`. The file loads without an error and prints nothing. This checks syntax and imports, not whether the search functions work. The finished Remus2 is tested with `verify_remus2.py` in Period 3.
+Press Run Python File in `search.py`. The file loads without an error and prints nothing. This checks syntax and imports, not whether the search functions work. You test the finished Remus2 with `verify_remus2.py` in Period 3.

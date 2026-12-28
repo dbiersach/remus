@@ -12,7 +12,7 @@ The student pair finishes Remus4 in `Day 4 - Remus4 adds everything else/Remus4`
 
 Three terms join `pawn_terms()`, because each one depends on where the pawns stand. The pawn race uses the rule of the square: in a pawn endgame, a passed pawn whose enemy king is too far away to catch it will promote, so it earns a bonus of 500, equal to the material value of a rook. A rook on a file with no pawns of its own side is on a half-open file, worth 10, and on a file with no pawns at all it is on an open file, worth 20. King safety rewards a king on its home rank for each pawn in front of it and punishes each file next to it with no pawn of its own, scaled by the phase from Period 3 so it fades as the pieces come off.
 
-Lucas Chess runs the student pair's own engines from the day folders. Run the supplied verifier first. Record wins, draws, losses, or unfinished games; a short round illustrates play but does not establish a reliable Elo rating or a controlled speed comparison.
+Lucas Chess runs the student pair's own engines from the day folders. Run `verify_remus4.py` first. Record wins, draws, losses, or unfinished games. A short round shows how the engines play, but it does not give a reliable Elo rating or a controlled speed comparison.
 
 ## The period step by step
 
@@ -66,8 +66,8 @@ Type the code shown in the screenshots. The line numbers refer to your own file 
 
 Change the name line to `print("id name Remus4")` (line 37). Remus4 is complete, and every file in `Day 4 - Remus4 adds everything else/Remus4` now contains the completed code shown in the screenshots.
 
-The terminal prints actual results beside `(expected ...)` references. A `PROBLEM:` message or a traceback means the run has not passed; fix the reported problem and rerun. Continue only after the final success line named in the schedule. These checks cover the listed reference cases, not every position or code branch.
+The verifier prints each actual result beside its `(expected ...)` reference. If it prints a `PROBLEM:` message or a traceback, fix the reported problem and rerun. Continue only after it prints the final success line named in the schedule. These checks cover the listed reference cases, not every position or code branch.
 
 ## Done when
 
-The terminal reports `Remus4 passes every test` for the student pair's code. The student pair has observed its Remus4 against the student pair's Remus3 and Remus5 in Lucas Chess and recorded the game results. One team game against Remus4 follows if time remains.
+The terminal prints `Remus4 passes every test` for the student pair's code. The student pair has observed its Remus4 against the student pair's Remus3 and Remus5 in Lucas Chess and recorded the game results. One team game against Remus4 follows if time remains.

@@ -31,11 +31,11 @@ Remus8 replaces independent Lazy SMP root searches with YBWC sibling splitting.
 Persistent helpers share subtree work after the first child establishes a bound.
 Restricted descendant helping lets a waiting owner do useful work; separate result-wait
 and cancellation-wait measurements describe the remaining waits. It also exposes
-`PonderHitMinPercent` .
+`PonderHitMinPercent`.
 
 ## Source files and lines of code
 
-Comparison baseline: [Remus7](../Remus7/remus7.md) .
+Comparison baseline: [Remus7](../Remus7/remus7.md).
 
 Lines of code counts nonblank runtime source lines, excluding standalone comments and Rust
 documentation comments. Change is the net difference, not lines edited or typed. A zero
@@ -73,14 +73,13 @@ excluded.
 ## Running and configuring
 
 Select [`remus8.exe`](remus8.exe) as
-an external UCI engine. Its identity is `Remus8` . Set the GUI opening book to
-`<None>` , including in each tournament entry.
+an external UCI engine. Its identity is `Remus8`. Set the GUI opening book to
+`<None>`, including in each tournament entry.
 
-Launching the engine alone opens no chess board and normally waits silently for
-UCI input. A GUI sends the commands and displays the returned moves; adding the
-engine to its list confirms configuration, not chess correctness. In a game,
-expect moves on the board and clocks changing sides. A successful exchange exercises
-that position; it is not a comprehensive engine test.
+Launched on its own, the engine opens no chess board and normally waits silently for UCI
+input. A GUI sends the commands and displays the returned moves; an engine in the GUI's
+list is configured, but its chess is not yet tested. In a game, moves appear on the
+board and the clocks change sides. A successful exchange tests only that position.
 
 ### UCI options
 
@@ -96,9 +95,9 @@ that position; it is not a comprehensive engine test.
 
 ### Requirements and build
 
-The crate uses stable Rust, edition 2024, with `cargo fmt` and `cargo clippy` . Its
-external dependencies are limited to HTTPS/JSON at the tablebase boundary: `reqwest` ,
-`serde_json` , and `httpdate` . Native chess and scheduling use Rust's standard library.
+The crate uses stable Rust, edition 2024, with `cargo fmt` and `cargo clippy`. Its
+external dependencies are limited to HTTPS/JSON at the tablebase boundary: `reqwest`,
+`serde_json`, and `httpdate`. Native chess and scheduling use Rust's standard library.
 The locked dependency graph includes the transport's own dependencies.
 
 From the engine directory, a maintainer can build with:
@@ -107,36 +106,35 @@ From the engine directory, a maintainer can build with:
 cargo build --release --locked
 ```
 
-The output is `target\release\remus8.exe` . The release configuration uses
+The output is `target\release\remus8.exe`. The release configuration uses
 optimization level 3, fat link-time optimization, one code-generation unit, and the
 x86-64-v2 CPU baseline. The executable is portable across the project's Windows 11
 machines rather than optimized for one particular host CPU.
 
-Rebuild after editing `opening_book.txt` , because the book is embedded at compile time.
+Rebuild after editing `opening_book.txt`, because the book is embedded at compile time.
 The engine must remain usable without successful network requests.
 
-For maintainers, a successful build ends with Cargo's `Finished` message and
-produces the executable under `target/release/`. It does not replace the executable
-selected by Lucas Chess or run chess tests. `cargo fmt` rewrites source formatting;
-`cargo fmt --check` reports formatting differences without editing. `cargo clippy`
-reports compiler and lint diagnostics. Successful formatting or lint checks do not
-exercise move generation, evaluation, or search. These are maintenance commands,
-not student workshop steps.
+For maintainers, a successful build ends with Cargo's `Finished` message and produces
+the executable under `target/release/`. It does not replace the executable selected by
+Lucas Chess or run chess tests. `cargo fmt` rewrites source formatting; `cargo fmt
+--check` reports formatting differences without editing. `cargo clippy` reports compiler
+and lint diagnostics. Successful formatting or lint checks do not exercise move
+generation, evaluation, or search.
 
 ### Supported commands
 
-The engine supports `position startpos moves ...` , `position fen ...` , timed `go` ,
-`go depth N` , `go perft N` , `go infinite` , `go ponder` , `ponderhit` , `stop` , and
-`eval` . A fixed-depth search bypasses both opening-book and tablebase selection. Only
+The engine supports `position startpos moves ...`, `position fen ...`, timed `go`,
+`go depth N`, `go perft N`, `go infinite`, `go ponder`, `ponderhit`, `stop`, and
+`eval`. A fixed-depth search bypasses both opening-book and tablebase selection. Only
 UCI protocol output is written to stdout.
 
 Lucas Chess sends `position fen` for a game that starts from a set-up position. If
 the engine panics, a panic hook prints `info string error ...` and `bestmove 0000`
 before the process ends, so Lucas Chess is not left waiting for a move.
 
-For a single-worker native search, start a fresh engine process so cached results
-and search history from earlier requests do not affect the comparison. The following
-commands are a maintainer's protocol example, not a student workshop step:
+For a single-worker native search, start a fresh engine process so cached results and
+search history from earlier requests do not affect the comparison. The following
+commands are a maintainer's protocol example:
 
 ```text
 uci
@@ -146,23 +144,22 @@ position startpos
 go depth 7
 ```
 
-Expect identity and option lines ending in `uciok`, then `info depth` reports up
-to depth 7 and a final `bestmove` line. No exact move, score, or node count is asserted
-by this example; it exercises one native search, with no book or tablebase choice.
-To use it as a regression check, compare those results with a separately recorded
-baseline from the same executable and settings. Wait for `bestmove` before sending
-another search or `quit` . During an active search,
-`isready` receives `readyok` ; replacement commands cancel and drain the current search
-before the next one begins.
+Expect identity and option lines ending in `uciok`, then `info depth` reports up to
+depth 7 and a final `bestmove` line. This example runs one native search, with no book
+or tablebase choice, and asserts no exact move, score, or node count. To use it as a
+regression check, compare those results with a separately recorded baseline from the
+same executable and settings. Wait for `bestmove` before sending another search or
+`quit`. During an active search, `isready` receives `readyok`; replacement commands
+cancel and drain the current search before the next one begins.
 
-For maintainer analysis, `uci` returns identity/options and ends with `uciok`;
-`isready` returns `readyok`. Neither command searches a position. `position` normally
-has no reply. `go depth N` reports completed search iterations and ends with
-`bestmove`; compare its move, score, and nodes with a reference if testing a change.
-`go perft N` prints `perft <count>` and `eval` prints `eval <score>`; neither returns
-`bestmove`, and neither automatically checks its number against an expected value.
-For example, `go perft 1` after `position startpos` should report `perft 20`, checking
-only the starting position's one-ply move count. `quit` ends the engine process.
+For maintainer analysis, `uci` returns identity/options and ends with `uciok`; `isready`
+returns `readyok`. Neither command searches a position. `position` normally has no
+reply. `go depth N` reports completed search iterations and ends with `bestmove`;
+compare its move, score, and nodes with a reference if testing a change. `go perft N`
+prints `perft <count>` and `eval` prints `eval <score>`; neither returns `bestmove`, and
+neither automatically checks its number against an expected value. For example, `go
+perft 1` after `position startpos` should report `perft 20`, which checks only the
+starting position's one-ply move count. `quit` ends the engine process.
 
 ## Architecture and call diagrams
 
@@ -181,16 +178,19 @@ the module even when colors are difficult to distinguish.
 
 ### Search and control views
 
-The search view summarizes selected calls and scheduling responsibilities. The
-arrows can collapse intermediate helpers; they are conceptual flow, not execution
-frequency or a complete compiler-derived call graph. Named functions are checked
-against source definitions. The manifest records source hashes to detect drift.
+The search view summarizes selected calls and scheduling responsibilities. The arrows
+can collapse intermediate helpers; they are conceptual flow, not execution frequency or
+a complete compiler-derived call graph. The designer's documentation check compares the
+named functions with the source definitions and the source files with the hashes in the
+manifest.
 
 ![Remus8 search structure](../../utils/mermaid/Remus8/search.svg)
 
 ![Remus8 ponder control flow](../../utils/mermaid/Remus8/ponder.svg)
 
-The ponder view shows both UCI hit forms and book waiting. Exact reserve percentages and caps are defined in [Time management and pondering](#time-management-and-pondering).
+The ponder view shows both UCI hit forms and book waiting. [Time management and
+pondering](#time-management-and-pondering) defines the exact reserve percentages and
+caps.
 
 | View | Boxes | Arrows | Editable source |
 | --- | ---: | ---: | --- |
@@ -203,7 +203,7 @@ Open SVGs in a browser to zoom without losing text clarity. Matching `.mmd` file
 ## Search and evaluation
 
 The native tactical and positional features follow
-[Remus6 search and evaluation](../Remus6/remus6.md#search-and-evaluation) :
+[Remus6 search and evaluation](../Remus6/remus6.md#search-and-evaluation):
 check-aware quiescence, terminal checks, en passant accounting, quiet history, backward
 pawns, central holes, knight outposts, and king cover.
 
@@ -249,12 +249,12 @@ legality while constructing the displayed principal variation.
 Workers keep private killer moves, quiet history, and repetition paths. A shared
 transposition table defaults to 512 MiB and stores four 16-byte entries in each 64-byte
 bucket. The table uses atomic words and a key/data consistency check, with depth/age
-replacement. Like other hash tables, it relies on finite position keys; a cache entry is
-not a proof against a hash collision. Allocation failure disables caching. `Hash`
-selects 512, 1024, or 2048 MiB for the entire shared table. Resizing drains search work,
-shuts down helpers, releases the old table, and recreates the pool with the new
-allocation. A same-size request preserves cached results. Worker stacks, heuristic
-tables, and split metadata use additional memory.
+replacement. Like other hash tables, it relies on finite position keys, so a key match
+does not rule out a hash collision. Allocation failure disables caching. `Hash` selects
+512, 1024, or 2048 MiB for the entire shared table. Resizing drains search work, shuts
+down helpers, releases the old table, and recreates the pool with the new allocation. A
+same-size request preserves cached results. Worker stacks, heuristic tables, and split
+metadata use additional memory.
 
 The workshop's 8 GB, four-core laptops use the defaults: Hash 512 and Threads 4.
 Student setup's registration script sets these two values in Lucas Chess
@@ -271,19 +271,18 @@ once per search generation. Plain probes and PV reconstruction do not refresh ag
 Collision replacement combines stored depth and search age.
 
 A full bucket minimizes depth minus eight times age in search generations, modulo 64.
-Search age is not the number of played moves or a recurrence count. Useful
-depth-qualified cutoffs refresh age; ordinary probes do not. Table entries persist
-across moves. Changing Hash to a different size creates an empty table; starting a new
-process also starts empty.
+Search age is not the number of played moves or a recurrence count. Table entries
+persist across moves. Changing Hash to a different size creates an empty table; starting
+a new process also starts empty.
 
 ## Opening book and tablebases
 
 ### Opening book
 
 The supplied `opening_book.txt` contains 43 openings and 13 trap defenses in UCI move
-notation, with 17 openings restricted to White. Every selected move is checked with the
-native generator and king-safety test. Without a legal continuation, the engine uses
-native move selection. Set Lucas Chess's external book to `<None>` , including in
+notation, with 17 openings restricted to White. The engine checks every selected move
+with its native generator and king-safety test. Without a legal continuation, the engine
+uses native move selection. Set Lucas Chess's external book to `<None>`, including in
 tournament entries, so a GUI book cannot override the engine's book.
 
 Rust embeds the text at build time. Editing the external file does not change a running
@@ -294,31 +293,30 @@ the book automatically. Fixed-depth analysis bypasses it.
 
 `LichessTablebase` defaults to true. Set `setoption name LichessTablebase value false`
 to disable network advice. An accepted response emits `info string Lichess tablebase`
-before `bestmove` ; fallback emits ordinary native search information.
+before `bestmove`; fallback emits ordinary native search information.
 
 With White's king on g7 and pawn on h7, and Black's king on e8, White can promote with
-`h7h8q` . The adapter serializes that position as `4k3/6KP/8/8/8/8/8/8 w - - 0 1` and
-requests `https://tablebase.lichess.org/standard?fen=<URL-encoded FEN>` .
+`h7h8q`. The adapter serializes that position as `4k3/6KP/8/8/8/8/8/8 w - - 0 1` and
+requests `https://tablebase.lichess.org/standard?fen=<URL-encoded FEN>`.
 
 Lichess lists legal moves best first. The position's category describes the player to
 move, while each move's category describes the opponent after that move. A winning root
-therefore needs a move labeled `loss` . The engine uses this server order and checks the
-first entry; it does not sort signed DTZ values or select the first entry labeled `win`
-. DTZ concerns the next pawn move or capture that resets the fifty-move counter, not
+therefore needs a move labeled `loss`. The engine uses this server order and checks the
+first entry; it does not sort signed DTZ values or select the first entry labeled `win`.
+DTZ concerns the next pawn move or capture that resets the fifty-move counter, not
 necessarily the fastest mate.
 
-The adapter accepts `win` , `loss` , `draw` , `cursed-win` , and `blessed-loss` when the
+The adapter accepts `win`, `loss`, `draw`, `cursed-win`, and `blessed-loss` when the
 root and child results agree. Cursed wins and blessed losses count as draws under the
-fifty-move rule. `unknown` , `maybe-win` , `maybe-loss` , `syzygy-win` , and
-`syzygy-loss` select native search because this adapter requires a definite result with
-the current counter. An illegal, empty, malformed, or inconsistent first entry also
-selects search. It does not skip a bad first entry and claim a lower-ranked entry is
-optimal.
+fifty-move rule. `unknown`, `maybe-win`, `maybe-loss`, `syzygy-win`, and `syzygy-loss`
+select native search because this adapter requires a definite result with the current
+counter. An illegal, empty, malformed, or inconsistent first entry also selects search.
+The adapter does not skip a bad first entry and treat a lower-ranked entry as optimal.
 
 The native search never probes Lichess. The engine makes one root request per uncached
 eligible position, subject to its timing and cooldown limits. It can therefore consult
-the service on successive turns, not just once when seven pieces remain. No tablebase
-score is inserted into the native transposition table.
+the service on successive turns, not just once when seven pieces remain. The engine
+inserts no tablebase score into the native transposition table.
 
 ### FEN and draw history
 
@@ -332,33 +330,33 @@ Positions with castling rights, more than seven pieces, or a halfmove counter of
 greater use native search. FEN does not carry repetition history. The adapter skips a
 lookup if a position repeats within the reversible history, and rejects a candidate that
 revisits a recorded position without resetting the halfmove counter. These conservative
-guards leave repetition-sensitive decisions to the existing search; a remote result
-alone cannot establish the full game's draw status.
+guards leave repetition-sensitive decisions to the native search; a remote result alone
+cannot establish the full game's draw status.
 
 ### Network behavior and timing
 
-- A lookup waits at most one second and at most one quarter of the move's hard
-  time allowance. If that allowance would give the request less than 20 ms, the
-  engine searches immediately. Elapsed lookup time is subtracted from both native
-  search budgets.
-- Each engine process permits one outstanding request. A slow worker cannot block
-  the UCI thread beyond the lookup budget or cause another concurrent request in
-  that process. Late responses are associated with their original FEN.
-- A process caches up to 256 JSON responses by complete API FEN, including the
-  halfmove counter. It clears the cache when admitting another entry at capacity.
-  Cached moves are validated against the current position and history on each use.
-- Successful JSON responses impose a one-second request cooldown. Transport and
-  parsing failures impose five seconds. HTTP 429 imposes at least 60 seconds and
-  honors a longer `Retry-After` value in seconds or HTTP-date form. Cooldowns never
-  make the engine sleep instead of searching.
-- Responses larger than 65,536 bytes are rejected. HTTPS certificate validation
-  stays enabled. An unavailable service, DNS or TLS failure, timeout, invalid
-  JSON, HTTP error, or unsupported position falls back to native search.
+- A lookup waits at most one second and at most one quarter of the move's hard time
+  allowance. If that allowance would give the request less than 20 ms, the engine
+  searches immediately. The engine subtracts elapsed lookup time from both native search
+  budgets.
+- Each engine process permits one outstanding request. A slow worker cannot block the
+  UCI thread beyond the lookup budget or cause another concurrent request in that
+  process. The adapter files a late response under its original FEN.
+- A process caches up to 256 JSON responses by complete API FEN, including the halfmove
+  counter. It clears the cache when admitting another entry at capacity. The adapter
+  validates a cached move against the current position and history on each use.
+- Successful JSON responses impose a one-second request cooldown. Transport and parsing
+  failures impose five seconds. HTTP 429 imposes at least 60 seconds and honors a longer
+  `Retry-After` value in seconds or HTTP-date form. The engine keeps searching during a
+  cooldown.
+- The adapter rejects responses larger than 65,536 bytes. HTTPS certificate validation
+  stays enabled. An unavailable service, DNS or TLS failure, timeout, invalid JSON, HTTP
+  error, or unsupported position falls back to native search.
 
 The wait limit applies to the tablebase adapter. Native search retains the engine's
 periodic clock checks and first-legal-move behavior. The cache and cooldown are local to
 one engine process; separate GUI engine instances do not share them. Service
-availability and lookup latency can affect how often advice is used.
+availability and lookup latency can affect how often the engine uses the advice.
 
 ## Time management and pondering
 
@@ -378,22 +376,22 @@ overshoots.
 Enable **Ponder** in the UCI options for the Remus8 external-engine entry.
 Tournament entries keep their own engine settings: enable **Ponder** in that
 tournament's Remus8 entry too, or import the configured entry again. Keep Lucas
-Chess's external opening book at `<None>` . Restart an engine process to load its code
+Chess's external opening book at `<None>`. Restart an engine process to load its code
 and options.
 
-For example, after Remus8 chooses `e2e4` , it can report
-`bestmove e2e4 ponder e7e5` . The GUI sends the position including both moves, followed
-by `go ponder` . Remus8 then searches the position before `e7e5` , with the opponent
-to move, so its shared table holds a search of every reply the opponent can choose,
-not only the predicted one. A missed prediction then starts its search from a table
-that already covers the reply actually played.
+For example, after Remus8 chooses `e2e4`, it can report `bestmove e2e4 ponder e7e5`. The
+GUI sends the position including both moves, followed by `go ponder`. Remus8 then
+searches the position before `e7e5`, with the opponent to move, so its shared table
+holds a search of every reply the opponent can choose, not only the predicted one. A
+missed prediction then starts its search from a table that already covers the reply the
+opponent played.
 
 A standard `ponderhit` ends that search, starts the hard move clock, and searches the
 position after `e7e5` from the prepared table. That search first recovers one depth
 less than the ponder search completed, because the position before the reply was
 searched one ply deeper than its children, and completed ponder time counts toward
 the soft target. Lucas Chess
-R6 also uses `stop` , the actual `position` , and a fresh `go` when the prediction
+R6 also uses `stop`, the actual `position`, and a fresh `go` when the prediction
 matches. Remus8 recognizes an explicit stop-and-go handoff when the complete
 position-command tokens match and the new timed search begins within two seconds of
 the stopped ponder result. The comparison includes the supplied move history and all
@@ -433,25 +431,25 @@ prediction, but a miss receives no ponder time credit.
 ### Predictions, book priority, and finished searches
 
 The standard `Ponder` check option defaults to false. Enable it with
-`setoption name Ponder value true` . The predicted reply comes from a legal cached move,
+`setoption name Ponder value true`. The predicted reply comes from a legal cached move,
 an opening-book continuation, or a legal fallback. A prediction alone never starts a
 search. `go ponder` and a credited stop-and-go restart bypass online tablebases.
-An ordinary uncredited timed turn can perform a bounded root lookup. A legal book continuation takes priority on a timed turn,
-including a Lucas hit. During `go ponder` , Remus8 holds a known book move until
-`ponderhit` or `stop` , without searching. Book waiting earns no native ponder credit.
-Outside the book, waiting time goes to native analysis. `isready` , `stop` , and `quit`
+An ordinary uncredited timed turn can perform a bounded root lookup before it tries the
+book. A legal book continuation takes priority over native search, including on a Lucas hit. During `go ponder`, Remus8 holds a known book move until
+`ponderhit` or `stop`, without searching. Book waiting earns no native ponder credit.
+Outside the book, waiting time goes to native analysis. `isready`, `stop`, and `quit`
 remain responsive during search. A finished ponder search, including mate or stalemate,
-waits for `ponderhit` or `stop` before returning `bestmove` .
+waits for `ponderhit` or `stop` before returning `bestmove`.
 
 Lucas Chess R6 supplies the required pondering controller. Lucas Chess R2 does not
 support this feature. For native-search comparisons, leave `Ponder` disabled; with
 pondering enabled, both engines can use CPU at the same time. The search uses the
 engine's transposition table and the configured search threads.
 
-The advertised Ponder default is false. Lucas Chess R6 needs an explicit `Ponder=true` override
-in the external-engine and tournament entries to activate its controller. Refresh
-entries that cached a different default, then enable Ponder. A predicted reply alone
-does not establish pondering; incoming `go ponder` commands do.
+Lucas Chess R6 needs an explicit `Ponder=true` override in the external-engine and
+tournament entries to activate its controller. Refresh entries that cached a default
+other than false, then enable Ponder. A predicted reply alone does not show that the
+engine is pondering; look for incoming `go ponder` commands.
 
 ### Configurable hit reserve
 
@@ -476,10 +474,11 @@ concurrent games and reused process IDs keep separate records. One process can
 play several games in the same session; use `ucinewgame`, position commands, and
 search IDs to separate them.
 
-Files are created only when the corresponding option is enabled. Disabling an option stops further writes without erasing its
-file; re-enabling it resumes the same file. Logs are not automatically rotated or
-deleted. Archive completed sessions when their processes have exited. Existing
-`search_log.txt` and `ponder_log.txt` files are retained but receive no new records.
+The engine creates a file only when the corresponding option is enabled. Disabling an
+option stops further writes without erasing its file; re-enabling it resumes the same
+file. The engine does not rotate or delete logs automatically. Archive completed
+sessions when their processes have exited. The engine leaves any existing
+`search_log.txt` and `ponder_log.txt` files in place and writes no records to them.
 
 Both diagnostic options default to false and can be enabled independently for analysis.
 `SearchDiagnostics` appends to `logs/search_<pid>_<session>.txt` and adds a UCI summary after a native
@@ -493,14 +492,14 @@ archive them with that engine process stopped. An unavailable log file does not 
 The search log contains incoming UCI commands, root identity and move budgets, each
 completed iteration's depth, score, cumulative nodes and principal variation, the final
 worker/split/task/cutoff/node totals, native search duration and node rate, ponder-hit
-events, and the returned move with its source (`native`, `book` , or `tablebase` ). Book
+events, and the returned move with its source (`native`, `book`, or `tablebase`). Book
 and tablebase choices have no native-search summary. Scores use the root side's
 perspective and the engine's existing `score cp` representation, including mate-range
 values.
 
 Each line includes the process ID, milliseconds since process startup, and a Unix
 timestamp in milliseconds. Search reports also include a per-process search ID,
-`wall_ms` since this `go` began, `own_ms` on the engine's clock, and `completed_depth` .
+`wall_ms` since this `go` began, `own_ms` on the engine's clock, and `completed_depth`.
 Wall time includes ponder waiting and any root-advice delay; `native_ms` and `nps` cover
 only the native search call. Final node counts include unfinished-iteration work, while
 the returned move comes from completed work when available. A stop before the first
@@ -511,9 +510,9 @@ for every compared engine. Search counters remain active even when their summary
 file output are disabled. Iteration logging adds file I/O at depth boundaries; its cost
 depends on storage and security software.
 
-The file summary includes `hash_mib` , `tt_probes` , `tt_hits` , `tt_cutoffs` ,
-`tt_stores` , and `tt_replacements` . Workers collect counters locally; helpers publish
-totals when their jobs finish. The search log includes `hash_fill_pct` , sampled across
+The file summary includes `hash_mib`, `tt_probes`, `tt_hits`, `tt_cutoffs`,
+`tt_stores`, and `tt_replacements`. Workers collect counters locally; helpers publish
+totals when their jobs finish. The search log includes `hash_fill_pct`, sampled across
 the shared table after each native search. See
 [search logs and table experiments](../../docs/search_logging.md) for definitions, percentages,
 and concurrent replacement-count limitations.
@@ -533,35 +532,33 @@ controlled playing results.
 
 ## Verification and limitations
 
-The designer's tablebase checks cover twelve endgames: three variations at each
-of 3, 4, 5, and 6 pieces, including both sides to move, promotion, en passant, and
-nonzero halfmove clocks. Local HTTP fixtures check accepted advice, rejected
-illegal moves, outcome perspective, and fallback; their synthetic outcomes do not
-prove optimal play. Each Rust adapter is compiled from its own version's source.
-Optional live HTTPS checks require accepted legal advice and a legal UCI
-`bestmove` reported as a tablebase choice. A legal native-search fallback does not
-pass this live check. The Rust checks run the installed executables; the Python
-check seeds the endgame position externally because its UCI input has no FEN
-command. Unavailable service is reported as a failed or unavailable live check,
-not a pass. These are separate from the student `verify_remus.py` checks for
-Remus1 to Remus4.
+The designer's tablebase checks cover twelve endgames: three variations at each of 3, 4,
+5, and 6 pieces, including both sides to move, promotion, en passant, and nonzero
+halfmove clocks. Local HTTP fixtures check accepted advice, rejected illegal moves,
+outcome perspective, and fallback; their synthetic outcomes do not prove optimal play.
+Each Rust adapter is compiled from its own version's source. Optional live HTTPS checks
+require accepted legal advice and a legal UCI `bestmove` reported as a tablebase choice.
+A legal native-search fallback does not pass this live check. The Rust checks run the
+installed executables; the Python check seeds the endgame position externally because
+its UCI input has no FEN command. The check reports an unavailable service as failed or
+unavailable, not as a pass. These are separate from the student `verify_remusN.py` checks
+for Remus1 to Remus4.
 
 Perft checks compare legal move sequence counts with published values for specific
 positions and depths. Fixed-depth search and tactical checks exercise their supplied
-positions; a UCI exchange checks only the commands and responses it includes. None
-runs automatically when the engine starts. Matching these reference cases provides
-evidence about those cases, not every position or code branch. Perft does not measure
-playing strength; node counts and search depth alone do not establish an Elo gain.
+positions; a UCI exchange checks only the commands and responses it includes. None of
+these checks runs automatically when the engine starts. Passing them covers those cases,
+not every position or code branch. Perft does not measure playing strength; node counts
+and search depth alone do not establish an Elo gain.
 
 Verify tablebase fallback, repetition-sensitive positions, standard and Lucas ponder
-hits, cancellation, and post-hit deadlines separately from native chess checks. Network
-advice is optional and is not inserted into the native transposition table.
+hits, cancellation, and post-hit deadlines separately from native chess checks.
 
-With one search thread and controlled initial state, fixed-depth searches provide a repeatable
-baseline. Multiple workers can visit different nodes, break ties differently, and obtain
-different selective-search scores across runs. More workers do not guarantee stronger
-play or proportional speedup. Account for all simultaneously searching and pondering
-engines when choosing Threads.
+With one search thread and controlled initial state, fixed-depth searches provide a
+repeatable baseline. Multiple workers can visit different nodes, break ties differently,
+and obtain different selective-search scores across runs. More workers do not guarantee
+stronger play or proportional speedup. When you choose Threads, count every engine that
+will be searching or pondering at the same time.
 
 ## Further reading
 

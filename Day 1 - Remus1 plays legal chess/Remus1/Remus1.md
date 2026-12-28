@@ -4,16 +4,17 @@
 
 Remus1 is the engine the student pairs finish at the end of Day 1. It generates legal
 moves but looks no moves ahead: `think()` lists the legal moves and plays one at random.
-The first game in Lucas Chess illustrates random legal play by the engine you wrote.
+In your first game in Lucas Chess, the engine you wrote plays random legal moves.
 Use `verify_remus1.py` to check reference cases for move generation and UCI replies;
-a single game does not establish that every movement rule works. Remus1 uses UCI (Universal Chess Interface)
+a single game does not show that every movement rule works. Remus1 uses UCI (Universal Chess Interface)
 to communicate with Lucas Chess through
 `remus1.bat` and uses only the standard library.
 
-[Remus2](../../Day%202%20-%20Remus2%20searches%20ahead/Remus2/Remus2.md) holds the same `board.py`, `make_move.py`, `attacks.py`,
-and `move_generation.py`, and the same `uci.py`, except that its `id name` line says
-Remus2. Remus2 also adds `evaluation.py` and replaces the 12 lines of this `search.py`
-with alpha-beta search.
+[Remus2](../../Day%202%20-%20Remus2%20searches%20ahead/Remus2/Remus2.md) holds the same `make_move.py`, `attacks.py`,
+and `move_generation.py`. It adds `parse_fen()` to `board.py`, and its `uci.py` reads
+`position fen`, answers a pending `go` after an error, and gives the name Remus2.
+Remus2 also adds `evaluation.py` and replaces the 12 lines of this `search.py` with
+alpha-beta search.
 
 ## Enhancements over the previous version
 
@@ -22,7 +23,7 @@ and UCI communication, without lookahead or evaluation.
 
 ## Source files and lines of code
 
-Remus1 has no previous edition.
+Remus1 has no previous version.
 
 Lines of code count nonblank runtime source lines, excluding standalone comments and docstrings. `verify_remus1.py` is supplied, never typed, and excluded from these counts and tables.
 Change is the net difference, not lines edited or typed. A zero means that file is
@@ -48,7 +49,7 @@ absent from that version. Supporting files and external checks are excluded.
 
 Type the engine modules from the period screenshots into this day's `Remus1` folder. The supplied `remus1.bat` launcher runs `uv run uci.py` using the workspace environment; Lucas Chess starts it with the engine folder as its working directory. The UCI identity is `Remus1`.
 
-Run `verify_remus1.py` beside this guide in VS Code at the scheduled checkpoint. After it passes, select Remus1 in Lucas Chess to play the code you wrote. Remus1 appears in the Lucas Chess engine list before you type any code, so only the verifier can tell you whether your code works.
+Run `verify_remus1.py` beside this guide in VS Code at the scheduled checkpoint. After it passes, select Remus1 in Lucas Chess to play the code you wrote. Remus1 appears in the Lucas Chess engine list before you type any code, so run the verifier to find out whether your code works.
 
 Opening `uci.py` with Run Python File starts a silent UCI command loop, not a board window. Close that run's terminal when finished. A helper module normally exits without output; that checks syntax and imports, not whether its functions work. The supplied verifier performs the reference checks, and Lucas Chess displays moves and clocks during a game.
 
@@ -114,7 +115,7 @@ and [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli) for local rendering
 
 ## Search and evaluation
 
-`think()` makes each move that `generate_moves()` lists, keeps it only if the mover's
+`think()` makes each move that `generate_moves()` lists, keeps it only if your
 own king is not in check afterward, and returns one of the kept moves with
 `random.choice()`. With no legal move, checkmate or stalemate, it returns `None`, and
 `uci.py` sends `bestmove 0000`. The supplied verifier checks reference move-generation counts and legal UCI replies.
@@ -134,7 +135,7 @@ or support pondering.
 
 ## Diagnostics and performance
 
-Only the normal UCI result is reported; there is no persistent diagnostic log.
+The engine reports only the normal UCI result and keeps no persistent diagnostic log.
 
 ## Verification and limitations
 
@@ -146,14 +147,14 @@ name, `uciok`, `readyok`, and a final `bestmove` line. It checks that move again
 independent reference sets for nine legal histories: `1. e4`, castling available
 and played, en passant available and played, promotion available, underpromotion
 played, checkmate, and stalemate. Terminal positions require `0000`; other positions
-reject it. Any legal reply is accepted, without requiring the engine to prefer a
-special move. This does not cover every position, protocol exchange, or book choice.
+reject it. The verifier accepts any legal reply; the engine does not have to
+prefer a special move.
 
 Expect `Verifying` followed by actual and expected results. Success ends with
 `Remus1 passes every test` and elapsed time. A mismatch prints `PROBLEM:`;
 import or execution errors can show a traceback. Fix the reported problem and
-rerun. Passing covers these reference cases, not every position or code branch,
-and does not measure playing strength. Games in Lucas Chess run the student pair's code, but a game does not replace the reference checks.
+rerun. Passing covers these reference cases, not every position, protocol exchange,
+book choice, or code branch, and does not measure playing strength. Games in Lucas Chess run the student pair's code, but a game does not replace the reference checks.
 
 Remus1 has no evaluation or fixed-depth search, so the verifier does not test
 those. The engine has no repetition-history or fifty-move search logic.
@@ -312,9 +313,9 @@ claiming exhaustive correctness.
 | UCI verification | The checker requires identity, readiness, process success, and legal replies in nine reference cases | Passing does not establish correctness for every position |
 | Shared verifier | Later-version fixtures and branches coexist with Remus1 checks | Their constants are initialized, but Remus1 skips evaluation and scored-search verification |
 
-The following table describes the inputs the source accepts and its limitations. A movement generator
-can produce only legal moves under its valid-position assumptions while its UCI
-reference check independently tests returned-move legality in its nine supplied cases.
+The table above describes the inputs the source accepts and its limitations. Given a
+valid position, the engine selects only legal moves. The UCI reference check tests the
+returned moves independently in its nine supplied cases.
 
 ## Worked traces across file boundaries
 
@@ -322,7 +323,7 @@ reference check independently tests returned-move legality in its nine supplied 
 
 1. `parse_square("e2")` gives 52 and `parse_square("e4")` gives 36.
 2. The input adapter constructs `(52, 36, 0)` and supplies the current position.
-3. make_move() copies the board, identifies the White pawn as code 9, and sees a
+3. make_move() copies the board, identifies the White pawn as code 9, and finds a
    distance of 16 indices.
 4. It sets the en passant target to `(52 + 36) // 2 = 44`, or e3, writes 9 to e4,
    and clears e2. Neither origin nor destination removes a castling right.
@@ -351,7 +352,7 @@ For a legal White kingside castle, bit 1 is present, f1 and g1 are empty, e1 is 
 attacked, and f1 is not attacked. castling_moves() appends `(60, 62, 0)`.
 make_move() copies the board, moves the h1 rook to f1, moves the king to g1, and
 clears White's castling rights. The final filter tests the White king on g1. This
-last test is separate from the origin/transit checks and sees the complete child
+last test is separate from the origin/transit checks and uses the complete child
 position after both pieces move.
 
 ### Promotion: e7-e8

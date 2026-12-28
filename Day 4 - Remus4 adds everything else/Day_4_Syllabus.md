@@ -24,7 +24,7 @@ experience, and know how to play chess. See the
 | --- | --- |
 | 8:30 to 8:35 | In File Explorer, copy only the engine `.py` modules from `Day 3 - Remus3 adds the biggest gains/Remus3` into `Day 4 - Remus4 adds everything else/Remus4`, excluding the verifier. Keep the destination guide, verifier, launcher, and supplied data. |
 | 8:35 to 8:45 | Reminder of threefold repetition and the fifty-move rule. Late move reductions, principal variation search, and futility pruning: three ways to spend less time on moves that are probably bad. |
-| 8:45 to 9:55 | The halfmove clock in `board.py` and `make_move.py`, the game history in `uci.py`, then `is_draw()`, the history list, futility pruning, late move reductions, and PVS in `search.py` (about 36 code lines). Press Run Python File in `Day 4 - Remus4 adds everything else/Remus4/verify_remus4.py` until the terminal prints `Remus4 after Period 1 passes every test`. |
+| 8:45 to 9:55 | Add the halfmove clock to `board.py` and `make_move.py` and the game history to `uci.py`, then add `is_draw()`, the history list, futility pruning, late move reductions, and PVS in `search.py` (about 34 code lines). Press Run Python File in `Day 4 - Remus4 adds everything else/Remus4/verify_remus4.py` until the terminal prints `Remus4 after Period 1 passes every test`. |
 | 9:55 to 10:00 | Swap driver and navigator. |
 
 [`Day_4_Period_1_Syllabus.md`](Day_4_Period_1_Syllabus.md) gives the goal, typing instructions, file and line references, and completion checks for this period.

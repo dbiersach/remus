@@ -4,23 +4,23 @@
 
 ## Goal
 
-The student pair can make a move on a copy of the board and ask whether a square is attacked.
+The student pair can make a move on a copy of the board and check whether a square is attacked.
 
 ## The big picture
 
 The student pair keeps building Remus1 from nothing in `Day 1 - Remus1 plays legal chess/Remus1`, so both files of this period are new files there. They give the engine its two basic actions.
 
-`make_move.py` plays one move. It never changes the board it is given: it copies the board, moves the piece on the copy, and returns a new position. This is copy-make, and it means the engine never has to take a move back. The file also handles the three moves that change more than two squares or more than the piece: castling moves a rook too, en passant removes a pawn from a square the capturing pawn never touches, and promotion turns a pawn into another piece.
+`make_move.py` plays one move. It never changes the board it is given: it copies the board, moves the piece on the copy, and returns a new position. This method is called copy-make, and with it the engine never has to take a move back. The file also handles the three moves that change more than two squares or more than the piece: castling moves a rook too, en passant removes a pawn from a square the capturing pawn never touches, and promotion turns a pawn into another piece.
 
-`attacks.py` checks for attacks by looking outward from the target square. For example, an enemy knight on f3 attacks e1 because the squares are one knight jump apart. The function checks each kind of piece in turn. `in_check()` uses the same test on the king's square; the search rejects a move if the moving king remains attacked.
+`attacks.py` checks for attacks by looking outward from the target square. For example, an enemy knight on f3 attacks e1 because the squares are one knight jump apart. The function checks each kind of piece in turn. `in_check()` uses the same test on the king's square; the search rejects a move that leaves your own king attacked.
 
 ## The period step by step
 
 | Time | Activity |
 | --- | --- |
-| 10:30 to 10:45 | The position tuple and copy-make: `make_move()` copies the board and returns a new position, so no move is ever taken back. Reminder of castling rights, en passant, and promotion. |
-| 10:45 to 11:15 | Type `make_move.py` (23 code lines). Press Run Python File to check for syntax and import errors. No output is expected; this does not test the functions' behavior. |
-| 11:15 to 12:00 | Type `attacks.py` (38 code lines): the knight jumps, shared piece directions, `is_attacked()`, and `in_check()`. Press Run Python File to check for syntax and import errors. No output is expected; this does not test the functions' behavior. |
+| 10:30 to 10:45 | The position tuple and copy-make: `make_move()` copies the board and returns a new position, so the engine never takes a move back. Reminder of castling rights, en passant, and promotion. |
+| 10:45 to 11:15 | Type `make_move.py` (23 code lines). Press Run Python File to check for syntax and import errors. It should run cleanly with no errors or output, but this run does not test the functions' behavior. |
+| 11:15 to 12:00 | Type `attacks.py` (38 code lines): the knight jumps, shared piece directions, `is_attacked()`, and `in_check()`. Press Run Python File to check for syntax and import errors. It should run cleanly with no errors or output, but this run does not test the functions' behavior. |
 
 ## What the student pair types this period
 
@@ -55,8 +55,8 @@ Lines 3 to 6 list the eight knight jumps as (row change, column change) pairs, a
 
 `def is_attacked(board, square, by_white):` (line 21) checks each kind of attacker in turn. The loop header on lines 26 to 32 walks through five rows of a small table: the steps an attacker takes, whether it slides past empty squares, and which pieces attack that way. The `while` loop on lines 36 to 38 slides a rook, bishop, or queen along its line until it reaches a piece or the edge of the board.
 
-`def in_check(board, white):` (line 44) finds the king of the side named by `white` with `board.index()`, and asks whether the other side attacks its square.
+`def in_check(board, white):` (line 44) finds the king of the side named by `white` with `board.index()`, and checks whether the other side attacks its square.
 
 ## Done when
 
-Press Run Python File in `make_move.py` and then in `attacks.py`. Both files load without an error and print nothing. This checks syntax and imports; it does not call `make_move()`, `is_attacked()`, or `in_check()` to test their behavior. The finished Remus1 is tested with `verify_remus1.py` in Period 4.
+Press Run Python File in `make_move.py` and then in `attacks.py`. Both files load without an error and print nothing. This checks syntax and imports; it does not call `make_move()`, `is_attacked()`, or `in_check()` to test their behavior. You test the finished Remus1 with `verify_remus1.py` in Period 4.

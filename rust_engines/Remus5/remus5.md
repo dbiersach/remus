@@ -16,12 +16,11 @@
 
 ## Overview
 
-Remus5 is the instructor's Remus4 written in Rust, with a larger table. It has the
-same rules, the same evaluation, the same search, and the same opening book. It shows
-the class that speed matters in a chess engine, not just the algorithms. No student pair
-types it or edits it, and it lives only in
-[`rust_engines/Remus5`](.) . It
-includes a real program, `remus5.exe` , so a laptop needs no Rust installed. Only a
+Remus5 is the instructor's Remus4 written in Rust, with a larger table. It has the same
+rules, the same evaluation, the same search, and the same opening book. Comparing the
+two shows the class that speed matters in a chess engine as well as the algorithms. No
+student pair types it or edits it, and it lives only in [`rust_engines/Remus5`](.). It
+includes a compiled program, `remus5.exe`, so a laptop needs no Rust installed. Only a
 rebuild of the program needs Rust: `rust-toolchain.toml` names the stable compiler and
 its parts, and rustup installs them the first time `cargo` runs in the folder.
 
@@ -34,8 +33,9 @@ workshop rules, evaluation, and search design.
 
 ## Source files and lines of code
 
-There is no Remus3-Rust. Previous-version Lines of code is not applicable; the Python counterpart
-is [Remus4](../../Day%204%20-%20Remus4%20adds%20everything%20else/Remus4/Remus4.md) .
+Remus5 is the first Rust version, so its previous-version columns read "Not applicable".
+Its Python counterpart is
+[Remus4](../../Day%204%20-%20Remus4%20adds%20everything%20else/Remus4/Remus4.md).
 
 Lines of code counts nonblank runtime source lines, excluding standalone comments and Rust
 documentation comments. Change is the net difference, not lines edited or typed. A zero
@@ -93,14 +93,13 @@ verifiers and external checking tools.
 
 ### Python supplies machinery in very little code
 
-Remus4 stores searched positions in a dictionary. Python handles allocation,
-hashing, lookup, and resizing. Remus5 implements a specialized transposition
-table with fixed-size buckets, entry replacement, memory allocation, and
-allocation-failure handling. That accounts for much of the increase from 22 to
-130 lines. A Python dictionary is backed by substantial runtime code, but that
-implementation is not part of the student's engine source. Rust also uses a
-standard library; the distinction here is the specialized storage Remus5 chooses
-to implement itself.
+Remus4 stores searched positions in a dictionary. Python handles allocation, hashing,
+lookup, and resizing. Remus5 implements a specialized transposition table with
+fixed-size buckets, entry replacement, memory allocation, and allocation-failure
+handling. That code accounts for much of the increase from 22 to 130 lines. Substantial
+runtime code supports a Python dictionary, but it is not part of the student's engine
+source. Rust also has a standard library, but Remus5 implements this specialized storage
+itself.
 
 ### Rust maintains additional representations for speed
 
@@ -110,9 +109,10 @@ move buffers. A bitboard can answer where all the White knights are without
 scanning every board square. An incremental key updates the position's
 fingerprint from the pieces and rule fields that change during a move.
 
-These choices need construction and maintenance code. Every capture, promotion,
-and special move must keep the board, bitboards, and key synchronized. They
-make frequent search operations cheaper, at the cost of more source code.
+The engine needs code to build and update these representations. Every capture,
+promotion, and special move must keep the board, bitboards, and key synchronized. The
+extra representations make frequent search operations cheaper, at the cost of more
+source code.
 
 ### The totals include different amounts of supplied data
 
@@ -124,39 +124,37 @@ relative amount of engine logic.
 
 ### Remus5 includes additional supporting features
 
-Persistent diagnostic logging and table metrics occupy 106 lines in their own
-modules, plus integration elsewhere. Rust's UCI interface also supports designer
-checks, including FEN positions, move-count checks, and direct evaluation. These
-features help inspect and measure the engine but do not add evaluation terms or
-new search strategies.
+Persistent diagnostic logging and table metrics occupy 106 lines in their own modules,
+plus integration elsewhere. Rust's UCI interface also supports designer checks,
+including FEN positions, move-count checks, and direct evaluation. These features let
+maintainers inspect and measure the engine. They add no evaluation terms or search
+strategies.
 
 ### The counting convention magnifies Rust's verbosity
 
-The count excludes blank lines and standalone comments, but includes 330 Rust
-lines containing only punctuation, such as closing braces, and 48 attribute
-lines, such as compiler inlining annotations. Explicit types, struct definitions,
-initialization, and error handling also occupy source lines. These are already
-included in the module totals above, not additional lines to add to them.
+The count excludes blank lines and standalone comments, but includes 330 Rust lines
+containing only punctuation, such as closing braces, and 48 attribute lines, such as
+compiler inlining annotations. Explicit types, struct definitions, initialization, and
+error handling also occupy source lines. The module totals above already include these
+lines.
 
 Python minimizes the code needed to express this teaching engine. This Rust
-implementation spends more code on controlling execution and storage. A more
-literal Rust translation could be shorter than Remus5, but retaining its speed
-would require measurement. The larger source does not establish that equivalent
-chess reasoning inherently requires three times as much code.
+implementation spends more code on controlling execution and storage. A more literal
+Rust translation could be shorter than Remus5, but only a measurement could show whether
+it kept the speed.
 
 ## Running and configuring
 
 Day 1 setup registers
 [`remus5.exe`](remus5.exe) as an
 external UCI engine. Select that existing entry for the Day 4 comparison; students
-do not register or build it manually in class. Its identity is `Remus5` . Set the GUI opening book to
-`<None>` , including in each tournament entry.
+do not register or build it manually in class. Its identity is `Remus5`. Set the GUI opening book to
+`<None>`, including in each tournament entry.
 
-Launching the engine alone opens no chess board and normally waits silently for
-UCI input. A GUI sends the commands and displays the returned moves; adding the
-engine to its list confirms configuration, not chess correctness. In a game,
-expect moves on the board and clocks changing sides. A successful exchange exercises
-that position; it is not a comprehensive engine test.
+Launched on its own, the engine opens no chess board and normally waits silently for UCI
+input. A GUI sends the commands and displays the returned moves; an engine in the GUI's
+list is configured, but its chess is not yet tested. In a game, moves appear on the
+board and the clocks change sides. A successful exchange tests only that position.
 
 ### UCI options
 
@@ -167,42 +165,41 @@ that position; it is not a comprehensive engine test.
 ### Requirements and build
 
 The supplied executable runs on Windows 11 without Python or Rust installed. Maintaining
-source requires the stable toolchain selected by `rust-toolchain.toml` . From the engine
-folder, build with `cargo build --release --locked` ; the result is in `target/release/`
-. Formatting and lint commands are described below. Changing
-`opening_book.txt` requires a rebuild because its text is embedded at compile time. A
-normal Cargo build does not itself perform profile-guided training.
+source requires the stable toolchain selected by `rust-toolchain.toml`. From the engine
+folder, build with `cargo build --release --locked`; the result is in `target/release/`.
+Formatting and lint commands are described below. Changing `opening_book.txt` requires a
+rebuild because its text is embedded at compile time. A normal Cargo build does not
+perform profile-guided training.
 
 Native chess uses the Rust standard library with no external chess implementation.
 
-For maintainers, a successful build ends with Cargo's `Finished` message and
-produces the executable under `target/release/`. It does not replace the executable
-selected by Lucas Chess or run chess tests. `cargo fmt` rewrites source formatting;
-`cargo fmt --check` reports formatting differences without editing. `cargo clippy`
-reports compiler and lint diagnostics. Successful formatting or lint checks do not
-exercise move generation, evaluation, or search. These are maintenance commands,
-not student workshop steps.
+For maintainers, a successful build ends with Cargo's `Finished` message and produces
+the executable under `target/release/`. It does not replace the executable selected by
+Lucas Chess or run chess tests. `cargo fmt` rewrites source formatting; `cargo fmt
+--check` reports formatting differences without editing. `cargo clippy` reports compiler
+and lint diagnostics. Successful formatting or lint checks do not exercise move
+generation, evaluation, or search.
 
 ### Supported commands
 
-The engine accepts `position startpos moves ...` , `position fen ...` , timed `go` ,
-`go depth N` , `go perft N` , and `eval` , in addition to the UCI handshake and options.
+The engine accepts `position startpos moves ...`, `position fen ...`, timed `go`,
+`go depth N`, `go perft N`, and `eval`, in addition to the UCI handshake and options.
 Fixed-depth and perft commands bypass book and tablebase selection. A FEN-only position
 has no repetition history before that FEN. Wait for `bestmove` before starting another
-search or sending `quit` .
+search or sending `quit`.
 
 Lucas Chess sends `position fen` for a game that starts from a set-up position. If
 the engine panics, a panic hook prints `info string error ...` and `bestmove 0000`
 before the process ends, so Lucas Chess is not left waiting for a move.
 
-For maintainer analysis, `uci` returns identity/options and ends with `uciok`;
-`isready` returns `readyok`. Neither command searches a position. `position` normally
-has no reply. `go depth N` reports completed search iterations and ends with
-`bestmove`; compare its move, score, and nodes with a reference if testing a change.
-`go perft N` prints `perft <count>` and `eval` prints `eval <score>`; neither returns
-`bestmove`, and neither automatically checks its number against an expected value.
-For example, `go perft 1` after `position startpos` should report `perft 20`, checking
-only the starting position's one-ply move count. `quit` ends the engine process.
+For maintainer analysis, `uci` returns identity/options and ends with `uciok`; `isready`
+returns `readyok`. Neither command searches a position. `position` normally has no
+reply. `go depth N` reports completed search iterations and ends with `bestmove`;
+compare its move, score, and nodes with a reference if testing a change. `go perft N`
+prints `perft <count>` and `eval` prints `eval <score>`; neither returns `bestmove`, and
+neither automatically checks its number against an expected value. For example, `go
+perft 1` after `position startpos` should report `perft 20`, which checks only the
+starting position's one-ply move count. `quit` ends the engine process.
 
 ## Architecture and call diagrams
 
@@ -221,10 +218,11 @@ the module even when colors are difficult to distinguish.
 
 ### Search and control views
 
-The search view summarizes selected calls and scheduling responsibilities. The
-arrows can collapse intermediate helpers; they are conceptual flow, not execution
-frequency or a complete compiler-derived call graph. Named functions are checked
-against source definitions. The manifest records source hashes to detect drift.
+The search view summarizes selected calls and scheduling responsibilities. The arrows
+can collapse intermediate helpers; they are conceptual flow, not execution frequency or
+a complete compiler-derived call graph. The designer's documentation check compares the
+named functions with the source definitions and the source files with the hashes in the
+manifest.
 
 ![Remus5 search structure](../../utils/mermaid/Remus5/search.svg)
 
@@ -260,10 +258,10 @@ of four entries replaces its oldest and shallowest entry instead of starting the
 table over.
 
 The table belongs to this single-threaded engine process and has a fixed 512 MiB
-capacity, like Remus6. There is no `Hash` option or runtime resizing. Stale `Hash`
-commands from saved GUI settings are ignored and leave the cache intact. Allocation
-failure disables caching; native search remains available. Python Remus4 retains its
-fixed two-million-entry dictionary and has no Hash option.
+capacity, like Remus6. There is no `Hash` option or runtime resizing. The engine ignores
+`Hash` commands from saved GUI settings and leaves the cache intact. Allocation failure
+disables caching; native search remains available. Python Remus4 retains its fixed
+two-million-entry dictionary and has no Hash option.
 
 Buckets use low key bits for indexing. Replacement chooses the lowest depth minus eight
 times search age, with ages wrapping after 64 searches. Individual bucket replacement
@@ -274,9 +272,9 @@ preserves the rest of the table; entries persist between moves.
 ### Opening book
 
 The supplied `opening_book.txt` contains 43 openings and 13 trap defenses in UCI move
-notation, with 17 openings restricted to White. Every selected move is checked with the
-native generator and king-safety test. Without a legal continuation, the engine uses
-native move selection. Set Lucas Chess's external book to `<None>` , including in
+notation, with 17 openings restricted to White. The engine checks every selected move
+with its native generator and king-safety test. Without a legal continuation, the engine
+uses native move selection. Set Lucas Chess's external book to `<None>`, including in
 tournament entries, so a GUI book cannot override the engine's book.
 
 Rust embeds the text at build time. Editing the external file does not change a running
@@ -314,10 +312,11 @@ concurrent games and reused process IDs keep separate records. One process can
 play several games in the same session; use `ucinewgame`, position commands, and
 search IDs to separate them.
 
-Files are created only when the corresponding option is enabled. Disabling an option stops further writes without erasing its
-file; re-enabling it resumes the same file. Logs are not automatically rotated or
-deleted. Archive completed sessions when their processes have exited. Existing
-`search_log.txt` files are retained but receive no new records.
+The engine creates a file only when the corresponding option is enabled. Disabling an
+option stops further writes without erasing its file; re-enabling it resumes the same
+file. The engine does not rotate or delete logs automatically. Archive completed
+sessions when their processes have exited. The engine leaves any existing
+`search_log.txt` file in place and writes no records to it.
 
 `SearchDiagnostics` defaults to false. When enabled, it appends
 `logs/search_<pid>_<session>.txt` beside the executable.
@@ -357,10 +356,10 @@ controlled playing results.
 
 Perft checks compare legal move sequence counts with published values for specific
 positions and depths. Fixed-depth search and tactical checks exercise their supplied
-positions; a UCI exchange checks only the commands and responses it includes. None
-runs automatically when the engine starts. Matching these reference cases provides
-evidence about those cases, not every position or code branch. Perft does not measure
-playing strength; node counts and search depth alone do not establish an Elo gain.
+positions; a UCI exchange checks only the commands and responses it includes. None of
+these checks runs automatically when the engine starts. Passing them covers those cases,
+not every position or code branch. Perft does not measure playing strength; node counts
+and search depth alone do not establish an Elo gain.
 
 The larger table can change collisions and search order relative to the Python
 counterpart; identical fixed-depth results are expected only when these differences do

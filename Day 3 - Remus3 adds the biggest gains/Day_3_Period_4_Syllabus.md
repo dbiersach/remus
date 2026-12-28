@@ -12,7 +12,7 @@ The student pair finishes Remus3 in `Day 3 - Remus3 adds the biggest gains/Remus
 
 The principal variation is the line of moves the engine expects both sides to play, such as `g8f6 g1f3 b8c6 b1c3` after 1. a3. The transposition table of Period 2 already holds it: the best move stored for the position on the board, then the best move stored for the position after that move, and so on. `principal_variation()` follows those stored moves, and `think()` prints them at the end of each `info` line after the word `pv`, which Lucas Chess shows beside the engine's score.
 
-Lucas Chess runs the student pair's own engines from the day folders. Run the supplied verifier first. Record wins, draws, losses, or unfinished games; a short round illustrates play but does not establish a reliable Elo rating or a controlled speed comparison.
+Lucas Chess runs the student pair's own engines from the day folders. Run `verify_remus3.py` first. Record wins, draws, losses, or unfinished games. A short round shows how the engines play, but it does not give a reliable Elo rating or a controlled speed comparison.
 
 ## The period step by step
 
@@ -50,8 +50,8 @@ In `think()`, replace the `print` line, `print(f"info depth {depth} score cp {sc
 
 Remus3 is complete. Every file in `Day 3 - Remus3 adds the biggest gains/Remus3` now contains the completed code shown in the screenshots.
 
-The terminal prints actual results beside `(expected ...)` references. A `PROBLEM:` message or a traceback means the run has not passed; fix the reported problem and rerun. Continue only after the final success line named in the schedule. These checks cover the listed reference cases, not every position or code branch.
+The verifier prints each actual result beside its `(expected ...)` reference. If it prints a `PROBLEM:` message or a traceback, fix the reported problem and rerun. Continue only after it prints the final success line named in the schedule. These checks cover the listed reference cases, not every position or code branch.
 
 ## Done when
 
-The terminal reports `Remus3 passes every test` for the student pair's code. The student pair has observed its Remus3 against the student pair's Remus2 in Lucas Chess and recorded the game results. One team game against Remus3 and an engine round against Stockfish 1500 follow if time remains.
+The terminal prints `Remus3 passes every test` for the student pair's code. The student pair has observed its Remus3 against the student pair's Remus2 in Lucas Chess and recorded the game results. One team game against Remus3 and an engine round against Stockfish 1500 follow if time remains.
