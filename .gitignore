@@ -55,3 +55,6 @@ dist/
 !/instructor/**/Remus*_details.md
 !/instructor/science/**
 __pycache__/
+
+# Folder paths on David's computer, named in AGENTS.md
+/local_paths.md

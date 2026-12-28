@@ -254,10 +254,11 @@ and historical archives.
 
 #### Workshop PowerPoint slides
 
-Use the QIS101 Presentation Standard
-(`E:\DaveB\SciComp\Courses\qis101\QIS101 Presentation Standard.md`) and the
-finalized QIS101 class decks in `E:\DaveB\SciComp\Courses\qis101-admin\slides`
-as the formatting references for new and revised Remus decks. Session 20,
+Use the QIS101 Presentation Standard (`QIS101 Presentation Standard.md` in the
+QIS101 repository) and the finalized QIS101 class decks in `qis101-admin/slides`
+as the formatting references for new and revised Remus decks. `local_paths.md`
+in the repository root gives the full path of both. Git ignores that file. Ask
+David for the paths if it is missing, and never copy one into a tracked file. Session 20,
 *Symplectic Methods*, slide 20 models explanations and slide 18 models plots
 and program output. The reference deck is the authority when a detail below is
 ambiguous. Read the QIS101 decks for reference only and never edit them.
