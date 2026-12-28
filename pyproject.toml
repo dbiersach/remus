@@ -28,6 +28,7 @@ lint.extend-select = ["I", "C4", "ISC", "SIM", "TCH"]
 # TC002 and TC003 ask for imports used only in type hints to move into an
 # "if TYPE_CHECKING:" block. Remus imports them plainly, so students read one
 # import style everywhere.
-lint.ignore = ["TC002", "TC003"]
+# SIM110 asks for any() or all() in place of a loop. Remus uses plain loops.
+lint.ignore = ["SIM110", "TC002", "TC003"]
 show-fixes = true
 target-version = "py314"

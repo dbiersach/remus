@@ -1,4 +1,209 @@
-# Remus Project Rules and Python Style Guide
+# Remus project rules
+
+The shared rules apply to every project David runs. The Remus section at the end adds to them and wins where they differ.
+
+<!-- SHARED RULES: do not edit this part here. David keeps the master copy outside this repository. Change it there first, then copy it to every project. -->
+
+## Shared rules
+
+### Writing rules for all prose
+
+Apply these rules as you draft and again before you deliver. They cover replies, reports, documentation, code comments, captions, slides, correspondence, commit messages, issues, reviews and pull requests. David should never have to ask for a style check, name a skill or run a command.
+
+They carry the full rule set of Peter Yang's [No AI slop](https://github.com/petergyang/no-ai-slop) guide and its final checks, together with the rules David's projects already share. The projects also draw on [humanizer](https://github.com/blader/humanizer) and [slop-mop](https://github.com/pliablepixels/slop-mop). Nothing needs to be installed.
+
+#### Edit or review
+
+Decide which job was asked for.
+
+- **Edit** is the default. Read the whole draft first. Identify its point and the voice traits to keep, make the smallest effective changes, run the final checks below, fix any failure and run them again. Return the full edited text or file. Put a short "What changed" section in the reply, not in the document, and explain any reorganization there.
+- **Review** applies when David asks for an audit, a scan, flags or an opinion on whether something reads as AI. Name each pattern, quote the line, say where it is and give the fix in a few words. Leave the source untouched. Do not score the draft or guess who wrote it. Separate a rule violation from a personal preference. Offer to edit afterward.
+
+Ask for the draft if it is missing. If the audience or format is unclear, ask who it is for and where it will be published. If the goal is unclear, ask what the reader should think, feel or do afterward. Ask what the core point is if you cannot find it.
+
+#### Editing principles
+
+- **Keep the writer's voice.** Notice the vocabulary, cadence, bluntness, humor, uncertainty, digressions and level of polish. Keep strong opinions, profanity, self-interruptions and honest admissions that belong to the writer. Do not make every paragraph equally tidy.
+- **Make the smallest effective edit.** Fix AI patterns, errors, repetition and unclear passages. Leave strong sentences alone even if you would phrase them differently.
+- **Lead with the point when the setup adds nothing.** Keep an aside or story that creates context, tension or character. Put a conclusion early only where that helps. Do not force every paragraph into the same shape.
+- **Keep the meaning.** Never invent a claim, example, statistic, quotation, memory or opinion. Preserve numbers, units, limits, warnings, qualifications, attributions and uncertainty. A smoother sentence must not turn a possibility into a fact. Compare the revision with the source.
+- **Open it up without dumbing it down.** Keep the substance and precision. Remove jargon, abstract nouns and tangled structure. Explain a technical term or abbreviation at first use.
+- **Use active voice and name who acts.** Say who applies a rule or what the program counts. Things do not do human verbs, and a program does not know, understand or realize anything. Describe the operation or the output.
+- **Make every sentence earn its place.** Keep "I think" or "maybe" when it expresses real doubt or the writer's rhythm.
+- **Untangle without flattening.** Split a sentence that carries several conditions or changes subject midway. Keep long spoken sentences, fragments and changes of pace that are clear and belong to the writer.
+- **Be concrete.** "The integration improved efficiency" becomes "The integration cut deploy time from 40 minutes to 4." Start with something the reader can picture, then name the principle. Never smooth a specific fact into general importance.
+- **Use the portability test.** If a sentence could move unchanged to another person, company or project, cut it or replace it with a detail specific to this one.
+- **Show the point.** Let facts, actions and consequences carry the emphasis. Do not label a point important, surprising, subtle or obvious.
+- **Make verbs do the work.** "Made a decision" becomes "decided." "Has the ability to" becomes "can." Prefer direct verbs to "comes with" or "results in."
+- **Know the job.** Settle what the piece must do and who reads it before choosing structure or words.
+- **Keep the structure unless it hurts the piece.** Preserve the writer's progression and detours.
+
+#### Words to cut
+
+Never use these in original prose: delve, foster, leverage, utilize, facilitate, empower, streamline, robust, cutting-edge, paradigm shift, game changer, this is huge, this changes everything, tapestry, realm, beacon, multifaceted, meticulous, intricate, paramount, transformative, elevate, embark, supercharge, harness, ever-evolving. Also avoid "testament."
+
+Cut these adverbs when they add nothing: just, literally, honestly, simply, actually, truly, fundamentally, importantly, crucially, inherently, inevitably. Keep one that carries emphasis, uncertainty, contrast or the writer's spoken rhythm.
+
+Cut these phrases when they delay the point: it's worth noting, it's important to note, it's important to remember, at the end of the day, when it comes to, at its core, in today's world, in the age of, in the world of, the reality is, the truth is, in terms of, with regard to, in order to, going forward, in this article, let's dive in, furthermore, in summary, as previously mentioned, as we can see. Keep an occasional phrase that belongs to the writer's voice.
+
+Exact titles, names, quotations, code, technical terms and examples of wording under review are exempt.
+
+#### Patterns to cut
+
+- **Binary contrasts.** "It's not X. It's Y" and "not just X but Y." State Y. Keep a contrast that changes the conclusion.
+- **Throat clearing.** "Here's the thing," "Let me be clear," "I'll be honest."
+- **Faux insight.** "What most people get wrong," "Here's what nobody tells you."
+- **Colon reveals.** "The best part: it learns." Write a plain sentence. Colons are for lists, labels and quotations. Use semicolons sparingly. Use sentence case after a colon unless grammar, a name, a title or code requires otherwise.
+- **Superficial analysis.** Trailing clauses such as "highlighting," "underscoring," "reflecting" or "showcasing." Give the mechanism or the consequence.
+- **Importance puffery.** "Marks a pivotal moment," "plays a vital role," "solidifies its position." State the fact.
+- **Interpretive metadiscourse.** "The key point is," "This distinction matters," "As you can see," "Note that," "It turns out," "Remember this for later," and a redundant "In other words." Delete the aside or give the supporting fact.
+- **Vouching for yourself.** "Honestly," "frankly," "to be fair," "stated plainly," "it is worth stating that." Give the reason to believe the claim.
+- **Weasel attribution.** "Experts agree," "studies show," "widely regarded as." Name the source or cut the claim. Ask if there is no source.
+- **Fake strong verbs.** "Serves as a centralized hub for" becomes "is," "has" or the actual function.
+- **Synonym cycling.** Use one name for one thing and repeat it.
+- **Negative listing.** "Not a X. Not a Y. A Z." Say Z.
+- **Dramatic fragments.** "That's it. That's the whole thing." Use complete sentences.
+- **Robotic rhythm.** Repeated sentence shapes, identical paragraphs, forced groups of three and stacked short sentences. Sentence length targets are a report, never a gate. Read the paragraph aloud and rewrite whatever you would feel awkward saying to a student.
+- **Rhetorical setups.** "What if I told you," "Think about it," "Plot twist," and questions answered at once for effect. Keep a real question or puzzle the reader can work on.
+- **Profound kickers.** Delete a closing aphorism or metaphor. Do not write a better one. End on the clearest concrete sentence, or add a plain takeaway or next action. A closing sentence that adds a consequence may stay.
+- **Recap endings.** "In conclusion," "Ultimately," "Overall," a paragraph that restates the piece, or a closing compliment such as "making it both powerful and flexible."
+- **Formatting slop.** Emoji in headings, bold scattered through sentences, lists where two sentences would read better, and headings over two sentence sections. Use paragraphs for connected explanation, numbered lists for steps and tables for comparisons.
+- **Long dashes.** Use no em dash, en dash or Unicode minus sign as punctuation. Reword the sentence or use a comma, parentheses or a new sentence. Ordinary hyphens in compounds such as "two-way" are fine. A project section may be stricter.
+
+#### Clear references and endings
+
+- Repeat a short, specific noun when "it," "this" or "that" could mean two things. "The game number lets us reopen the score" beats "This preserves the meaning of the evidence."
+- Tell events in the order they happen. Name the tool or person rather than "the setup."
+- Do not stack clauses on an abstract subject. "A good definition comes with positions that should fail it" becomes "A clear definition explicitly excludes what does not fit." "The code comes with constraints that will break it" becomes "The code will break if it violates these constraints."
+- End a sentence on a concrete noun or active verb when a trailing preposition weakens it. "This is the database that the script interfaces with" becomes "The script interfaces with this database." Keep natural expressions. Remove a clause that repeats what the main verb already says.
+- State a limitation once, where the reader needs it.
+
+#### Evidence
+
+- State established facts directly. Name the source and conditions for a comparison and spell out assumptions.
+- Keep estimates, calculations, simulations and measurements distinct.
+- Report failed and skipped checks. Never invent a result.
+
+#### Final checks
+
+Answer each with pass or fail, and fix every failure before delivery.
+
+1. Does the text keep the point, voice, examples and doubts of the writer without adding claims?
+2. Were strong sentences left alone, and is the amount cut in proportion to the actual slop?
+3. Does it open with what the reader needs while keeping setup that earns its space?
+4. Are points placed early only where that helps, without forcing every section into one shape?
+5. Does every sentence carry a concrete fact, pass the portability test and use a direct verb?
+6. Is the voice active, with human subjects where possible?
+7. Were tangled sentences fixed while clear cadence, fragments and changes of pace stayed?
+8. Are the listed words and phrases gone unless quoted or exempt?
+9. Is every pattern above gone, including contrasts, reveals, kickers, recaps, commentary and decorative formatting?
+10. Is each unsupported claim sourced or flagged?
+11. Do punctuation, headings and emphasis follow the shared rules and the project's own rules?
+12. Would the writer recognize the voice, and would it sound natural read aloud to a sharp colleague?
+13. Does the response match the job? An edit has the full text and "What changed." A review has quoted lines and short fixes, with no rewrite, score or claim about authorship.
+
+### American spelling
+
+Use American spelling in prose, comments, docstrings, names and printed output.
+
+- Write `traveled`, `canceled`, `modeled` and `labeled`, not `travelled`, `cancelled`, `modelled` and `labelled`.
+- Write `color`, `favor`, `behavior`, `neighbor`, `center`, `meter`, `defense`, `offense`, `license`, `fiber`, `liter`, `gray`, `catalog`, `analyze`, `realize`, `recognize`, `organize`, `normalize`, `initialize`, `judgment`, `toward`, `while` (not `whilst`) and `among` (not `amongst`).
+- Library identifiers, quotations, names and third party data keep their own spelling. `engine.analyse(...)` in python-chess stays as it is.
+
+### Code
+
+- Write clear, explicit and readable code. Prefer a teaching explanation to compact or clever code. Write for a student meeting the idea for the first time.
+- Avoid abstraction that does not improve understanding.
+- Use `snake_case` for modules, functions and variables, `PascalCase` for classes and `UPPER_CASE` for module constants.
+- Give Python files descriptive, topic based `snake_case` names.
+- Use type hints on reusable functions and classes with modern syntax such as `list[str]`, `tuple[np.ndarray, ...]` and `float | np.ndarray`.
+- Look for a type correct solution before suppressing a checker. Limit an unavoidable suppression to one diagnostic on one line and explain it.
+- Use NumPy style docstrings, with Parameters and Returns, for reusable functions. A short helper may have a one line docstring.
+- Use the Python version in the project's own configuration. Use `uv` to run Python and Ruff to format it where the project is set up for them.
+- Start a stand-alone command line script with `#!/usr/bin/env -S uv run python`, unless the project section says otherwise. Do not edit an existing script only to add it.
+
+### Comments in code
+
+Comments describe the code as it stands, in the present tense. The reader sees only the current version.
+
+- Never refer to an earlier version, an earlier approach or how the code used to behave.
+- Never describe a past bug or call the current code a fix, correction or improvement.
+- Do not use *now*, *again*, *still*, *no longer*, *previously*, *used to* or *the old way* to contrast with an earlier state.
+- Explain purpose, meaning or design. Do not restate the code or add decorative banners.
+- Say what the code does and why. Justify a choice by the requirement it meets, not by the alternative it replaced.
+
+End no `#` comment with a period. Put periods between the sentences of a longer comment and leave the last one without. Question marks and closing parentheses stay. Docstrings and printed strings keep normal punctuation.
+
+Instead of "The n4 test is the cure: the old (1,1)-only method missed a third of cases, so we added it," write "Two tests detect a factor: the (1,1) test and the n4 test. Both are needed because each alone leaves some semiprimes unfactored."
+
+### File Input and Output
+
+Every file a script reads or writes lives in the same folder as the script or in a folder named relative to it. A bare filename resolves against the folder where the script was launched. Anchor the path to the script, and pass `file_path` to every call that touches the file. Computing `file_path` and then passing the bare name writes to the wrong folder without an error.
+
+```python
+file_path = Path(__file__).parent / "samples.csv"
+np.savetxt(file_path, samples, fmt="%3.6f", delimiter=",")
+print(f"Saved file {file_path}")
+
+times, volts = np.genfromtxt(file_path, delimiter=",", unpack=True)
+```
+
+Print the full path when reporting a save. Resolve a path the user typed at the point where the program receives it.
+
+### Documentation and images
+
+- Describe current setup and behavior in the present tense. Leave development history to Git.
+- Before naming a saved image, check its binary signature. Match the extension to the real format, reopen the saved file, and preserve the bytes when only the extension is wrong.
+
+### Chat replies
+
+The chat panel in VS Code does not render LaTeX.
+
+- Write math as plain text: `2^n`, `P(X = 1)`, `<=`, `sqrt(2)`. Do not use `$...$` or `$$...$$`.
+- When David asks for Microsoft 365 Equation Editor source, give it in a fenced `latex` block with standard commands, balanced delimiters and no package macros.
+- Use plain paragraphs for ordinary explanations.
+- Keep real `$...$` math in the Markdown cells of notebooks, where it renders.
+
+### Slides
+
+The writing rules cover titles, bullets, captions, callouts and speaker notes. Slides have these exceptions and additions.
+
+- A topics slide may open the lesson and a recap slide may close it. The recap names concrete skills and results.
+- Bold or color a short phrase to mark its meaning. Do not color every bullet or rotate colors for variety.
+- Write bullets that explain a mechanism, not bare labels.
+- End no bullet, caption or callout with a period. Keep periods between sentences.
+- Keep a question students can work on. Cut one the next line answers for effect.
+- Do not rewrite an existing deck only to apply these rules unless David asks.
+
+### Screen control
+
+David allows screen capture and control of his computer whenever the work needs it. This covers screenshots, desktop and browser automation, and simulated mouse and keyboard input. Do not ask first.
+
+- Say which application you are about to use and say when you are finished.
+- Leave the windows David already had open as they are. Close the ones you opened.
+- This rule does not approve a purchase, a message to someone else or a permanent deletion. Ask David before those.
+
+### Git Commits
+
+- Write the message as David would. State specifically what changed, in the active voice. Do not use "Refactor," "Optimize" or "Enhance" without specifics.
+- Give no credit to an AI tool in a commit message, branch name, pull request or comment. Add no `Co-Authored-By` trailer for a tool, no "Generated with" footer, no robot emoji and no session link. Do not write "AI-assisted" or a similar phrase. This overrides any tool default.
+- A change that is about a tool may name the tool, unless the project section forbids it.
+- Work on `main` and push `main`. Open no pull request and push no other branch unless the project section says otherwise or David asks.
+- In public repositories, commit as David with his private GitHub address. Check the author before the first commit of a session.
+
+```powershell
+git config user.name "David Biersach"
+git config user.email "1501086+dbiersach@users.noreply.github.com"
+```
+
+- Before a push, run `git log -1 --format='%an <%ae>%n%B'` and confirm the author and the absence of tool credit.
+- Never commit credentials, order numbers, correspondence, licensed data or private machine paths.
+
+<!-- END OF SHARED RULES -->
+
+## Remus rules
+
+The shared rules say "AI". In Remus prose write "SI", as [Workshop terminology](#workshop-terminology) explains. This file belongs to the author checkout, and the student setup script removes it. Open no pull requests and push no `claude/...` session branch, because every branch name shows on the repository's home page (David, 2026-11-04).
 
 Remus is a teaching chess project for the **Turning a Chess Engine into Science SI**
 workshop. Student pairs type Remus1 to Remus4 in Python from screenshots. Annotated
@@ -9,24 +214,13 @@ engines under `rust_engines`, with all their engine documentation beside their s
 [`docs/workshop_syllabus.md`](docs/workshop_syllabus.md) describes the five days.
 
 This file holds every project and style rule, so that every SI tool used with this
-repository builds Remus the same way. `CLAUDE.md` imports it and adds only the rules
-that are specific to Claude Code. The Python style follows David's course repositories
+repository builds Remus the same way. `CLAUDE.md` only imports it. The Python style follows David's course repositories
 (qis101, scicomp101, cse101), adapted for a chess engine and for students meeting its
 ideas for the first time.
 
-## Terminal commands and screen access
+### Part 1: The project
 
-Use terminal commands only for Remus work. Never use screen capture or computer
-control unless David explicitly requests that action or grants permission first.
-This includes screenshot tools, desktop or browser UI automation, simulated mouse
-or keyboard input, and capture or control helpers launched from the terminal.
-A general request to inspect, test, or fix something does not authorize screen
-capture or computer control. If either is needed, explain the proposed action
-and wait for permission before starting it.
-
-## Part 1: The project
-
-### Why the name "Remus"
+#### Why the name "Remus"
 
 - **Sargon (1978)** was the landmark microcomputer chess program by Dan and Kathe
   Spracklen. Written in Z80 assembly for the Wavemate Jupiter II, it won the first
@@ -45,20 +239,20 @@ and wait for permission before starting it.
 - The name leaves room for the family line: a later, stronger engine could take the name
   of the next heir (Manishtushu) or grandson (Naram-Sin).
 
-### Project goals
+#### Project goals
 
 - Build a legal chess engine that plays well, in code a student can read line by line.
 - A working game comes first; stronger play comes later.
 - Success means a learner can explain a move, say why a search result is legal and
   preferred, and say what each enhancement of Remus3 and Remus4 buys.
 
-### Workshop terminology
+#### Workshop terminology
 
 Use "Super Intelligence" and the acronym "SI" in project prose, code comments,
 labels, diagrams, and briefs. Preserve external URLs, third-party identifiers,
 and historical archives.
 
-### Workshop PowerPoint slides
+#### Workshop PowerPoint slides
 
 Use the QIS101 Presentation Standard
 (`E:\DaveB\SciComp\Courses\qis101\QIS101 Presentation Standard.md`) and the
@@ -77,7 +271,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   instructor's own edits, and leave the original slides intact when adding
   a section.
 
-#### Teaching structure
+##### Teaching structure
 
 - Open a deck's teaching sequence with a topics slide. Begin each topics
   bullet with an active verb such as compare, review, learn, type, run, or
@@ -106,7 +300,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   screenshot, and output description against the current source before
   putting it on a slide. Figures and printed values come from actual runs.
 
-#### Layout and typography
+##### Layout and typography
 
 - Keep the 4:3 PowerPoint canvas (10 × 7.5 in), reference master, theme,
   margins, and native slide-number placeholders. Continue the number sequence.
@@ -145,7 +339,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   Update every inherited label. Use figures from the actual calculation, with
   readable axis labels and complete legends where needed.
 
-#### Code slide titles
+##### Code slide titles
 
 - A code-slide title tells students what to do and which file to find in VS
   Code. Write the action verb, a space, and the exact filename including its
@@ -164,7 +358,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   wrapping, font, color, fill, outline, size, position, entrance, direction,
   trigger, delay, and duration.
 
-#### Bullet colors and emphasis
+##### Bullet colors and emphasis
 
 - Keep most bullet prose regular black. Emphasize the short word or phrase a
   student should notice when the bullet appears. Use bold black for a key term
@@ -201,7 +395,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   sparingly, for a term the following slides develop, such as "beamline"
   before "From Chess to a Beamline".
 
-#### Slide voice
+##### Slide voice
 
 - Speak to the student pair directly. Preview bullets use the future tense:
   "you will give the engine a way to score positions", and "we will" for work
@@ -233,7 +427,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
 - Give every step a purpose the student pair can act on. Leave out a step that
   names no specific file or result, such as "preview a screenshot".
 
-#### Spelling and punctuation
+##### Spelling and punctuation
 
 - Use American spelling in slide titles, bullets, captions, callouts, table
   labels, and speaker notes. Follow [American spelling](#american-spelling)
@@ -260,7 +454,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   Occasionally a preview may name the acronym if the very next slide explains
   it. Repeat the explanation when a later period puts the idea to work.
 
-#### Code captures
+##### Code captures
 
 - Capture Remus code for PowerPoint from `Remus.code-workspace` in the normal
   VS Code profile, with the workspace's `.venv` interpreter. Use **Dark Modern**
@@ -281,13 +475,13 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
 - Crop without retouching code or changing its aspect ratio. Prefer lossless
   PNG, verify the saved signature and extension, and inspect each saved crop
   and the rendered slide for legibility and stray marks.
-- The screen-access rule applies to all capture work and live PowerPoint
-  checks. With David's permission, say which application will be used before
+- The shared [screen control](#screen-control) rule covers capture work and live
+  PowerPoint checks. Say which application will be used before
   taking control, avoid selecting or editing source text merely to capture it,
   close the windows opened for the capture, and say when mouse and keyboard
   work is finished. Preserve windows David already had open.
 
-#### Code callouts: arrows and highlight rectangles
+##### Code callouts: arrows and highlight rectangles
 
 - Never leave a source-code screenshot bare (David, 2026-12-21). Every slide
   that shows code carries at least one or two numbered red arrows, each paired
@@ -330,7 +524,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   rendered appearance and the native group properties; a correct-looking render
   alone does not verify a compound object.
 
-#### Builds and animation
+##### Builds and animation
 
 - Preserve shape IDs, group membership, stacking, equations, transitions,
   animation targets, click order, triggers, delays, durations, entrance and exit
@@ -360,7 +554,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   Check that each highlight finishes automatically and each independent arrow
   waits for its click.
 
-#### Replacing screenshots and annotations
+##### Replacing screenshots and annotations
 
 - Read the enclosing function and the adjacent slides before choosing an
   excerpt. State what the current slide teaches and where the next step begins,
@@ -389,17 +583,17 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
   groups with their code, renumber labels without changing their geometry, plan
   the merged build explicitly, and report the old-to-new slide numbering.
 
-#### Visual check
+##### Visual check
 
 - Render the reference and the revised slide at the same size. Compare title
   baseline, body size, bullet indents, spacing, equation placement, emphasis,
   figures, captions, and the footer. Check for clipped or inherited text and
   inherited chart labels.
 - Check static appearance and native object properties, then replay affected
-  builds in PowerPoint when screen access is authorized. Report the exact
+  builds in PowerPoint. Report the exact
   slides changed and any live checks that remain open.
 
-### Audience and workshop format
+#### Audience and workshop format
 
 - The workshop is for students ages 10+ who have some coding experience and know
   how to play chess. These are prerequisites, not skills taught from scratch.
@@ -462,7 +656,7 @@ ambiguous. Read the QIS101 decks for reference only and never edit them.
 - Documentation describes present behavior. Keep change history in a handoff or
   commit, not READMEs. Explain expected output and exactly what each run checks.
 
-### Hard rules for the engine code
+#### Hard rules for the engine code
 
 1. **Clarity over speed.** Plain lists, tuples, dicts, and functions. Slow is fine,
    but the engine copies a position instead of undoing a move because the copy is both
@@ -573,7 +767,7 @@ Rust diagnostic files live in `logs/` beside the executable, with names
 `ponder_<pid>_<session>.txt`. Both streams share one per-process session timestamp;
 concurrent processes never append to a shared diagnostic file. Preserve old logs.
 
-### Representation conventions
+#### Representation conventions
 
 - Board: a list of 64 numbers, one per square. A piece is its kind, from 1 for a pawn
   to 6 for a king, plus 8 if it is White (`WHITE = 8`), so `piece & 7` gives the kind
@@ -595,7 +789,7 @@ concurrent processes never append to a shared diagnostic file. Preserve old logs
   reads `position fen` too; `tablebase.rs` serializes
   outbound API FEN. The API fullmove number is 1 because it does not affect a probe.
 
-### Architecture boundaries
+#### Architecture boundaries
 
 | Part | Responsibility |
 | --- | --- |
@@ -608,7 +802,7 @@ concurrent processes never append to a shared diagnostic file. Preserve old logs
 The engine must run without Lucas Chess or `python-chess` installed. Tablebase-enabled engines must
 also play without internet access or a successful tablebase response.
 
-### Verification
+#### Verification
 
 - Write expected results before running. After engine changes run
   `uv run admin/verify_engines.py` for published perft, mate puzzles, fixed-depth
@@ -646,7 +840,7 @@ also play without internet access or a successful tablebase response.
   student-facing local Markdown link after cleanup. Preserve verification logs
   and never use the author checkout as the cleanup target.
 
-### Project setup and layout
+#### Project setup and layout
 
 - Python 3.14 is managed by uv. `.venv` is the sole workshop environment.
   matplotlib supplies science graphs; python-chess and Ruff are designer/verifier
@@ -715,16 +909,9 @@ also play without internet access or a successful tablebase response.
   for student typing totals. Tables may use `TLOC` if Total Lines of Code is
   explained before the table. Screenshot line numbers remain useful for typing.
 
-## Part 2: Python style
+### Part 2: Python style
 
-### General principles
-
-- Code should be **clear, explicit, and readable**.
-- Prefer **teaching-oriented explanations** over compact or clever code.
-- Write as if the reader is a **student learning the concept for the first time**.
-- Avoid unnecessary abstraction unless it improves understanding.
-
-### Script and module structure
+#### Script and module structure
 
 Every annotated Python engine file under `instructor` starts with a docstring
 whose first line is the filename. A longer
@@ -743,7 +930,7 @@ Pick a move by looking ahead with alpha-beta search.
 ```
 
 A workshop designer script in `admin/` starts with the shebang line
-`#!/usr/bin/env -S uv run` above its docstring, so on Linux and macOS a script marked
+`#!/usr/bin/env -S uv run python` above its docstring, so on Linux and macOS a script marked
 executable runs with the project's environment and no manual activation.
 
 The parts of a file come in this order:
@@ -770,9 +957,9 @@ imports nearly all of them; a module that printed at import time would send stra
 text to Lucas Chess and break the protocol. A designer script prints what it checked
 next to the expected answer, so it never runs silently.
 
-### Python code style
+#### Python code style
 
-#### Type hints
+##### Type hints
 
 - Use type hints for every reusable function and class, in modern Python 3.14 syntax:
   `list[str]`, `tuple[int, int]`, `str | None`, `dict[str, int]`.
@@ -780,7 +967,7 @@ next to the expected answer, so it never runs silently.
   student reads `Square` instead of a nested bracket expression.
 - `main()` and short designer scripts may leave out hints.
 
-#### Docstrings
+##### Docstrings
 
 Use **NumPy-style docstrings** for reusable functions:
 
@@ -806,7 +993,7 @@ def square_name(row: int, col: int) -> str:
 Short helper functions may use a one-line docstring:
 `"""Return True if the piece is White."""`
 
-#### Names
+##### Names
 
 - Functions and variables use `snake_case` with whole words: `legal_moves`,
   `captured_piece`, `halfmove_clock`. Abbreviate only where chess itself does (`fen`,
@@ -816,7 +1003,7 @@ Short helper functions may use a one-line docstring:
   `l`, `O`, or `I` as a name.
 - Do not shadow built-in names such as `sum`, `list`, `max`, or `input`.
 
-#### Idioms used throughout
+##### Idioms used throughout
 
 - f-strings for all output. Self-documenting `f"{moves=}"` is fine in quick
   checks.
@@ -838,7 +1025,7 @@ Short helper functions may use a one-line docstring:
   - The workshop designer scripts in `admin/` are tools no student reads, so
     they may keep the compact forms.
 
-### Comments
+#### Comments
 
 Comments are **functional and explanatory**. They say what a step means in chess or why
 the code is written this way, not what the syntax already shows.
@@ -849,27 +1036,7 @@ the code is written this way, not what the syntax already shows.
   restate the code (`i += 1  # add one to i`).
 - A short comment above a block beats a long comment at the end of a line.
 
-#### Present tense only
-
-Comments describe the code **as it stands now**, in the present tense. The reader
-sees only the current version, so anything about the code's past is confusing noise.
-
-- **Never refer to a prior version of the code**, an earlier approach, or how the
-  code used to behave.
-- **Never describe a past mistake or bug**, or frame the current code as a "fix,"
-  "correction," or improvement over something that came before.
-- Do not use words like *now*, *again*, *still*, *no longer*, *previously*, *used
-  to*, or *the old way* to contrast with an earlier state.
-- State what the code does and **why it is written this way**, on its own terms. If
-  a design choice needs justifying, justify it by the requirement it meets, not by
-  the alternative it replaced.
-
-Example: instead of "The king-safety check is the fix: the old filter let a pinned
-knight move," write "A move is legal only if the mover's king is not attacked after
-the move is made. Testing after the move catches pins, discovered checks, and en
-passant captures that expose the king."
-
-### File naming
+#### File naming
 
 - Use lowercase `snake_case` for all files, Python and data alike.
 - File names should be **descriptive and topic-based**, for example
@@ -877,36 +1044,17 @@ passant captures that expose the king."
 - No file name holds a space (David, 2026-11-01): `remus_versions.md`,
   `lucas_chess_guide.md`. Join the words of a file name with underscores.
 
-### File input and output
-
-Every file a script reads or writes lives in the same folder as the script, or in a
-folder named relative to it. A bare filename resolves against the current working
-directory, so the same script run from another folder writes somewhere else. Anchor
-the path to the script and pass `file_path` to every call that touches the file:
-
-```python
-file_path = Path(__file__).parent / "opening_book.txt"
-print(f"Reading {file_path}")
-```
-
-Print the full `file_path` rather than the bare name when reporting a save.
-
-Build `file_path` from `Path(__file__).parent`, never from the bare name, and pass
-`file_path` itself to every call that touches the file. Computing `file_path` and then
-handing the bare name to `open()` looks correct at a glance and silently reads or
-writes in the wrong folder.
-
-### No notebooks
+#### No notebooks
 
 Remus is plain `.py` files. The workshop uses no Jupyter notebooks, so
 the notebook rules and the `nb_check.py` hook from the course repositories do not
 apply here.
 
-### Linting and formatting
+#### Linting and formatting
 
 `uv run ruff check .` must pass before a commit. The settings in `pyproject.toml` match
 the course repositories: ruff's default rules plus `I` (import order), `C4`
-(comprehensions), `ISC` (string concatenation), `SIM` (simpler code), and `TCH`
+(comprehensions), `ISC` (string concatenation), `SIM` (simpler code, without `SIM110`, which asks for `any()` or `all()`), and `TCH`
 (type-checking imports), with the default line length of 88. `uv run ruff format .`
 formats the code.
 
@@ -914,23 +1062,7 @@ The code must also show no type errors in VS Code's Pylance. Check an engine wit
 `uvx pyright instructor/Remus2`. When a function can return `None`, such as `think()` or
 `legal_book_move()`, test for `None` before using the result.
 
-### American spelling
-
-Every word in this repository uses American spelling: prose, docstrings, comments,
-Markdown, variable and function names, and printed output. Never use British spelling.
-
-<!-- cspell:disable-next-line -->
-- `traveled`, `canceled`, `modeled`, `labeled` (one `l`), not `travelled`,
-  `cancelled`, `modelled`, `labelled`.
-- `color`, `favor`, `behavior`, `neighbor`, `center`, `defense`, `offense`, `gray`,
-  `catalog`, `analyze`, `realize`, `recognize`, `organize`, `judgment`, `toward`,
-  `while` (not `whilst`), `among` (not `amongst`).
-- Library identifiers keep their own spelling, so `engine.analyse(...)` from
-  python-chess stays as the API names it.
-- Do not rewrite British spellings inside third-party data, quoted sources, or proper
-  nouns.
-
-### Mermaid diagram colors
+#### Mermaid diagram colors
 
 Use one stable palette by module across every engine version, Python and Rust,
 generated SVGs, and inline Mermaid blocks. A module keeps its color when another
@@ -985,7 +1117,7 @@ palette entry; do not silently fall back to the Mermaid theme. Regenerate the
 inline diagrams, and verify node assignments and rendered fills. Preserve the
 archival snapshot in `.archive/` and third-party diagrams.
 
-### PDF typography and backgrounds
+#### PDF typography and backgrounds
 
 - Keep an editable source and a shared style definition for every generated PDF.
   Define the exact font files and weights, font sizes, baseline spacing (leading),
@@ -1009,44 +1141,20 @@ archival snapshot in `.archive/` and third-party diagrams.
   and inspect the whole page plus enlarged views of changed areas, especially
   background transitions and neighboring text with the same role. Successful
   export or text extraction alone does not establish visual correctness.
-- Rendering a PDF file for inspection is permitted terminal work. These checks
-  do not authorize desktop capture or computer control; the screen-access rule
-  still requires David's explicit request or permission.
 
-### Dashes
+#### Dashes
 
 Never use an em dash, an en dash, a minus sign, or any other long dash character
 (U+2013, U+2014, U+2212, and their relatives) anywhere: not in prose, comments,
-docstrings, Markdown, or f-strings. Use a colon, a comma, parentheses, or a plain
-hyphen-minus (`-`) instead. Write ranges as `5 to 14` or `5-14`, results as `1-0`,
+docstrings, Markdown, or f-strings. Use a comma, parentheses, or a new sentence instead.
+Keep the plain hyphen (`-`) for compounds. Write ranges as `5 to 14` or `5-14`, results as `1-0`,
 and negative numbers and scores with the ordinary hyphen.
 
-### Editorial and style guidelines
+#### Editorial and style guidelines
 
 These apply to the workshop text and plan, README, docstrings, comments, and chat replies.
 
-1. **Avoid robotic abstractions and nested clauses.** Prefer direct, active verbs over
-   phrasal verbs like "comes with" or "results in." Say who applies a rule or what the
-   program counts. Eliminate dangling final pronouns by naming the noun.
-2. **Ban conversational filler.** Never open with "It's important to remember that...",
-   "Crucially, ...", "Furthermore, ...", "In summary, ...", or "As previously
-   mentioned...". Avoid the word "testament." Do not end an explanation with a
-   superficial positive summary such as "making it both powerful and flexible." State
-   what the code does and stop.
-3. **Explain through concrete examples.** Start with the piece, position, square, or
-   operation the reader can picture, then name the general principle. Prefer "a knight
-   on a1 has two moves, to b3 and c2" to an unexplained rule about edge squares.
-   Explain technical terms at first use.
-4. **Make references clear.** Repeat a short, specific noun when "it," "this," or
-   "that" could refer to two things. Split a sentence that changes subject midway.
-5. **Preserve meaning while improving the prose.** Keep numbers, units, and
-   qualifications. Do not attribute understanding to a program: describe the operation
-   performed or the output recorded.
-6. **Read for natural rhythm.** Vary sentence length. Use paragraphs for connected
-   explanations, numbered lists for steps, and tables for comparisons. Use bold
-   sparingly. Remove closing sentences that only praise the method or repeat the point.
-7. **Avoid weak endings and redundancy.** Give a sentence a concrete ending. Remove a
-   relative clause that repeats what the main verb already says.
+Rules 1 to 7 are in the shared writing rules. Remus adds these.
 
 8. **Name the person who acts, and keep cause and effect apart** (David,
    2026-12-21). This applies to every slide and Markdown file. "Saved engine
@@ -1187,7 +1295,7 @@ These apply to the workshop text and plan, README, docstrings, comments, and cha
 
     Keep the punctuation rules while borrowing a suggested wording. A critique
     or reviewer's suggestion may use an em dash or en dash; never copy one.
-    Replace it with a colon, comma, or parentheses, and drop the final period
+    Replace it with a comma, parentheses, or a new sentence, and drop the final period
     on slide text. Keep the project's terms too ("the student pair", not
     "your partner") and leave out any "remember:" aside that rule 9 bans.
 
@@ -1195,13 +1303,9 @@ These apply to the workshop text and plan, README, docstrings, comments, and cha
     When a rule and a clear, natural sentence conflict, choose the sentence
     and say why in the report.
 
-Do not vouch for the text either: words such as `honestly`, `frankly`, `to be fair`,
-`plainly stated`, or `it is worth stating that` spend a sentence announcing a sentence.
-Give the reason to believe a claim, such as the perft count that confirms it, instead.
+### Part 3: References
 
-## Part 3: References
-
-### Sources
+#### Sources
 
 - [Sargon (chess), Wikipedia](https://en.wikipedia.org/wiki/Sargon_(chess))
 - [Dan Spracklen, Chess Programming Wiki](https://chessprogramming.org/Dan_Spracklen)
