@@ -22,6 +22,8 @@
         "python.analysis.typeCheckingMode": "basic",
         "python.analysis.exclude": [
             ".archive",
+            "tmp",
+            "admin/*/*",
             "**/target",
             "**/build",
             "**/dist",
