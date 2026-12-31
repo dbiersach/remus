@@ -21,9 +21,9 @@ The chess algorithms match the corresponding Windows versions. Maintain
 algorithm changes in both source trees.
 
 Follow the [installation instructions](../../README.md#setup) and run
-`bash utils/linux/install.sh` from the repository root. It runs `uv sync`,
+`bash install.sh` from the repository root. It runs `uv sync --locked`,
 installs VS Code extensions, checks the supplied Linux executables, builds
 missing engines, and registers all eight engines with Lucas Chess.
-Use `bash utils/linux/install.sh --help` for custom paths. Reserve
-`setup_student.sh` for disposable classroom clones. It also deletes local
-Python engine code, Git metadata, and both student setup scripts.
+Use `bash install.sh --help` for custom paths. Reserve
+`bash install.sh --student` for disposable classroom clones. It also deletes
+local Python engine code, Git metadata, and private materials.

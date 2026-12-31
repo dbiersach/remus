@@ -6,10 +6,10 @@ have some coding experience and know how to play chess. Students arrive to a
 working, offline environment; they do not install tools or create online accounts
 in class.
 
-**On each Windows student laptop, run only `.\utils\setup_student.ps1`**
-after installing the prerequisites and cloning Remus. The script calls
-`install.ps1` automatically. It installs the VS Code extensions, runs `uv sync`,
-and registers all eight engines in Lucas Chess before cleanup.
+**On each Windows student laptop, run `.\install.ps1 -Student`**
+after installing the prerequisites and cloning Remus. The installer prepares
+Python, installs the workshop extensions, and adds all eight engines to Lucas
+Chess before cleanup.
 
 **Use a fresh classroom clone.** Cleanup runs without confirmation and removes
 the completed Python engines, including local edits, so student pairs can write
@@ -108,31 +108,26 @@ Keep Lucas Chess closed. From the fresh `Remus` folder, run this single
 PowerShell command.
 
 ```powershell
-.\utils\setup_student.ps1
+.\install.ps1 -Student
 ```
 
-**Do not run `install.ps1` first.** Student setup handles the entire installation.
-You can skip the separate `uv sync`, extension installation, and engine
-registration commands. Wait for `Workshop setup complete` before reopening
-Lucas Chess. The earlier `Remus installation complete` message means cleanup
-is about to begin.
+Wait for `Workshop setup complete` before reopening Lucas Chess.
 
 If you want to preview the cleanup before running the command above, use
-`.\utils\setup_student.ps1 -WhatIf`. This optional preview lists the files and
+`.\install.ps1 -Student -WhatIf`. This optional preview lists the files and
 folders to remove. It does not install anything or check Lucas Chess.
 
 ### What student setup does
 
 1. Checks required workspace files, engine launch paths, and cleanup boundaries.
-2. Calls `utils/install.ps1`. It requires Lucas Chess to be installed, initialized,
-   and closed, installs the VS Code extensions, runs `uv sync`, and registers all
-   eight engines. Any installation error stops setup before cleanup.
+2. Checks that you have installed, initialized, and closed Lucas Chess. The
+   installer runs `uv sync --locked`, installs missing VS Code extensions, and
+   adds all eight engines to Lucas Chess. Any error stops setup before cleanup.
 3. Removes every `.py` file in each Day 1 to 4 engine folder except its
    `verify_remusN.py`, including any local work. It clears Python caches there.
 4. Removes Git metadata, completed solutions, local archives, and designer tools.
-5. Writes `.workshop-student.json` as a receipt and removes both
-   `utils/linux/setup_student.sh` and `utils/setup_student.ps1`. Look for
-   `Workshop setup complete` before handing over the laptop.
+5. Writes `.workshop-student.json`. Both installers refuse a second classroom
+   cleanup while this file exists. Keep it in the workspace.
 
 Registration messages name the engines and end with `Saved ... engines in ...`
 or `Nothing changed: every engine is already registered`. Registration saves
@@ -140,18 +135,17 @@ paths and options; it does not play or verify an engine. It sets Remus7 and
 Remus8 to **Hash = 512 MiB** and **Threads = 4**, overriding older saved values
 for those external-engine entries. Existing tournament entries are separate.
 
-If setup stops, read the error, resolve it, and rerun only while the script
-remains and preparation is incomplete. Cleanup cannot undo its deletions:
-if a deletion fails, inspect what remains before retrying. Never restore
-and rerun cleanup over student work.
+If installation fails before cleanup, resolve the error and rerun the same
+command. If cleanup fails, inspect the remaining files before retrying.
+Never run classroom cleanup over student work.
 
 ### Linux classroom copies
 
 For x86-64 Linux, follow the [README prerequisites](../README.md#prerequisites).
-From a fresh clone, preview with `bash utils/linux/setup_student.sh --dry-run`.
-Run `bash utils/linux/setup_student.sh` to call the regular Linux installer
-and perform the same cleanup. Both Linux scripts accept `--lucas-dir PATH`
-and `--lucas-config-dir PATH`. The Python launchers end in `.sh`, and the
+From a fresh clone, preview with `bash install.sh --student --dry-run`.
+Run `bash install.sh --student` to install Remus and clean up the classroom
+copy. For custom paths, use `--lucas-dir PATH` and `--lucas-config-dir PATH`.
+The Python launchers end in `.sh`, and the
 native Rust executables live under `rust_engines/linux/RemusN`. The checks
 below describe the Windows workshop laptops.
 
@@ -184,7 +178,7 @@ Check the following files and folders in Explorer:
 | `rust_engines/Remus5` through `Remus8` | Executables, Rust source, and documentation |
 | `utils/images` and `utils/mermaid` | Lesson screenshots and diagram assets |
 | Workspace root | `.venv`, `Remus.code-workspace`, and `.workshop-student.json` |
-| Removed items | `.git`, both student setup scripts, and completed Python solutions are absent |
+| Removed items | `.git` and completed Python solutions are absent |
 
 Open the Day 1 period syllabus in Markdown preview and check its code screenshot.
 Open the guides for the other days and a PDF brief. Follow their local links to
@@ -248,10 +242,9 @@ in and no completed Python solutions available locally. Record completion,
 settings, and any unresolved issue for each laptop.
 
 If a registered path needs repair later, close Lucas Chess and run
-`uv run utils/install_lucas_engines.py` from the workspace. When its registration
-messages finish, reopen Lucas to inspect the entries. This repairs paths without
-removing students' code. Home users who want completed examples should follow
-the main README instead of the student cleanup procedure.
+`.\install.ps1 -Repair` from the workspace. Reopen Lucas Chess and check the
+entries. The repair command keeps student code. For home use with the completed
+engines, follow the regular installation instructions in the main README.
 
 ## Optional engine checks
 

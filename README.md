@@ -97,7 +97,8 @@ On Day 5 they apply the same search ideas to science problems.
 | `Day 5 - Solve a science problem with chess SI` | Day and period syllabuses and the two science starter programs |
 | `rust_engines/Remus5` through `Remus8` | Rust source, ready-to-run Windows executables, and engine documentation |
 | `docs` | Shared guides and briefs, containing only Markdown and PDF files |
-| `utils` | VS Code extension installation, Lucas Chess engine registration, and other setup utilities |
+| `install.ps1` and `install.sh` | Windows and Linux installers |
+| `utils` | Lucas Chess settings, Linux build tools, and workshop assets |
 | `utils/images` | Code screenshots, science figures, chess illustrations, and guide screenshots, grouped into named subfolders |
 | `utils/mermaid` | Diagram sources, rendered SVGs, and manifests, grouped by engine or topic |
 
@@ -108,19 +109,19 @@ receive `opening_book.txt`. Student pairs do not type those data files.
 
 ## Setup
 
-Choose **one installer** for your platform. Use the regular installer to play
-or develop Remus with the completed engines. Use student setup only on a fresh
-classroom clone.
+Run the installer for your platform from the Remus folder. For home use or
+development, use the regular command. Reserve student setup for a fresh classroom clone.
 
 | Platform | Regular installation | Classroom copy only |
 | --- | --- | --- |
-| Windows PowerShell | `.\utils\install.ps1` | `.\utils\setup_student.ps1` |
-| x86-64 Linux | `bash utils/linux/install.sh` | `bash utils/linux/setup_student.sh` |
+| Windows PowerShell | `.\install.ps1` | `.\install.ps1 -Student` |
+| x86-64 Linux | `bash install.sh` | `bash install.sh --student` |
 
-**Student setup deletes local work.** It runs the regular installer, then removes
-the Day 1 to 4 Python engine modules, including your edits, the local `.git`
-folder, private materials, and both student setup scripts. It runs without a
-confirmation prompt, even in a development checkout. Use a separate fresh clone.
+**Student setup deletes local work.** After installation, it removes the Day 1
+to 4 Python engine modules, including your edits, Git history, and private
+materials without a confirmation prompt. Preview the list with
+`.\install.ps1 -Student -WhatIf` or `bash install.sh --student --dry-run`.
+The regular command keeps your files.
 
 ### Prerequisites
 
@@ -158,12 +159,10 @@ On a Windows student laptop, keep Lucas Chess closed. From the fresh `Remus`
 folder, run **only this setup command** in PowerShell.
 
 ```powershell
-.\utils\setup_student.ps1
+.\install.ps1 -Student
 ```
 
-Student setup calls `install.ps1` automatically. You do not need to run
-`install.ps1`, `uv sync`, or either installation helper separately. Wait for
-`Workshop setup complete`, then follow the
+Wait for `Workshop setup complete`, then follow the
 [instructor guide](docs/instructor_laptop_setup.md#6-inspect-the-classroom-workspace-and-editor)
 to check the laptop. Skip the regular installation and Remus1 test below.
 
@@ -172,22 +171,22 @@ to check the laptop. Skip the regular installation and Remus1 test below.
 On Windows, run
 
 ```powershell
-.\utils\install.ps1
+.\install.ps1
 ```
 
 On Linux, run
 
 ```bash
-bash utils/linux/install.sh
+bash install.sh
 ```
 
 For a different Linux installation, append `--lucas-dir "/path/to/LucasChessR"`.
 For custom user data, also pass `--lucas-config-dir "/path/to/__Config__"`.
 
-The installer sets up the workshop extensions in your VS Code profile, runs
-`uv sync` to prepare Python 3.14 and dependencies in `.venv`, and registers
-Remus1 through Remus8. Linux also checks the native engines' startup replies
-and makes the Day folder launchers executable.
+The installer runs `uv sync --locked` to prepare Python 3.14 and the project
+dependencies in `.venv`. It installs missing workshop extensions in your
+VS Code profile and adds Remus1 through Remus8 to Lucas Chess. Linux also checks
+the native engines' startup replies and makes the Day folder launchers executable.
 
 Both installers remove `ms-python.isort` if detected. After installing the
 extensions, they remove Microsoft's Python Environments
@@ -217,10 +216,10 @@ before playing.
 Reopen Lucas Chess and check **Engines > External engines** for Remus1 through
 Remus8. Follow the [Lucas Chess guide](docs/lucas_chess_guide.md) to play.
 If you move the repository or an entry is missing, close Lucas Chess and rerun
-the regular installer. To repair only the engine paths and settings, use
-`uv run utils/install_lucas_engines.py` on Windows or
-`bash utils/linux/install_lucas_engines.sh` on Linux. The Linux repair command
-uses `--lucas-dir` and `--config-dir` for custom paths.
+the regular installer. To update only the engine paths and settings in an
+existing environment, run `.\install.ps1 -Repair` on Windows or
+`bash install.sh --repair` on Linux. Use the same Linux path options as
+during installation.
 
 ## Explore and modify the engines
 

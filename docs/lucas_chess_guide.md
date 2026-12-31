@@ -54,10 +54,10 @@ Open `Remus.code-workspace`, then open Lucas Chess to check the list.
 **Step 2.** The window lists Remus1 through Remus8. Click
 **Close**. To find out whether a listed engine plays, start a game with that
 engine.
-If a name is missing after setup succeeds, close Lucas Chess. In VS Code, open
-`utils/install_lucas_engines.py` and press Run Python File. When its registration
-messages finish, reopen Lucas Chess and check the list again. The script repairs saved
-engine paths without deleting student work; do not repeat student cleanup.
+
+If a name is missing, close Lucas Chess and ask the instructor to run
+`.\install.ps1 -Repair` in PowerShell from the Remus folder. This command
+keeps your code. Reopen Lucas Chess and check **Engines > External engines**.
 
 ![The Remus engines in the list](../utils/images/lucas_chess/03_external_engines.jpg)
 
@@ -242,7 +242,7 @@ so every tournament in Part 4 works the same way at home.
 
 To play your own Remus on Windows, copy your Remus folder from the USB drive
 without its `.venv` folder. Follow the [README setup instructions](../README.md#setup)
-for an existing copy. Close Lucas Chess and run `.\utils\install.ps1` in the
+for an existing copy. Close Lucas Chess and run `.\install.ps1` in the
 copied folder. It sets up Python and registers your Day folder launchers.
 **Keep your code by using the regular installer. Student setup deletes it.**
 
@@ -273,10 +273,10 @@ Remus6 to Remus8 advertise `Ponder` and `LichessTablebase`. Ponder defaults to f
 enable it in the external-engine and tournament entries when it is part of the
 experiment. Tablebase advice defaults to true and can fall back to native search.
 Remus7 and Remus8 default to four search threads and 512 MiB Hash for the workshop's
-8 GB, four-core laptops. Student setup's registration script sets **Hash = 512**
+8 GB, four-core laptops. The installer sets **Hash = 512**
 and **Threads = 4** in their external-engine entries, replacing older values such
-as 2048 and 16 while preserving other options. Running the registration script
-again also reapplies these two settings; do not repeat student cleanup.
+as 2048 and 16 while preserving other options. The repair command also
+sets these two values.
 Existing tournament entries are separate: check their options and select
 **Hash = 512** and **Threads = 4** there too. See each engine's guide for supported
 options.

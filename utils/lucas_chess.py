@@ -1,12 +1,7 @@
-"""install_lucas_engines.py
+"""lucas_chess.py
 
-Register the day-local Python engines and supplied Rust executables in Lucas Chess.
-Run with Lucas Chess closed. Expect registration messages, then reopen External
-engines to see Remus1 to Remus8. Registration checks paths, not chess behavior.
-Student pairs run their version's verifier before playing their Python engine.
-Remus7 and Remus8 use Hash 512 MiB and Threads 4, replacing saved values.
-Unrelated entries and other saved options are preserved; GUI opening books are
-disabled for Remus so that its own legal move selection determines play.
+Read and update the external engine list for the Windows and Linux installers.
+Lucas Chess saves paths relative to its bin folder or as absolute paths.
 """
 
 # cspell:ignore autor
@@ -20,15 +15,18 @@ import types
 from pathlib import Path
 
 # Paths are relative to the workspace root, beside the day folders
+LAUNCHER = "bat" if os.name == "nt" else "sh"
+RUST_FOLDER = "rust_engines" if os.name == "nt" else "rust_engines/linux"
+EXECUTABLE = ".exe" if os.name == "nt" else ""
 ENGINE_FILES = {
-    "Remus1": "Day 1 - Remus1 plays legal chess/Remus1/remus1.bat",
-    "Remus2": "Day 2 - Remus2 searches ahead/Remus2/remus2.bat",
-    "Remus3": "Day 3 - Remus3 adds the biggest gains/Remus3/remus3.bat",
-    "Remus4": "Day 4 - Remus4 adds everything else/Remus4/remus4.bat",
-    "Remus5": "rust_engines/Remus5/remus5.exe",
-    "Remus6": "rust_engines/Remus6/remus6.exe",
-    "Remus7": "rust_engines/Remus7/remus7.exe",
-    "Remus8": "rust_engines/Remus8/remus8.exe",
+    "Remus1": f"Day 1 - Remus1 plays legal chess/Remus1/remus1.{LAUNCHER}",
+    "Remus2": f"Day 2 - Remus2 searches ahead/Remus2/remus2.{LAUNCHER}",
+    "Remus3": f"Day 3 - Remus3 adds the biggest gains/Remus3/remus3.{LAUNCHER}",
+    "Remus4": f"Day 4 - Remus4 adds everything else/Remus4/remus4.{LAUNCHER}",
+    "Remus5": f"{RUST_FOLDER}/Remus5/remus5{EXECUTABLE}",
+    "Remus6": f"{RUST_FOLDER}/Remus6/remus6{EXECUTABLE}",
+    "Remus7": f"{RUST_FOLDER}/Remus7/remus7{EXECUTABLE}",
+    "Remus8": f"{RUST_FOLDER}/Remus8/remus8{EXECUTABLE}",
 }
 
 # Explicit selections keep student laptops within the workshop resource settings
@@ -57,7 +55,7 @@ def read_engines(file_path: Path) -> list[dict | bytes]:
     if not file_path.is_file():
         return engines
     # The file holds a list of byte strings, and each one holds one engine's settings
-    for engine_bytes in pickle.loads(file_path.read_bytes()):
+    for engine_bytes in SettingsReader(io.BytesIO(file_path.read_bytes())).load():
         try:
             engines.append(SettingsReader(io.BytesIO(engine_bytes)).load())
         except ValueError:
@@ -158,7 +156,7 @@ def register_engine(
     engine_path : Path
         The full path of the file this engine must run.
     bin_folder : Path
-        The folder of LucasR.exe. Lucas Chess saves many paths relative to it.
+        The folder of LucasR. Lucas Chess saves many paths relative to it.
 
     Returns
     -------
@@ -195,10 +193,18 @@ def register_engine(
     return True
 
 
-def main():
-    remus_folder = Path(__file__).resolve().parent.parent
-    lucas_folder = Path(os.environ["LOCALAPPDATA"], "Programs", "LucasChessR")
-    config_folder = lucas_folder / "UserData" / "__Config__"
+def register_engines(lucas_folder: Path, config_folder: Path) -> None:
+    """
+    Check all eight launch paths before saving any Lucas Chess settings.
+
+    Parameters
+    ----------
+    lucas_folder : Path
+        Lucas Chess installation folder.
+    config_folder : Path
+        Initialized user configuration folder.
+    """
+    remus_folder = Path(__file__).resolve().parents[1]
     if not config_folder.is_dir():
         print(
             f"Lucas Chess is not installed or initialized: {config_folder} does not exist"
@@ -211,6 +217,14 @@ def main():
         if not engine_paths[name].is_file():
             print(f"Nothing changed: {engine_paths[name]} does not exist")
             sys.exit(1)
+
+        if os.name != "nt":
+            if not os.access(engine_paths[name], os.X_OK):
+                sys.exit(f"Nothing changed: {engine_paths[name]} is not executable")
+            if engine_paths[name].suffix != ".sh":
+                with engine_paths[name].open("rb") as engine_file:
+                    if engine_file.read(4) != b"\x7fELF":
+                        sys.exit(f"Nothing changed: {engine_paths[name]} is not ELF")
 
     file_path = config_folder / "ExtEngines.pk"
     engines = read_engines(file_path)
@@ -236,4 +250,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) != 3:
+        sys.exit(
+            "Use install.ps1 -Repair or bash install.sh --repair from the Remus folder."
+        )
+    register_engines(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
